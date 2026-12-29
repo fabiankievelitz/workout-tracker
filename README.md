@@ -74,7 +74,7 @@ The exercise cues were put together with AI from studies and expert sources and 
 
 ## Develop
 
-The whole user interface is one file, `prototype/index.html`, without a framework and without a build step. [Node.js](https://nodejs.org) is enough (version 24 is used here):
+The user interface is plain JavaScript modules, HTML and CSS in `prototype/`, without a framework and without a build step. [Node.js](https://nodejs.org) is enough (version 24 is used here):
 
 ```sh
 git clone https://github.com/fabiankievelitz/workout-tracker.git
@@ -94,14 +94,25 @@ flowchart LR
 
 | Folder | Content |
 |---|---|
-| `prototype/` | User interface (`index.html`), English texts (`en.js`), muscle map (`body.js`), exercise images (`images/`) |
+| `prototype/` | User interface (`index.html`, `js/`, `styles/`), muscle map (`body.js`), exercise images (`images/`) |
 | `app/` | Android app with [Capacitor](https://capacitorjs.com), web app, scripts for building, testing and publishing |
 | `app/android/` | Android project with our own Java code for rest timer, bell and export |
 | `model/` | 3D figure from which exercise images and muscle map are drawn |
 | `docs/` | [Decisions](docs/decisions.md), research and design reviews (partly still in German) |
 
+The code in `prototype/js/` has four layers. Each one only uses itself and the ones above it in this table, a test makes sure of that:
+
+| Layer | Content |
+|---|---|
+| `data/` | Exercises, muscles, equipment, plans, English texts |
+| `core/` | Storage, settings, training logic, records, import and export. Never touches the page |
+| `ui/` | Reusable parts: buttons, dialogs, set row, number pad, charts, figure, rest bar |
+| `pages/` | One file per page or topic. They register their dialogs and actions in `ui/registry.js` |
+
+- A button with `data-a="name:x:y"` calls the action `name(x, y)`. `render()` redraws the page, `sheet()` the open dialog
 - `app/www/` and `app/web/` are generated, never edit them
-- The texts in `index.html` are German. Every new one needs a line in `prototype/en.js`, otherwise it stays German in the English app
+- Tests for the calculations: `npm run test:core` in `app/`
+- The texts in the code are German. Every new one needs a line in `prototype/js/data/english.js`, otherwise it stays German in the English app
 - Read [docs/decisions.md](docs/decisions.md) before changing the user interface or behavior, and add new decisions there
 - Rebuilding code without changing the app: `node app/scripts/compare.mjs` taps through `main` and the working copy in the same random way and reports the first difference in page, saved data, styles or picture
 - Redraw exercise images: `node model/images.mjs <exercise>`, needs Edge or Chrome (path in the environment variable `BROWSER`)
