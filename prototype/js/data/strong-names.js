@@ -1,5 +1,5 @@
 /* Names of the exercises in Strong -> exercise here */
-export const IMPN = Object.fromEntries(
+export const STRONG_NAMES = Object.fromEntries(
   Object.entries({
     bank: 'Bench Press (Barbell)',
     schraeg: 'Incline Bench Press (Barbell)',
@@ -206,9 +206,9 @@ export const IMPN = Object.fromEntries(
   }).flatMap(([id, l]) => l.split('|').map(n => [n.toLowerCase(), id])),
 );
 /* Self-made names that probably mean this exercise. Only suggested */
-export const IMPR = [
+export const STRONG_PATTERNS = [
   [/hip flexor|hüftbeug/i, 'situp'],
   [/rotat/i, 'rotband'],
   [/y\W?t\W?w/i, 'ytw'],
 ];
-export const KURZ = { rdl: 'RDL', press: 'OHP', bss: 'BSS', bank: 'Benchpress' };
+export const SHORT_NAMES = { rdl: 'RDL', press: 'OHP', bss: 'BSS', bank: 'Benchpress' };

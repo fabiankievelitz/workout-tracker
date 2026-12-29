@@ -1,6 +1,6 @@
-export const TAB = {};
+export const TAB_VIEWS = {};
 /* Filled by the pages, so that parts do not have to know them.
-   PAGES: content of the three main pages by tab, DLG: dialogs, A: what a button with data-a does, TAB: tabs of an exercise */
+   PAGES: content of the three main pages by tab, DIALOGS: dialogs, ACTIONS: what a button with data-a does, TAB_VIEWS: tabs of an exercise */
 export const PAGES = {};
-export const DLG = {};
-export const A = {};
+export const DIALOGS = {};
+export const ACTIONS = {};

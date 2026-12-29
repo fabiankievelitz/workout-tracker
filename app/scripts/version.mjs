@@ -31,7 +31,7 @@ export function versions() {
 /* prototype/js/data/release.js with version and notes filled in */
 export function releaseFile() {
   const V = versions();
-  return `export const VERSION = '${V[0][0]}';\nexport const NEU = ${JSON.stringify(V)};\n`;
+  return `export const VERSION = '${V[0][0]}';\nexport const NOTES = ${JSON.stringify(V)};\n`;
 }
 
 if (process.argv[1] && import.meta.url == pathToFileURL(process.argv[1]).href) try {

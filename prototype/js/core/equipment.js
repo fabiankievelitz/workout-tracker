@@ -1,11 +1,11 @@
-import { GER, KBU, MBU } from '../data/equipment.js';
-import { ein } from './settings.js';
-import { KG, LB, aus, rein, rndK, umSt } from './units.js';
-import { ohne } from './exercises.js';
+import { GEAR, KETTLEBELL, MEDICINE_BALL } from '../data/equipment.js';
+import { settings } from './settings.js';
+import { KG, LB, fromKg, toKg, roundKg, addStep } from './units.js';
+import { baseId } from './exercises.js';
 
-/* My equipment, separate lists per unit in ein (plkg, pllb, bakg ...). std is always available to choose, vor applies as long as nothing was changed.
+/* My equipment, separate lists per unit in settings (plkg, pllb, bakg ...). std is always available to choose, vor applies as long as nothing was changed.
  An empty list means: every weight is possible. Own sizes are only in the list, so deselecting removes them */
-export const ART = {
+export const GEAR_KINDS = {
   pl: {
     n: 'Scheiben',
     ab: 1,
@@ -32,11 +32,11 @@ export const ART = {
     vor: 0,
   },
 };
-export const hab = a => ein[a + KG] || ART[a].std.slice(0, ART[a].vor);
+export const ownedWeights = a => settings[a + KG] || GEAR_KINDS[a].std.slice(0, GEAR_KINDS[a].vor);
 /* Weights available for an exercise, in the displayed unit and ascending, otherwise null. Goblet squat works with both. Holds and bands also work with 0. For pull-ups the band helps and therefore counts as negative */
-export function vorrat(e) {
-  const i = ohne(e.id),
-    B = e.t == 'bw' ? hab('bd') : [],
+export function availableLoads(e) {
+  const i = baseId(e.id),
+    B = e.t == 'bw' ? ownedWeights('bd') : [],
     L =
       e.t == 'bw'
         ? i == 'klimmband'
@@ -46,63 +46,66 @@ export function vorrat(e) {
             : []
         : e.t != 'wr' && e.t != 'iso'
           ? []
-          : KBU.includes(i)
-            ? hab('kb')
-            : MBU.includes(i)
-              ? hab('mb')
+          : KETTLEBELL.includes(i)
+            ? ownedWeights('kb')
+            : MEDICINE_BALL.includes(i)
+              ? ownedWeights('mb')
               : i == 'goblet'
-                ? [...hab('kh'), ...hab('kb')]
+                ? [...ownedWeights('kh'), ...ownedWeights('kb')]
                 : i == 'russian'
-                  ? [...hab('kh'), ...hab('kb'), ...hab('mb')]
-                  : GER[i]?.includes('kh') || e.k == 'kh'
-                    ? hab('kh')
+                  ? [...ownedWeights('kh'), ...ownedWeights('kb'), ...ownedWeights('mb')]
+                  : GEAR[i]?.includes('kh') || e.k == 'kh'
+                    ? ownedWeights('kh')
                     : [];
   return L.length ? [...new Set(e.t == 'wr' ? L : [0, ...L])].sort((a, b) => a - b) : null;
 }
-/* Next weight up (st > 0) or down. Beyond the last own one it continues in normal steps, with nur null is returned then */
-export function naechst(e, k, st, nur) {
-  const L = vorrat(e),
-    v = aus(k),
+/* Next weight up (st > 0) or down. Beyond the last own one it continues in normal steps, with only null is returned then */
+export function nextLoad(e, k, st, only) {
+  const L = availableLoads(e),
+    v = fromKg(k),
     x = L && (st > 0 ? L.find(y => y > v) : L.findLast(y => y < v));
-  return x != null ? rein(x) : L && nur ? null : LB ? umSt(k, st) : Math.round((k + st) * 100) / 100;
+  return x != null ? toKg(x) : L && only ? null : LB ? addStep(k, st) : Math.round((k + st) * 100) / 100;
 }
 /* Rounded to a weight that exists, with unter only to a lighter one */
-export function rundG(e, k, st, unter) {
-  const L = vorrat(e),
-    K = L && (unter != null ? L.filter(y => y < aus(unter)) : L);
-  return K?.length ? rein(K.reduce((a, y) => (Math.abs(y - aus(k)) < Math.abs(a - aus(k)) ? y : a))) : rndK(k, st);
+export function roundLoad(e, k, st, below) {
+  const L = availableLoads(e),
+    K = L && (below != null ? L.filter(y => y < fromKg(below)) : L);
+  return K?.length
+    ? toKg(K.reduce((a, y) => (Math.abs(y - fromKg(k)) < Math.abs(a - fromKg(k)) ? y : a)))
+    : roundKg(k, st);
 }
-/* Plate calculator for the barbell, everything in the displayed unit. ein.stgkg and stglb = chosen bar per exercise, 0 = without. ein.stange used to hold the position in STANGEN.
+/* Plate calculator for the barbell, everything in the displayed unit. settings.stgkg and stglb = chosen bar per exercise, 0 = without. settings.stange used to hold the position in BARS.
  T-bar and landmine are loaded at one end only and do not have it */
-export const STANGEN = LB ? [55, 45, 35, 20, 0] : [25, 20, 15, 10, 0];
-export const PLATTEN = ART.pl.std;
-export const hatSch = e => e.t == 'wr' && GER[ohne(e.id)]?.includes('lh') && !['tbar', 'rotwurf'].includes(ohne(e.id));
-export function stange(e) {
-  const i = ohne(e.id),
-    B = hab('ba'),
-    w = ein['stg' + KG]?.[i] ?? STANGEN[ein.stange?.[i]],
+export const BARS = LB ? [55, 45, 35, 20, 0] : [25, 20, 15, 10, 0];
+export const PLATES = GEAR_KINDS.pl.std;
+export const usesPlates = e =>
+  e.t == 'wr' && GEAR[baseId(e.id)]?.includes('lh') && !['tbar', 'rotwurf'].includes(baseId(e.id));
+export function barWeight(e) {
+  const i = baseId(e.id),
+    B = ownedWeights('ba'),
+    w = settings['stg' + KG]?.[i] ?? BARS[settings.stange?.[i]],
     v = /^(sz|ob)curl$|^skull$|^scottsz$/.test(i) ? (LB ? 20 : 10) : LB ? 45 : 20;
   return w === 0 || B.includes(w) ? w : B.length ? B.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a)) : 0;
 }
 /* As few plates per side as possible. If it does not work out, the next weights below and above. Calculated in quarters so that nothing gets uneven */
-export function scheiben(ziel, bar, P) {
+export function platesFor(target, bar, P) {
   const Q = P.map(p => Math.round(p * 4)),
-    z = (ziel - bar) * 2,
+    z = (target - bar) * 2,
     max = Math.floor(z) + Math.max(0, ...Q),
-    von = Array(max + 1).fill(-1),
+    lastPlate = Array(max + 1).fill(-1),
     n = Array(max + 1).fill(1e9);
   n[0] = 0;
   for (let i = 1; i <= max; i++)
     for (const q of Q)
       if (q <= i && n[i - q] + 1 < n[i]) {
         n[i] = n[i - q] + 1;
-        von[i] = q;
+        lastPlate[i] = q;
       }
   const L = i => {
       const a = [];
       while (i > 0) {
-        a.push(von[i] / 4);
-        i -= von[i];
+        a.push(lastPlate[i] / 4);
+        i -= lastPlate[i];
       }
       return a.sort((x, y) => y - x);
     },

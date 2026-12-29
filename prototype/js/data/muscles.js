@@ -1,5 +1,5 @@
 /* ---------- Muscle strands ---------- abbreviation: name */
-export const ST = {
+export const MUSCLE_NAMES = {
   bo: 'Obere Brust',
   bm: 'Mittlere Brust',
   bu: 'Untere Brust',
@@ -40,11 +40,11 @@ export const ST = {
   tmj: 'Großer Rundmuskel',
   sar: 'Schneidermuskel',
 };
-export const GR = ['Brust', 'Rücken', 'Beine', 'Schultern', 'Arme', 'Rumpf', 'Mobilität', 'Athletik', 'Cardio'];
-/* Sets per muscle in the running workout: p main muscle, q assisting, t stabilizing. ANT: how much one set counts for each */
-export const ANT = { p: 1, q: 0.5, t: 0.2 };
-/* Refining the groups: group > muscle > part. [ID, name, parts], without parts the ID is the muscle itself (ST) */
-export const MB = {
+export const GROUPS = ['Brust', 'Rücken', 'Beine', 'Schultern', 'Arme', 'Rumpf', 'Mobilität', 'Athletik', 'Cardio'];
+/* Sets per muscle in the running workout: p main muscle, q assisting, t stabilizing. SHARES: how much one set counts for each */
+export const SHARES = { p: 1, q: 0.5, t: 0.2 };
+/* Refining the groups: group > muscle > part. [ID, name, parts], without parts the ID is the muscle itself (MUSCLE_NAMES) */
+export const MUSCLE_TREE = {
   Brust: [
     ['bo', 'Obere Brust'],
     ['bm', 'Mittlere Brust'],

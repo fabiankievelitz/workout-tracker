@@ -1,44 +1,45 @@
-import { ein } from '../core/settings.js';
+import { settings } from '../core/settings.js';
 import { EN } from '../core/language.js';
 import { rest } from '../core/store.js';
-import { TIMER } from '../core/platform.js';
-import { A } from './registry.js';
+import { NATIVE_TIMER } from '../core/platform.js';
+import { ACTIONS } from './registry.js';
 import { view } from './view.js';
-import { sheet } from './dialog.js';
-import { toast } from './toast.js';
+import { renderDialog } from './dialog.js';
+import { showToast } from './toast.js';
 
-export let timerEnd = null;
+export let nativeEnd = null;
 export function syncTimer() {
   const end = rest && rest.end > Date.now() ? rest.end : null;
-  if (!TIMER || end === timerEnd || (!end && rest)) return;
-  timerEnd = end;
-  (end ? TIMER.start({ endAt: end, englisch: !!EN, glocke: ein.glocke, impuls: ein.impuls }) : TIMER.cancel()).catch(
-    e => toast('Pausen-Alarm nicht verfügbar: ' + (e.message || e)),
-  );
+  if (!NATIVE_TIMER || end === nativeEnd || (!end && rest)) return;
+  nativeEnd = end;
+  (end
+    ? NATIVE_TIMER.start({ endAt: end, englisch: !!EN, glocke: settings.glocke, impuls: settings.impuls })
+    : NATIVE_TIMER.cancel()
+  ).catch(e => showToast('Pausen-Alarm nicht verfügbar: ' + (e.message || e)));
 }
-/* Notifications: the question comes once, when the first rest is running. still = Android shows none, then the timer shows the way there */
-export let still = false;
-export async function alarm(frag) {
-  if (!TIMER) return;
+/* Notifications: the question comes once, when the first rest is running. alarmsBlocked = Android shows none, then the timer shows the way there */
+export let alarmsBlocked = false;
+export async function checkAlarm(mayAsk) {
+  if (!NATIVE_TIMER) return;
   try {
-    let { notifications: an, neu } = await TIMER.check();
-    if (!an && frag && neu) {
-      an = (await TIMER.prepare()).notifications;
+    let { notifications: an, neu } = await NATIVE_TIMER.check();
+    if (!an && mayAsk && neu) {
+      an = (await NATIVE_TIMER.prepare()).notifications;
       if (an) {
-        timerEnd = null;
+        nativeEnd = null;
         syncTimer();
       }
     }
-    if (still == an) {
-      still = !an;
-      if (view.stack.at(-1)?.t == 'timer') sheet();
+    if (alarmsBlocked == an) {
+      alarmsBlocked = !an;
+      if (view.stack.at(-1)?.t == 'timer') renderDialog();
     }
   } catch {}
 }
-Object.assign(A, {
-  notif: () => TIMER?.openSettings(),
+Object.assign(ACTIONS, {
+  notif: () => NATIVE_TIMER?.openSettings(),
 });
-export const setTimerEnd = v => {
-  timerEnd = v;
+export const setNativeEnd = v => {
+  nativeEnd = v;
   return v;
 };

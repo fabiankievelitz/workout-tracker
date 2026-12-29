@@ -1,23 +1,23 @@
-import { ein } from './settings.js';
-import { num, rnd } from './format.js';
+import { settings } from './settings.js';
+import { formatNumber, roundTo } from './format.js';
 
-/* Weights are always kept in kg in the state. aus = for display in the chosen unit, rein = input back to kg, mehr = one step st (in kg) further.
+/* Weights are always kept in kg in the state. fromKg = for display in the chosen unit, toKg = input back to kg, addStep = one step st (in kg) further.
  Pound steps are double the number in lb: 2.5 kg becomes 5 lb. Quarter pounds stay even, also across old roundings to 0.01 kg */
-export const LB = ein.einheit == 'lb';
+export const LB = settings.einheit == 'lb';
 export const KG = LB ? 'lb' : 'kg';
-export const PFD = 0.45359237;
-export const rein = v => (LB ? Math.round(v * PFD * 1e5) / 1e5 : v);
-export const aus = k => {
+export const KG_PER_LB = 0.45359237;
+export const toKg = v => (LB ? Math.round(v * KG_PER_LB * 1e5) / 1e5 : v);
+export const fromKg = k => {
   if (!LB || k == null) return k;
-  const x = k / PFD,
+  const x = k / KG_PER_LB,
     q = Math.round(x * 4) / 4;
   return Math.abs(x - q) < 0.0125 ? q : Math.round(x * 10) / 10;
 };
-export const umSt = (k, st) => (LB ? rein(aus(k) + st * 2) : k + st);
-export const rndK = (v, st) => (LB ? rein(rnd(aus(v), st * 2)) : rnd(v, st));
-export const kz = v => num(aus(v));
-export const mz = (v, u) => (u == 'kg' ? aus(v) : v);
-export const mu = u => (u == 'kg' ? KG : u);
-export const sgn = k => (k > 0 ? '+' : '') + kz(k) + ' ' + KG;
-export const signed = v => (v > 0 ? '+' : '') + num(v);
-export const kzs = v => signed(aus(v));
+export const addStep = (k, st) => (LB ? toKg(fromKg(k) + st * 2) : k + st);
+export const roundKg = (v, st) => (LB ? toKg(roundTo(fromKg(v), st * 2)) : roundTo(v, st));
+export const formatKg = v => formatNumber(fromKg(v));
+export const toShown = (v, u) => (u == 'kg' ? fromKg(v) : v);
+export const shownUnit = u => (u == 'kg' ? KG : u);
+export const signedKgUnit = k => (k > 0 ? '+' : '') + formatKg(k) + ' ' + KG;
+export const formatSigned = v => (v > 0 ? '+' : '') + formatNumber(v);
+export const signedKg = v => formatSigned(fromKg(v));

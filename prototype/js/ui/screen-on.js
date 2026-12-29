@@ -1,25 +1,25 @@
-import { ein } from '../core/settings.js';
-import { S } from '../core/store.js';
+import { settings } from '../core/settings.js';
+import { state } from '../core/store.js';
 
 /* Keep the screen on during a workout. The system releases the lock as soon as the app goes to the background, request it again after that */
-export let licht = null;
-export async function wach() {
-  const an = !!(S.w && !S.w.edit && ein.wach && document.visibilityState == 'visible');
-  if (an == !!licht) return;
+export let wakeLock = null;
+export async function keepAwake() {
+  const an = !!(state.w && !state.w.edit && settings.wach && document.visibilityState == 'visible');
+  if (an == !!wakeLock) return;
   if (!an) {
-    const l = licht;
-    licht = null;
+    const l = wakeLock;
+    wakeLock = null;
     l.release?.().catch(() => {});
     return;
   }
-  licht = {};
+  wakeLock = {};
   try {
     const l = await navigator.wakeLock.request('screen');
-    licht = l;
+    wakeLock = l;
     l.addEventListener('release', () => {
-      if (licht == l) licht = null;
+      if (wakeLock == l) wakeLock = null;
     });
   } catch {
-    licht = null;
+    wakeLock = null;
   }
 }

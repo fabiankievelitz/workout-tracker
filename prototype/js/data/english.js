@@ -1077,8 +1077,8 @@ Muskelkarte: {} = Muscle map: {}
 {} ✕ = {} ✕
 {} & {} = {} & {}`;
   const ex = {},
-    wort = new Map(),
-    muster = [],
+    words = new Map(),
+    patterns = [],
     memo = new Map(),
     L = s =>
       s
@@ -1093,9 +1093,9 @@ Muskelkarte: {} = Muscle map: {}
     const i = l.indexOf(' = '),
       a = l.slice(0, i),
       b = l.slice(i + 3);
-    if (!a.includes('{}')) wort.set(a, b);
+    if (!a.includes('{}')) words.set(a, b);
     else
-      muster.push([
+      patterns.push([
         RegExp(
           '^' +
             a
@@ -1116,12 +1116,12 @@ Muskelkarte: {} = Muscle map: {}
     if (r != null) return r;
     const m = s.match(/^(\s*)(.*?)(\s*)$/s),
       k = m[2];
-    r = wort.get(k);
+    r = words.get(k);
     if (r == null && k.length > LANG)
       return s; /* länger als jeder eigene Text: von außen, und die Muster würden sehr langsam */
     if (r == null && /^\d\. ./.test(k)) r = k.slice(0, 3) + t(k.slice(3));
     if (r == null)
-      for (const [p, b] of muster) {
+      for (const [p, b] of patterns) {
         const x = p.exec(k);
         if (x) {
           let i = 1;
@@ -1155,16 +1155,16 @@ Muskelkarte: {} = Muscle map: {}
       zu.set(e, o);
       if (r !== v) e.setAttribute(a, r);
     };
-    const alles = n => {
+    const translateAll = n => {
       if (n.nodeType == 3) return text(n);
       if (n.nodeType != 1 || n.matches('script,style,[translate=no]')) return;
       AT.forEach(a => n.hasAttribute(a) && attr(n, a));
-      n.childNodes.forEach(alles);
+      n.childNodes.forEach(translateAll);
     };
     new MutationObserver(M =>
       M.forEach(m =>
         m.type == 'childList'
-          ? m.addedNodes.forEach(alles)
+          ? m.addedNodes.forEach(translateAll)
           : m.type == 'attributes'
             ? attr(m.target, m.attributeName)
             : text(m.target),
@@ -1176,7 +1176,7 @@ Muskelkarte: {} = Muscle map: {}
       attributes: true,
       attributeFilter: AT,
     });
-    alles(document.body);
+    translateAll(document.body);
   }
   return { ex, t, an };
 })();

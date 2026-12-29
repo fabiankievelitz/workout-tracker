@@ -1,283 +1,283 @@
-import { FERTIG } from '../data/plans.js';
-import { deutsch } from '../core/language.js';
-import { clone, esc, nS, neuId } from '../core/format.js';
-import { NMAX, SMAX } from '../core/limits.js';
-import { S } from '../core/store.js';
-import { ex } from '../core/exercises.js';
+import { READY_PLANS } from '../data/plans.js';
+import { translated } from '../core/language.js';
+import { clone, escapeHtml, setCount, newId } from '../core/format.js';
+import { MAX_NAME, MAX_SETS } from '../core/limits.js';
+import { state } from '../core/store.js';
+import { exercise } from '../core/exercises.js';
 import { effort } from '../core/muscle-load.js';
-import { VOLLW } from '../core/week.js';
-import { fvId, plan, planE, planItems, tagV, zahlW } from '../core/plans.js';
-import { A, DLG } from '../ui/registry.js';
-import { leer, view } from '../ui/view.js';
-import { $, D } from '../ui/dom.js';
-import { OK } from '../ui/icons.js';
-import { btn, head, stell } from '../ui/parts.js';
-import { open, sheet } from '../ui/dialog.js';
-import { toast } from '../ui/toast.js';
+import { WEEK_FULL } from '../core/week.js';
+import { readyId, findPlan, planEffort, planItems, findTemplate, setCounts } from '../core/plans.js';
+import { ACTIONS, DIALOGS } from '../ui/registry.js';
+import { clearSearch, view } from '../ui/view.js';
+import { $, dialogEl } from '../ui/dom.js';
+import { CHECK_ICON } from '../ui/icons.js';
+import { button, dialogHead, stepper } from '../ui/parts.js';
+import { openDialog, renderDialog } from '../ui/dialog.js';
+import { showToast } from '../ui/toast.js';
 import { render } from '../ui/page.js';
-import { klickBild } from '../ui/photos.js';
-import { luecken, mKarte } from '../ui/muscle-load.js';
-import { wName } from '../ui/workout-cards.js';
-import { mitUeb } from './workout.js';
+import { thumbButton } from '../ui/photos.js';
+import { gapsHtml, muscleMap } from '../ui/muscle-load.js';
+import { workoutName } from '../ui/workout-cards.js';
+import { startWith } from './workout.js';
 
-export const kurzT = t => {
-  const L = t.items.filter(i => ex(i.e));
+export const templateSummary = t => {
+  const L = t.items.filter(i => exercise(i.e));
   return L.length
-    ? `${L.length} ${L.length == 1 ? 'Übung' : 'Übungen'}, ${nS(L.reduce((a, i) => a + i.n, 0))}`
+    ? `${L.length} ${L.length == 1 ? 'Übung' : 'Übungen'}, ${setCount(L.reduce((a, i) => a + i.n, 0))}`
     : 'Noch leer';
 };
-export const planKarte = (p, o) =>
-  `<h2>Muskeln pro Woche</h2>${mKarte(o, {
-    voll: VOLLW,
+export const planMuscles = (p, o) =>
+  `<h2>Muskeln pro Woche</h2>${muscleMap(o, {
+    voll: WEEK_FULL,
     label: 'Muskeln nach Sätzen pro Woche in diesem Plan',
     leer: 'Füg Übungen hinzu, dann siehst du hier, was der Plan abdeckt.',
     mitte: p.k
       ? ''
       : planItems(p).length
-        ? luecken(
+        ? gapsHtml(
             o,
             p.t.flatMap(t => t.items.map(i => i.e)),
-            id => btn(`pvor:${p.id}:${id}`, '+ 3 Sätze', 'txt'),
+            id => button(`pvor:${p.id}:${id}`, '+ 3 Sätze', 'txt'),
           )
         : '',
   })}`;
 /* Templates, last used at the top, otherwise the newest. Tap the name to view and change */
-export const vlListe = () =>
-  S.vl
-    .map((v, i) => [v, S.hist.findLastIndex(h => h.pl?.[0] == 'vl' && h.pl[1] == v.id), i])
+export const templateList = () =>
+  state.vl
+    .map((v, i) => [v, state.hist.findLastIndex(h => h.pl?.[0] == 'vl' && h.pl[1] == v.id), i])
     .sort((a, b) => b[1] - a[1] || b[2] - a[2])
     .map(x => x[0]);
-export const vlZeile = v =>
-  `<div class="li"><button class="grow" data-a="ptag:vl:${v.id}"><b>${esc(v.n)}</b><br><span class="sm mut">${kurzT(v)}</span></button>${v.items.length ? btn('pstart:vl:' + v.id, 'Starten', 'sec') : ''}</div>`;
-export const fvZeile = id => {
-  const v = tagV('fv', id);
-  return `<div class="li"><button class="grow" data-a="fvorl:${id}"><b>${esc(v.n)}</b><br><span class="sm mut">${kurzT(v)}</span></button>${btn('pstart:fv:' + id, 'Starten', 'sec')}</div>`;
+export const templateRow = v =>
+  `<div class="li"><button class="grow" data-a="ptag:vl:${v.id}"><b>${escapeHtml(v.n)}</b><br><span class="sm mut">${templateSummary(v)}</span></button>${v.items.length ? button('pstart:vl:' + v.id, 'Starten', 'sec') : ''}</div>`;
+export const readyRow = id => {
+  const v = findTemplate('fv', id);
+  return `<div class="li"><button class="grow" data-a="fvorl:${id}"><b>${escapeHtml(v.n)}</b><br><span class="sm mut">${templateSummary(v)}</span></button>${button('pstart:fv:' + id, 'Starten', 'sec')}</div>`;
 };
-export function planNeu() {
-  const y = D.querySelector('.db')?.scrollTop || 0;
+export function refreshPlan() {
+  const y = dialogEl.querySelector('.db')?.scrollTop || 0;
   render();
-  sheet();
-  const b = D.querySelector('.db');
+  renderDialog();
+  const b = dialogEl.querySelector('.db');
   if (b) b.scrollTop = y;
 }
-Object.assign(DLG, {
+Object.assign(DIALOGS, {
   plaene: () =>
-    head('Pläne') +
-    `<div class="db">${S.pl.map(p => `<button class="li" data-a="plan:${p.id}"><span class="grow"><b>${esc(p.n)}</b><br><span class="sm mut">${p.t.length == 1 ? '1 Workout' : p.t.length + ' Workouts'}${p.id == S.akt ? '<span>, auf der Trainingsseite</span>' : ''}</span></span>${p.id == S.akt ? `<span style="color:var(--ac)">${OK}</span>` : ''}</button>`).join('') || '<p class="mut">Ein Plan besteht aus mehreren Workouts für die ganze Woche. Du siehst dabei, welche Muskeln er abdeckt.</p>'}${btn('pneu', 'Eigenen Plan anlegen', 'sec', 'style="width:100%;margin-top:14px"')}
- <h2>Fertige Pläne</h2><p class="sm mut">Zum Übernehmen und Anpassen.</p>${FERTIG.map(p => `<button class="li" data-a="fertig:${p.k}"><span class="grow"><b>${p.n}</b><br><span class="sm mut">${p.d}</span></span></button>`).join('')}</div>`,
+    dialogHead('Pläne') +
+    `<div class="db">${state.pl.map(p => `<button class="li" data-a="plan:${p.id}"><span class="grow"><b>${escapeHtml(p.n)}</b><br><span class="sm mut">${p.t.length == 1 ? '1 Workout' : p.t.length + ' Workouts'}${p.id == state.akt ? '<span>, auf der Trainingsseite</span>' : ''}</span></span>${p.id == state.akt ? `<span style="color:var(--ac)">${CHECK_ICON}</span>` : ''}</button>`).join('') || '<p class="mut">Ein Plan besteht aus mehreren Workouts für die ganze Woche. Du siehst dabei, welche Muskeln er abdeckt.</p>'}${button('pneu', 'Eigenen Plan anlegen', 'sec', 'style="width:100%;margin-top:14px"')}
+ <h2>Fertige Pläne</h2><p class="sm mut">Zum Übernehmen und Anpassen.</p>${READY_PLANS.map(p => `<button class="li" data-a="fertig:${p.k}"><span class="grow"><b>${p.n}</b><br><span class="sm mut">${p.d}</span></span></button>`).join('')}</div>`,
   fertig: ({ k }) => {
-    const p = FERTIG.find(x => x.k == k);
+    const p = READY_PLANS.find(x => x.k == k);
     return (
-      head(p.n) +
-      `<div class="db"><p class="mut">${p.d}</p>${p.t.map(t => `<h2>${t.n}</h2><span class="xl" style="border:0;padding:0">${t.items.map(i => `<span><span>${i.n}×</span><span>${esc(ex(i.e).n)}</span><span></span></span>`).join('')}</span>`).join('')}${planKarte(p, planE(p))}</div><div class="df">${btn('pnimm:' + k, 'Plan übernehmen', 'pri')}</div>`
+      dialogHead(p.n) +
+      `<div class="db"><p class="mut">${p.d}</p>${p.t.map(t => `<h2>${t.n}</h2><span class="xl" style="border:0;padding:0">${t.items.map(i => `<span><span>${i.n}×</span><span>${escapeHtml(exercise(i.e).n)}</span><span></span></span>`).join('')}</span>`).join('')}${planMuscles(p, planEffort(p))}</div><div class="df">${button('pnimm:' + k, 'Plan übernehmen', 'pri')}</div>`
     );
   },
   plan: ({ id }) => {
-    const p = plan(id),
-      an = S.akt == id;
+    const p = findPlan(id),
+      an = state.akt == id;
     return (
-      head(esc(p.n)) +
-      `<div class="db"><label><span class="sm mut">Name</span><input class="in" data-pn="${id}" maxlength="${NMAX}" value="${esc(p.n)}"></label>
- <h2>Workouts</h2>${p.t.map((t, i) => `<div class="li"><button class="grow" data-a="ptag:${id}:${t.id}"><b>${esc(t.n)}</b><br><span class="sm mut">${kurzT(t)}</span></button>${i ? btn(`phoch:${id}:${t.id}`, '↑', 'txt', 'aria-label="Nach oben schieben" style="width:44px"') : ''}${t.items.length ? btn(`pstart:${id}:${t.id}`, 'Starten', 'txt') : ''}</div>`).join('')}${p.t.length < 14 ? btn('ptneu:' + id, '+ Workout', 'sec', 'style="width:100%;margin-top:12px"') : ''}
- <div class="row sp" style="margin-top:18px"><span class="grow"><b>Workouts pro Woche</b><br><span class="sm mut">Bestimmt, wie viele Sätze zusammenkommen</span></span>${stell('pwo:' + id, p.w, 1, 14)}</div>
- ${btn('pakt:' + id, an ? 'Nicht mehr auf der Trainingsseite zeigen' : 'Auf der Trainingsseite zeigen', an ? 'sec' : 'pri', 'style="width:100%;margin-top:18px"')}${planKarte(p, planE(p))}
- ${btn('pweg:' + id, 'Plan löschen', 'txt', 'style="width:100%;margin-top:22px;color:var(--del)"')}</div>`
+      dialogHead(escapeHtml(p.n)) +
+      `<div class="db"><label><span class="sm mut">Name</span><input class="in" data-pn="${id}" maxlength="${MAX_NAME}" value="${escapeHtml(p.n)}"></label>
+ <h2>Workouts</h2>${p.t.map((t, i) => `<div class="li"><button class="grow" data-a="ptag:${id}:${t.id}"><b>${escapeHtml(t.n)}</b><br><span class="sm mut">${templateSummary(t)}</span></button>${i ? button(`phoch:${id}:${t.id}`, '↑', 'txt', 'aria-label="Nach oben schieben" style="width:44px"') : ''}${t.items.length ? button(`pstart:${id}:${t.id}`, 'Starten', 'txt') : ''}</div>`).join('')}${p.t.length < 14 ? button('ptneu:' + id, '+ Workout', 'sec', 'style="width:100%;margin-top:12px"') : ''}
+ <div class="row sp" style="margin-top:18px"><span class="grow"><b>Workouts pro Woche</b><br><span class="sm mut">Bestimmt, wie viele Sätze zusammenkommen</span></span>${stepper('pwo:' + id, p.w, 1, 14)}</div>
+ ${button('pakt:' + id, an ? 'Nicht mehr auf der Trainingsseite zeigen' : 'Auf der Trainingsseite zeigen', an ? 'sec' : 'pri', 'style="width:100%;margin-top:18px"')}${planMuscles(p, planEffort(p))}
+ ${button('pweg:' + id, 'Plan löschen', 'txt', 'style="width:100%;margin-top:22px;color:var(--del)"')}</div>`
     );
   },
   vorl: () =>
-    head('Vorlagen') +
-    `<div class="db">${vlListe().map(vlZeile).join('') || '<p class="mut">Noch keine eigenen Vorlagen.</p>'}<h2>Fertige Vorlagen</h2><p class="sm mut">Die Workouts aus den fertigen Plänen, einzeln zum Starten.</p>${FERTIG.map(p => `<p class="lab" style="margin-top:18px">${p.n.replace(/, \d+ Tage$/, '')}</p>${p.k == 'zh3' ? `<p class="sm mut">${p.d}</p>` : ''}${p.t.map(t => fvZeile(fvId(p, t))).join('')}`).join('')}</div><div class="df">${btn('vneu', 'Neue Vorlage', 'pri')}</div>`,
+    dialogHead('Vorlagen') +
+    `<div class="db">${templateList().map(templateRow).join('') || '<p class="mut">Noch keine eigenen Vorlagen.</p>'}<h2>Fertige Vorlagen</h2><p class="sm mut">Die Workouts aus den fertigen Plänen, einzeln zum Starten.</p>${READY_PLANS.map(p => `<p class="lab" style="margin-top:18px">${p.n.replace(/, \d+ Tage$/, '')}</p>${p.k == 'zh3' ? `<p class="sm mut">${p.d}</p>` : ''}${p.t.map(t => readyRow(readyId(p, t))).join('')}`).join('')}</div><div class="df">${button('vneu', 'Neue Vorlage', 'pri')}</div>`,
   fvorl: ({ p, g }) => {
-    const v = tagV(p, g);
+    const v = findTemplate(p, g);
     return (
-      head(esc(v.n)) +
-      `<div class="db"><span class="xl" style="border:0;padding:0">${v.items.map(i => `<span><span>${i.n}×</span><span>${esc(ex(i.e).n)}</span><span></span></span>`).join('')}</span><p class="sm mut" style="margin-top:12px">Gewicht und Wiederholungen übernimmt die App beim Start von deinem letzten Mal.</p>${btn(`vkop:fv:${g}`, 'Zu meinen Vorlagen, zum Anpassen', 'sec', 'style="width:100%;margin-top:14px"')}<h2>Muskeln in diesem Workout</h2>${mKarte(effort(planItems({ w: 1, t: [v] })), { label: 'Muskeln nach Sätzen in diesem Workout' })}</div><div class="df">${btn('pstart:fv:' + g, 'Workout starten', 'pri')}</div>`
+      dialogHead(escapeHtml(v.n)) +
+      `<div class="db"><span class="xl" style="border:0;padding:0">${v.items.map(i => `<span><span>${i.n}×</span><span>${escapeHtml(exercise(i.e).n)}</span><span></span></span>`).join('')}</span><p class="sm mut" style="margin-top:12px">Gewicht und Wiederholungen übernimmt die App beim Start von deinem letzten Mal.</p>${button(`vkop:fv:${g}`, 'Zu meinen Vorlagen, zum Anpassen', 'sec', 'style="width:100%;margin-top:14px"')}<h2>Muskeln in diesem Workout</h2>${muscleMap(effort(planItems({ w: 1, t: [v] })), { label: 'Muskeln nach Sätzen in diesem Workout' })}</div><div class="df">${button('pstart:fv:' + g, 'Workout starten', 'pri')}</div>`
     );
   },
   ptag: ({ p, g: t }) => {
-    const x = tagV(p, t),
-      P = plan(p),
+    const x = findTemplate(p, t),
+      P = findPlan(p),
       vl = p == 'vl';
     return (
-      head(esc(x.n)) +
-      `<div class="db"><label><span class="sm mut">Name</span><input class="in" data-pn="${p}:${t}" maxlength="${NMAX}" value="${esc(x.n)}"></label>
+      dialogHead(escapeHtml(x.n)) +
+      `<div class="db"><label><span class="sm mut">Name</span><input class="in" data-pn="${p}:${t}" maxlength="${MAX_NAME}" value="${escapeHtml(x.n)}"></label>
  <h2>Übungen und Sätze</h2>${
    x.items
      .map((i, k) => {
-       const e = ex(i.e);
+       const e = exercise(i.e);
        return e
-         ? `<div class="li pu">${klickBild(e)}<span class="grow"><b>${esc(e.n)}</b><span class="row" style="gap:4px;margin-top:2px">${stell(`psatz:${p}:${t}:${k}`, i.n, 0, SMAX)}${k ? btn(`pueb:${p}:${t}:${k}`, '↑', 'txt', 'aria-label="Nach oben schieben" style="width:44px"') : ''}</span></span></div>`
+         ? `<div class="li pu">${thumbButton(e)}<span class="grow"><b>${escapeHtml(e.n)}</b><span class="row" style="gap:4px;margin-top:2px">${stepper(`psatz:${p}:${t}:${k}`, i.n, 0, MAX_SETS)}${k ? button(`pueb:${p}:${t}:${k}`, '↑', 'txt', 'aria-label="Nach oben schieben" style="width:44px"') : ''}</span></span></div>`
          : '';
      })
      .join('') || '<p class="mut">Noch leer.</p>'
- }${btn(`padd:${p}:${t}`, 'Übung hinzufügen', 'sec', 'style="width:100%;margin-top:12px"')}
+ }${button(`padd:${p}:${t}`, 'Übung hinzufügen', 'sec', 'style="width:100%;margin-top:12px"')}
  <p class="sm mut" style="margin-top:12px">Gewicht und Wiederholungen übernimmt die App beim Start von deinem letzten Mal.</p>
- ${x.items.length ? `<h2>Muskeln in diesem Workout</h2>${mKarte(effort(planItems({ w: 1, t: [x] })), { label: 'Muskeln nach Sätzen in diesem Workout' })}` : ''}
- ${vl ? btn('vweg:' + t, 'Vorlage löschen', 'txt', 'style="width:100%;margin-top:14px;color:var(--del)"') : x.items.length ? btn(`vkop:${p}:${t}`, 'Auch als Vorlage speichern', 'sec', 'style="width:100%;margin-top:14px"') : ''}${!vl && P.t.length > 1 ? btn(`ptweg:${p}:${t}`, 'Aus dem Plan entfernen', 'txt', 'style="width:100%;margin-top:14px;color:var(--del)"') : ''}</div>${x.items.length ? `<div class="df">${btn(`pstart:${p}:${t}`, 'Workout starten', 'pri')}</div>` : ''}`
+ ${x.items.length ? `<h2>Muskeln in diesem Workout</h2>${muscleMap(effort(planItems({ w: 1, t: [x] })), { label: 'Muskeln nach Sätzen in diesem Workout' })}` : ''}
+ ${vl ? button('vweg:' + t, 'Vorlage löschen', 'txt', 'style="width:100%;margin-top:14px;color:var(--del)"') : x.items.length ? button(`vkop:${p}:${t}`, 'Auch als Vorlage speichern', 'sec', 'style="width:100%;margin-top:14px"') : ''}${!vl && P.t.length > 1 ? button(`ptweg:${p}:${t}`, 'Aus dem Plan entfernen', 'txt', 'style="width:100%;margin-top:14px;color:var(--del)"') : ''}</div>${x.items.length ? `<div class="df">${button(`pstart:${p}:${t}`, 'Workout starten', 'pri')}</div>` : ''}`
     );
   },
   pwahl: ({ id }) =>
-    head('Welches Workout?') +
-    `<div class="db">${plan(id)
+    dialogHead('Welches Workout?') +
+    `<div class="db">${findPlan(id)
       .t.filter(t => t.items.length)
       .map(
         t =>
-          `<button class="li" data-a="pstart:${id}:${t.id}"><span class="grow"><b>${esc(t.n)}</b><br><span class="sm mut">${kurzT(t)}</span></span></button>`,
+          `<button class="li" data-a="pstart:${id}:${t.id}"><span class="grow"><b>${escapeHtml(t.n)}</b><br><span class="sm mut">${templateSummary(t)}</span></span></button>`,
       )
       .join('')}</div>`,
   vsave: ({ id }) => {
-    const h = S.hist.find(x => x.id == id),
-      P = S.pl.filter(p => p.t.length < 14);
+    const h = state.hist.find(x => x.id == id),
+      P = state.pl.filter(p => p.t.length < 14);
     return (
-      head('Als Vorlage speichern') +
-      `<div class="db"><label><span class="sm mut">Name</span><input class="in" id="vn" maxlength="${NMAX}" value="${deutsch(wName(h))}"></label><p class="sm mut" style="margin-top:10px">Gespeichert werden die Übungen und die Zahl der Sätze.</p>${P.length ? `<h2>Oder in einen Plan aufnehmen</h2>${P.map(p => `<button class="li" data-a="vdo:${id}:${p.id}"><b class="grow">${esc(p.n)}</b></button>`).join('')}` : ''}</div><div class="df">${btn('vdo:' + id, 'Vorlage speichern', 'pri')}</div>`
+      dialogHead('Als Vorlage speichern') +
+      `<div class="db"><label><span class="sm mut">Name</span><input class="in" id="vn" maxlength="${MAX_NAME}" value="${translated(workoutName(h))}"></label><p class="sm mut" style="margin-top:10px">Gespeichert werden die Übungen und die Zahl der Sätze.</p>${P.length ? `<h2>Oder in einen Plan aufnehmen</h2>${P.map(p => `<button class="li" data-a="vdo:${id}:${p.id}"><b class="grow">${escapeHtml(p.n)}</b></button>`).join('')}` : ''}</div><div class="df">${button('vdo:' + id, 'Vorlage speichern', 'pri')}</div>`
     );
   },
 });
-Object.assign(A, {
-  plaene: () => open('plaene'),
-  plan: id => open('plan', { id }),
-  fertig: k => open('fertig', { k }),
-  ptag: (p, t) => open('ptag', { p, g: t }),
-  pwahl: id => open('pwahl', { id }),
+Object.assign(ACTIONS, {
+  plaene: () => openDialog('plaene'),
+  plan: id => openDialog('plan', { id }),
+  fertig: k => openDialog('fertig', { k }),
+  ptag: (p, t) => openDialog('ptag', { p, g: t }),
+  pwahl: id => openDialog('pwahl', { id }),
   pneu: () => {
     const p = {
-      id: neuId('p'),
-      n: deutsch('Mein Plan'),
+      id: newId('p'),
+      n: translated('Mein Plan'),
       w: 1,
-      t: [{ id: neuId('t'), n: deutsch('Workout A'), items: [] }],
+      t: [{ id: newId('t'), n: translated('Workout A'), items: [] }],
     };
-    S.pl.push(p);
-    S.akt ??= p.id;
+    state.pl.push(p);
+    state.akt ??= p.id;
     view.stack.push({ t: 'plan', id: p.id });
-    planNeu();
+    refreshPlan();
   },
   pnimm: k => {
-    const f = FERTIG.find(x => x.k == k),
-      b = S.akt,
+    const f = READY_PLANS.find(x => x.k == k),
+      b = state.akt,
       p = {
-        id: neuId('p'),
-        n: deutsch(f.n),
+        id: newId('p'),
+        n: translated(f.n),
         w: f.w,
-        t: f.t.map((t, i) => ({ id: neuId('t' + i), n: deutsch(t.n), items: clone(t.items) })),
+        t: f.t.map((t, i) => ({ id: newId('t' + i), n: translated(t.n), items: clone(t.items) })),
       };
-    S.pl.push(p);
-    S.akt = p.id;
+    state.pl.push(p);
+    state.akt = p.id;
     view.stack = [{ t: 'plaene' }, { t: 'plan', id: p.id }];
     render();
-    sheet();
-    D.querySelector('.db').scrollTop = 0;
-    toast('Plan übernommen', () => {
-      S.pl = S.pl.filter(x => x != p);
-      S.akt = b;
+    renderDialog();
+    dialogEl.querySelector('.db').scrollTop = 0;
+    showToast('Plan übernommen', () => {
+      state.pl = state.pl.filter(x => x != p);
+      state.akt = b;
       view.stack = view.stack.filter(s => s.t == 'plaene');
     });
   },
   ptneu: id => {
-    const p = plan(id),
-      t = { id: neuId('t'), n: deutsch('Workout ' + String.fromCharCode(65 + p.t.length)), items: [] };
+    const p = findPlan(id),
+      t = { id: newId('t'), n: translated('Workout ' + String.fromCharCode(65 + p.t.length)), items: [] };
     if (p.w == p.t.length) p.w++;
     p.t.push(t);
     view.stack.push({ t: 'ptag', p: id, g: t.id });
-    planNeu();
+    refreshPlan();
   },
   phoch: (id, t) => {
-    const L = plan(id).t,
+    const L = findPlan(id).t,
       i = L.findIndex(x => x.id == t);
     L.splice(i - 1, 0, ...L.splice(i, 1));
-    planNeu();
+    refreshPlan();
   },
   pwo: (id, d) => {
-    const p = plan(id);
+    const p = findPlan(id);
     p.w = Math.max(1, Math.min(14, p.w + +d));
-    planNeu();
+    refreshPlan();
   },
   pakt: id => {
-    S.akt = S.akt == id ? null : id;
-    planNeu();
-    toast(S.akt ? 'Steht jetzt auf der Trainingsseite' : 'Nicht mehr auf der Trainingsseite');
+    state.akt = state.akt == id ? null : id;
+    refreshPlan();
+    showToast(state.akt ? 'Steht jetzt auf der Trainingsseite' : 'Nicht mehr auf der Trainingsseite');
   },
   pweg: id => {
-    const b = S.pl,
-      a = S.akt;
-    S.pl = b.filter(p => p.id != id);
-    if (a == id) S.akt = null;
+    const b = state.pl,
+      a = state.akt;
+    state.pl = b.filter(p => p.id != id);
+    if (a == id) state.akt = null;
     view.stack.pop();
     render();
-    sheet();
-    toast('Plan gelöscht', () => {
-      S.pl = b;
-      S.akt = a;
+    renderDialog();
+    showToast('Plan gelöscht', () => {
+      state.pl = b;
+      state.akt = a;
     });
   },
   ptweg: (id, t) => {
-    const p = plan(id),
+    const p = findPlan(id),
       b = p.t,
       w = p.w;
     p.t = b.filter(x => x.id != t);
     if (p.w == b.length) p.w--;
     view.stack.pop();
-    planNeu();
-    toast('Workout entfernt', () => {
+    refreshPlan();
+    showToast('Workout entfernt', () => {
       p.t = b;
       p.w = w;
     });
   },
   psatz: (p, t, k, d) => {
-    const x = tagV(p, t),
+    const x = findTemplate(p, t),
       i = x.items[k];
-    i.n = Math.min(SMAX, i.n + +d);
+    i.n = Math.min(MAX_SETS, i.n + +d);
     if (i.n < 1) {
       i.n = 1;
       const b = x.items;
       x.items = b.filter(y => y != i);
-      planNeu();
-      toast('Übung entfernt', () => {
+      refreshPlan();
+      showToast('Übung entfernt', () => {
         x.items = b;
       });
       return;
     }
-    planNeu();
+    refreshPlan();
   },
   pueb: (p, t, k) => {
-    const L = tagV(p, t).items;
+    const L = findTemplate(p, t).items;
     L.splice(k - 1, 0, ...L.splice(+k, 1));
-    planNeu();
+    refreshPlan();
   },
   padd: (p, t) => {
-    view.pick.clear();
-    leer();
-    open('pick', { tag: [p, t] });
+    view.picked.clear();
+    clearSearch();
+    openDialog('pick', { tag: [p, t] });
   },
   pvor: (id, e) => {
-    const t = plan(id).t.reduce((a, b) =>
+    const t = findPlan(id).t.reduce((a, b) =>
         b.items.reduce((n, i) => n + i.n, 0) < a.items.reduce((n, i) => n + i.n, 0) ? b : a,
       ),
       i = { e, n: 3 };
     t.items.push(i);
-    planNeu();
-    toast(`Hinzugefügt zu: ${t.n}`, () => {
+    refreshPlan();
+    showToast(`Hinzugefügt zu: ${t.n}`, () => {
       t.items = t.items.filter(x => x != i);
     });
   },
-  pstart: (p, t) => mitUeb(tagV(p, t).items, [p, t]),
+  pstart: (p, t) => startWith(findTemplate(p, t).items, [p, t]),
   nochmal: id => {
-    const h = S.hist.find(x => x.id == id);
-    mitUeb(zahlW(h), h.pl);
+    const h = state.hist.find(x => x.id == id);
+    startWith(setCounts(h), h.pl);
   },
-  vsave: id => open('vsave', { id }),
+  vsave: id => openDialog('vsave', { id }),
   vdo: (id, p) => {
-    const h = S.hist.find(x => x.id == id),
-      n = $('#vn').value.trim().slice(0, NMAX) || deutsch('Workout'),
-      t = { id: neuId('t'), n, items: zahlW(h) },
-      P = p && plan(p);
+    const h = state.hist.find(x => x.id == id),
+      n = $('#vn').value.trim().slice(0, MAX_NAME) || translated('Workout'),
+      t = { id: newId('t'), n, items: setCounts(h) },
+      P = p && findPlan(p);
     if (!P) {
-      S.vl.push(t);
+      state.vl.push(t);
       view.stack.pop();
       render();
-      sheet();
-      toast('Vorlage gespeichert', () => {
-        S.vl = S.vl.filter(x => x != t);
+      renderDialog();
+      showToast('Vorlage gespeichert', () => {
+        state.vl = state.vl.filter(x => x != t);
       });
       return;
     }
@@ -287,43 +287,43 @@ Object.assign(A, {
     view.stack.pop();
     view.stack.push({ t: 'plan', id: P.id });
     render();
-    sheet();
-    toast(`Hinzugefügt zu: ${P.n}`, () => {
+    renderDialog();
+    showToast(`Hinzugefügt zu: ${P.n}`, () => {
       P.t = P.t.filter(x => x != t);
       P.w = w;
     });
   },
-  vorl: () => open('vorl'),
+  vorl: () => openDialog('vorl'),
   vneu: () => {
-    const t = { id: neuId('t'), n: deutsch('Meine Vorlage'), items: [] };
-    S.vl.push(t);
+    const t = { id: newId('t'), n: translated('Meine Vorlage'), items: [] };
+    state.vl.push(t);
     view.stack.push({ t: 'ptag', p: 'vl', g: t.id });
-    planNeu();
+    refreshPlan();
   },
   vkop: (p, t) => {
-    const x = tagV(p, t),
-      v = { id: neuId('t'), n: x.n, items: clone(x.items) };
-    S.vl.push(v);
+    const x = findTemplate(p, t),
+      v = { id: newId('t'), n: x.n, items: clone(x.items) };
+    state.vl.push(v);
     const f = p == 'fv';
     if (f) {
       view.stack.pop();
       view.stack.push({ t: 'ptag', p: 'vl', g: v.id });
     }
-    planNeu();
-    if (f) D.querySelector('.db').scrollTop = 0;
-    toast('Vorlage gespeichert', () => {
-      S.vl = S.vl.filter(y => y != v);
+    refreshPlan();
+    if (f) dialogEl.querySelector('.db').scrollTop = 0;
+    showToast('Vorlage gespeichert', () => {
+      state.vl = state.vl.filter(y => y != v);
       if (f) view.stack = view.stack.filter(s => s.g != v.id);
     });
   },
-  fvorl: g => open('fvorl', { p: 'fv', g }),
+  fvorl: g => openDialog('fvorl', { p: 'fv', g }),
   vweg: t => {
-    const b = S.vl;
-    S.vl = b.filter(x => x.id != t);
+    const b = state.vl;
+    state.vl = b.filter(x => x.id != t);
     view.stack.pop();
-    planNeu();
-    toast('Vorlage gelöscht', () => {
-      S.vl = b;
+    refreshPlan();
+    showToast('Vorlage gelöscht', () => {
+      state.vl = b;
     });
   },
 });

@@ -1,5 +1,5 @@
-/* S.set, already read here because numbers and names depend on it. Missing values come from SET0 */
-export const SET0 = {
+/* state.set, already read here because numbers and names depend on it. Missing values come from DEFAULT_SETTINGS */
+export const DEFAULT_SETTINGS = {
   bel: 'v',
   lang: 'de',
   einheit: 'kg',
@@ -9,8 +9,8 @@ export const SET0 = {
   glocke: true,
   impuls: true,
 };
-export let ein = { ...SET0 };
+export let settings = { ...DEFAULT_SETTINGS };
 try {
-  Object.assign(ein, JSON.parse(localStorage.getItem('wt-proto-1'))?.set);
+  Object.assign(settings, JSON.parse(localStorage.getItem('wt-proto-1'))?.set);
 } catch {}
-export const KEY = 'wt-proto-1';
+export const STORAGE_KEY = 'wt-proto-1';

@@ -1,16 +1,16 @@
-import { iso } from '../core/format.js';
-import { S, defekt } from '../core/store.js';
-import { IOS, TIMER } from '../core/platform.js';
-import { A } from './registry.js';
-import { toast } from './toast.js';
+import { isoDate } from '../core/format.js';
+import { state, damaged } from '../core/store.js';
+import { IOS, NATIVE_TIMER } from '../core/platform.js';
+import { ACTIONS } from './registry.js';
+import { showToast } from './toast.js';
 
-export async function datei(name, data, was) {
-  if (TIMER)
+export async function saveFile(name, data, label) {
+  if (NATIVE_TIMER)
     try {
       const x = await window.Capacitor.Plugins.Export.save({ name, data });
-      if (x.saved) toast(was + ' gespeichert');
+      if (x.saved) showToast(label + ' gespeichert');
     } catch (e) {
-      toast(was + ' nicht gespeichert: ' + (e.message || e));
+      showToast(label + ' nicht gespeichert: ' + (e.message || e));
     }
   else {
     if (IOS)
@@ -18,7 +18,7 @@ export async function datei(name, data, was) {
         const f = new File([data], name, { type: name.endsWith('.json') ? 'application/json' : 'text/plain' });
         if (navigator.canShare?.({ files: [f] })) {
           await navigator.share({ files: [f] });
-          toast(was + ' weitergegeben');
+          showToast(label + ' weitergegeben');
           return;
         }
       } catch (e) {
@@ -29,10 +29,10 @@ export async function datei(name, data, was) {
     a.download = name;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1e4);
-    toast(was + ' gespeichert');
+    showToast(label + ' gespeichert');
   }
 }
-Object.assign(A, {
-  export: () => datei(`workout-tracker-${iso(new Date())}.json`, JSON.stringify(S, null, 1), 'Export'),
-  defex: () => datei(`workout-tracker-defekt-${iso(new Date())}.txt`, defekt, 'Kopie'),
+Object.assign(ACTIONS, {
+  export: () => saveFile(`workout-tracker-${isoDate(new Date())}.json`, JSON.stringify(state, null, 1), 'Export'),
+  defex: () => saveFile(`workout-tracker-defekt-${isoDate(new Date())}.txt`, damaged, 'Kopie'),
 });

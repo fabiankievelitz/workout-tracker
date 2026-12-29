@@ -1,25 +1,25 @@
-import { ein } from '../core/settings.js';
-import { S, save } from '../core/store.js';
-import { A, DLG } from './registry.js';
+import { settings } from '../core/settings.js';
+import { state, save } from '../core/store.js';
+import { ACTIONS, DIALOGS } from './registry.js';
 import { view } from './view.js';
-import { $, D } from './dom.js';
-import { btn, head } from './parts.js';
-import { place } from './toast.js';
+import { $, dialogEl } from './dom.js';
+import { button, dialogHead } from './parts.js';
+import { positionToast } from './toast.js';
 import { render } from './page.js';
-import { edges } from './gestures.js';
+import { updateEdges } from './gestures.js';
 
-export const toastPl = () => {
-  (D.open ? D : document.body).append($('#toast'));
-  place();
+export const placeToast = () => {
+  (dialogEl.open ? dialogEl : document.body).append($('#toast'));
+  positionToast();
 };
-export const fokus = (box, k) => {
+export const focusAction = (box, k) => {
   const e = k && [...box.querySelectorAll('[data-a]')].find(x => x.dataset.a == k);
-  e?.focus({ preventScroll: true, focusVisible: view.fv });
+  e?.focus({ preventScroll: true, focusVisible: view.focusVisible });
   return !!e;
 };
-export function fokusSeite(a) {
-  const drin = a?.closest?.('#app'),
-    n = drin && a.id && $('#' + a.id);
+export function focusPage(a) {
+  const inside = a?.closest?.('#app'),
+    n = inside && a.id && $('#' + a.id);
   if (n) {
     if (n != a && a.type == 'text') {
       n.value = a.value;
@@ -28,20 +28,20 @@ export function fokusSeite(a) {
     } else n.focus({ preventScroll: true });
     return;
   }
-  const k = (drin && a.dataset.a) || view.fok;
-  if (k && !fokus($('#app'), k)) $('#main').focus({ preventScroll: true });
+  const k = (inside && a.dataset.a) || view.focusKey;
+  if (k && !focusAction($('#app'), k)) $('#main').focus({ preventScroll: true });
 }
-export function sheet() {
+export function renderDialog() {
   document.body.append($('#toast'));
   if (!view.stack.length) {
-    if (D.open) {
-      D.close();
-      fokusSeite(document.activeElement);
+    if (dialogEl.open) {
+      dialogEl.close();
+      focusPage(document.activeElement);
     }
     return;
   }
   const s = view.stack.at(-1);
-  D.className = [
+  dialogEl.className = [
     'menu',
     'womenu',
     'halt',
@@ -61,63 +61,63 @@ export function sheet() {
   ].includes(s.t)
     ? 'short'
     : '';
-  D.innerHTML = DLG[s.t](s);
-  if (!D.open) D.showModal();
-  if (!fokus(D, s.fok)) $('#dt').focus({ preventScroll: true });
-  toastPl();
-  edges();
+  dialogEl.innerHTML = DIALOGS[s.t](s);
+  if (!dialogEl.open) dialogEl.showModal();
+  if (!focusAction(dialogEl, s.fok)) $('#dt').focus({ preventScroll: true });
+  placeToast();
+  updateEdges();
 }
-export const open = (t, o = {}) => {
+export const openDialog = (t, o = {}) => {
   if (view.pad) {
     view.pad = null;
     render();
   }
   view.stack.push({ t, ...o });
-  sheet();
+  renderDialog();
 };
-D.addEventListener('close', () => {
-  if (einrAuf) {
-    einrAuf = false;
-    sheet();
+dialogEl.addEventListener('close', () => {
+  if (reopenSetup) {
+    reopenSetup = false;
+    renderDialog();
     return;
   }
-  if (view.einr) {
-    view.einr = false;
-    ein.fertig = true;
+  if (view.setup) {
+    view.setup = false;
+    settings.fertig = true;
     save();
-    if (!S.w) render();
+    if (!state.w) render();
   }
-  toastPl();
-  if (view.stack.length && !D.open) {
+  placeToast();
+  if (view.stack.length && !dialogEl.open) {
     view.stack = [];
     render();
   }
 });
-D.addEventListener('click', e => {
-  if (e.target == D) D.close();
+dialogEl.addEventListener('click', e => {
+  if (e.target == dialogEl) dialogEl.close();
 });
 /* The back button goes back one step in the setup instead of ending it. Without a touch before, the browser closes it anyway, then it opens again right away */
-export let einrAuf = false;
-D.addEventListener('cancel', e => {
-  if (view.einr && view.stack.length > 1) {
+export let reopenSetup = false;
+dialogEl.addEventListener('cancel', e => {
+  if (view.setup && view.stack.length > 1) {
     e.preventDefault();
-    einrAuf = !e.defaultPrevented;
-    back();
+    reopenSetup = !e.defaultPrevented;
+    backDialog();
   }
 });
-export const back = () => {
-  if (view.stack.pop()?.tag) view.pick.clear();
-  sheet();
+export const backDialog = () => {
+  if (view.stack.pop()?.tag) view.picked.clear();
+  renderDialog();
 };
-export const shut = () => {
+export const closeDialogs = () => {
   view.stack = [];
-  sheet();
+  renderDialog();
 };
-Object.assign(DLG, {
+Object.assign(DIALOGS, {
   weg: () =>
-    head('Änderungen speichern?') +
-    `<div class="db"><p>Du hast dieses Workout geändert.</p></div><div class="df">${btn('edits', 'Speichern', 'pri')}${btn('editx', 'Verwerfen', 'txt', 'style="width:100%;margin-top:6px"')}</div>`,
+    dialogHead('Änderungen speichern?') +
+    `<div class="db"><p>Du hast dieses Workout geändert.</p></div><div class="df">${button('edits', 'Speichern', 'pri')}${button('editx', 'Verwerfen', 'txt', 'style="width:100%;margin-top:6px"')}</div>`,
 });
-Object.assign(A, {
-  back,
+Object.assign(ACTIONS, {
+  back: backDialog,
 });
