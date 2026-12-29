@@ -1,15 +1,15 @@
-import { ex0 } from '../data/exercises.js';
-import { GR, ST } from '../data/muscles.js';
-import { GRT } from '../data/equipment.js';
-import { MESS, TYPES } from '../data/labels.js';
-import { day, iso, nachTag } from './format.js';
-import { NMAX, NOTL, SMAX } from './limits.js';
-import { S, istDemo, stufe3, trennen } from './store.js';
-import { ohne } from './exercises.js';
-import { bs, fields } from './sets.js';
-import { IMPM } from './strong-import.js';
+import { builtIn } from '../data/exercises.js';
+import { GROUPS, MUSCLE_NAMES } from '../data/muscles.js';
+import { GEAR_NAMES } from '../data/equipment.js';
+import { MEASUREMENTS, TYPES } from '../data/labels.js';
+import { parseDate, isoDate, byDate } from './format.js';
+import { MAX_NAME, MAX_NOTE, MAX_SETS } from './limits.js';
+import { state, isDemo, addThirdLevel, splitSingleDayPlans } from './store.js';
+import { baseId } from './exercises.js';
+import { baseField, fields } from './sets.js';
+import { IMPORT_MODES } from './strong-import.js';
 
-export function sichPlan(text) {
+export function planRestore(text) {
   let x;
   try {
     x = JSON.parse(text);
@@ -19,17 +19,17 @@ export function sichPlan(text) {
     O = v => Object.entries(v && typeof v == 'object' ? v : {}),
     z = v => typeof v == 'number' && isFinite(v),
     id = v => typeof v == 'string' && /^[\w~-]{1,60}$/.test(v) && !(v in {}),
-    tag = v => typeof v == 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && iso(day(v)) == v,
-    str = v => (Array.isArray(v) ? v.filter(m => Object.hasOwn(ST, m)) : []);
-  const b = S,
+    isDay = v => typeof v == 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && isoDate(parseDate(v)) == v,
+    str = v => (Array.isArray(v) ? v.filter(m => Object.hasOwn(MUSCLE_NAMES, m)) : []);
+  const b = state,
     da = new Set(b.own.map(o => o.id)),
     own = L(x.own)
-      .filter(o => id(o.id) && typeof o.n == 'string' && o.n.trim() && Object.hasOwn(TYPES, o.t) && !ex0(o.id))
+      .filter(o => id(o.id) && typeof o.n == 'string' && o.n.trim() && Object.hasOwn(TYPES, o.t) && !builtIn(o.id))
       .map(o => ({
         id: o.id,
-        n: o.n.trim().slice(0, NMAX),
-        g: GR.includes(o.g) ? o.g : 'Athletik',
-        k: Object.hasOwn(GRT, o.k) ? o.k : '',
+        n: o.n.trim().slice(0, MAX_NAME),
+        g: GROUPS.includes(o.g) ? o.g : 'Athletik',
+        k: Object.hasOwn(GEAR_NAMES, o.k) ? o.k : '',
         t: o.t,
         uni: o.uni ? 1 : 0,
         z: Array.isArray(o.z) && o.z.length == 2 && o.z.every(z) ? o.z : o.t == 'iso' ? [30, 60] : [8, 12],
@@ -40,24 +40,24 @@ export function sichPlan(text) {
         Q: str(o.Q),
         ...(o.T && { T: str(o.T) }),
         ...(o.weg && { weg: 1 }),
-        ...(ex0(o.bild) && { bild: o.bild }),
+        ...(builtIn(o.bild) && { bild: o.bild }),
       }))
-      .map(stufe3);
-  const E = i => ex0(ohne(i)) || b.own.concat(own).find(o => o.id == ohne(i)),
-    satz = (e, s) => {
+      .map(addThirdLevel);
+  const E = i => builtIn(baseId(i)) || b.own.concat(own).find(o => o.id == baseId(i)),
+    toSet = (e, s) => {
       const n = { k: ['w', 'd', 'p'].includes(s.k) ? s.k : 'a' };
       for (const f of ['kg', 'kgR', 'r', 'rR', 'rT', 'rW', 's', 'sR', 'cm', 'min', 'km', 'rir', 'h'])
         if (z(s[f])) n[f] = s[f];
-      for (const [f] of fields(e)) if (f == bs(f)) n[f] ??= 0;
+      for (const [f] of fields(e)) if (f == baseField(f)) n[f] ??= 0;
       return n;
     };
-  let weg = 0;
+  let dropped = 0;
   const W = L(x.hist)
-    .filter(h => !istDemo(h))
+    .filter(h => !isDemo(h))
     .flatMap(h => {
       const items = L(h.items).filter(i => id(i.e) && L(i.sets).length);
-      if (!id(h.id) || !tag(h.d) || !items.length) {
-        weg++;
+      if (!id(h.id) || !isDay(h.d) || !items.length) {
+        dropped++;
         return [];
       }
       if (items.some(i => !E(i.e)))
@@ -67,27 +67,27 @@ export function sichPlan(text) {
           id: h.id,
           d: h.d,
           dur: z(h.dur) ? Math.max(1, Math.round(h.dur)) : 1,
-          items: items.map(i => ({ e: i.e, sets: L(i.sets).map(s => satz(E(i.e), s)) })),
+          items: items.map(i => ({ e: i.e, sets: L(i.sets).map(s => toSet(E(i.e), s)) })),
           ...(Array.isArray(h.pl) && h.pl.length == 2 && h.pl.every(id) && { pl: h.pl.slice() }),
-          ...(typeof h.note == 'string' && h.note.trim() && { note: h.note.trim().slice(0, NOTL) }),
+          ...(typeof h.note == 'string' && h.note.trim() && { note: h.note.trim().slice(0, MAX_NOTE) }),
         },
       ];
     });
-  const hat = new Set(b.hist.map(h => h.id)),
-    neu = [...new Map(W.filter(h => !hat.has(h.id)).map(h => [h.id, h])).values()].sort(nachTag),
-    mess = k => {
-      const { f, min, max } = MESS[k],
-        tage = new Set((b[k] || []).map(y => y.d));
+  const known = new Set(b.hist.map(h => h.id)),
+    newWorkouts = [...new Map(W.filter(h => !known.has(h.id)).map(h => [h.id, h])).values()].sort(byDate),
+    measured = k => {
+      const { f, min, max } = MEASUREMENTS[k],
+        days = new Set((b[k] || []).map(y => y.d));
       return [
         ...new Map(
           L(x[k])
-            .filter(y => !y.demo && tag(y.d) && !tage.has(y.d) && y[f] >= min && y[f] <= max && z(y[f]))
+            .filter(y => !y.demo && isDay(y.d) && !days.has(y.d) && y[f] >= min && y[f] <= max && z(y[f]))
             .map(y => [y.d, { d: y.d, [f]: y[f] }]),
         ).values(),
       ];
     };
-  const zahl = (v, a, b) => (z(v) ? Math.max(a, Math.min(b, Math.round(v))) : a),
-    name = v => (typeof v == 'string' && v.trim().slice(0, NMAX)) || 'Plan',
+  const clamp = (v, a, b) => (z(v) ? Math.max(a, Math.min(b, Math.round(v))) : a),
+    name = v => (typeof v == 'string' && v.trim().slice(0, MAX_NAME)) || 'Plan',
     PL = new Set(['vl', 'fv', ...b.pl.map(p => p.id)]),
     VL = new Set(b.vl.map(v => v.id)),
     tag1 = t => ({
@@ -95,14 +95,14 @@ export function sichPlan(text) {
       n: name(t.n),
       items: L(t.items)
         .filter(i => id(i.e) && E(i.e))
-        .map(i => ({ e: i.e, n: zahl(i.n, 1, SMAX) })),
+        .map(i => ({ e: i.e, n: clamp(i.n, 1, MAX_SETS) })),
     }),
     pl = L(x.pl)
       .filter(p => id(p.id) && !PL.has(p.id) && PL.add(p.id))
       .map(p => ({
         id: p.id,
         n: name(p.n),
-        w: zahl(p.w, 1, 14),
+        w: clamp(p.w, 1, 14),
         t: L(p.t)
           .filter((t, i, a) => id(t.id) && a.findIndex(y => y.id == t.id) == i)
           .slice(0, 14)
@@ -110,7 +110,7 @@ export function sichPlan(text) {
       }))
       .filter(p => p.t.length);
   return {
-    ...trennen(
+    ...splitSingleDayPlans(
       {
         pl,
         akt: pl.some(p => p.id == x.akt) ? x.akt : null,
@@ -118,18 +118,18 @@ export function sichPlan(text) {
           .filter(v => id(v.id) && !VL.has(v.id) && VL.add(v.id))
           .map(tag1),
       },
-      neu,
+      newWorkouts,
     ),
-    neu,
-    da: W.length - new Set(neu.map(h => h.id)).size,
-    weg,
+    neu: newWorkouts,
+    da: W.length - new Set(newWorkouts.map(h => h.id)).size,
+    weg: dropped,
     own: own.filter(o => !da.has(o.id)),
-    bw: mess('bw'),
-    gr: mess('gr'),
+    bw: measured('bw'),
+    gr: measured('gr'),
     rest: Object.fromEntries(O(x.rest).filter(([k, v]) => id(k) && z(v) && v >= 0)),
     uni: Object.fromEntries(
       O(x.uni)
-        .filter(([k]) => ex0(k))
+        .filter(([k]) => builtIn(k))
         .map(([k, v]) => [k, v ? 1 : 0]),
     ),
     impz: Object.fromEntries(
@@ -137,7 +137,7 @@ export function sichPlan(text) {
         .filter(([, v]) => v && (v.z === '' || (id(v.z) && E(v.z))))
         .map(([k, v]) => [
           k,
-          { z: v.z, m: Object.hasOwn(IMPM, v.m) ? v.m : v.m == 'teile' ? v.m : '', weg: v.weg ? 1 : undefined },
+          { z: v.z, m: Object.hasOwn(IMPORT_MODES, v.m) ? v.m : v.m == 'teile' ? v.m : '', weg: v.weg ? 1 : undefined },
         ]),
     ),
   };

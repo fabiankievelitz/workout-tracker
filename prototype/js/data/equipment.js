@@ -1,7 +1,7 @@
-export const KBU = ['swing', 'swing1', 'swingus', 'halo'];
-export const MBU = ['slam', 'slams', 'rotwurf'];
+export const KETTLEBELL = ['swing', 'swing1', 'swingus', 'halo'];
+export const MEDICINE_BALL = ['slam', 'slams', 'rotwurf'];
 /* Equipment per exercise, for the filter. Own exercises have it in k */
-export const GRT = {
+export const GEAR_NAMES = {
   lh: 'Langhantel',
   kh: 'Kurzhantel',
   ma: 'Maschine',
@@ -9,7 +9,7 @@ export const GRT = {
   ko: 'Ohne Gerät',
   so: 'Kettlebell, Band, Ball',
 };
-export const GER = {};
+export const GEAR = {};
 `lh bank knie kreuz rdl press rudern schraeg tbar shrug front thrust sumo trapbar aufrud lhcurl scottsz skull engbank jeff clean pushp negbank rudunter pendlay goodm presssitz szcurl obcurl unterhr cleanh jerk
 kh khbank khschraeg schraegfly khr brustrud seit frontheb revfly khpress curl hammer scott ueberkopf unterarm goblet bss ausfall stepup wadest farmer flachfly shrugkh yheb khpressst arnold aussenl punch schraegcurl konz spider hammerx zottman unterob skullkh kickback rdlkh rdl1 ausfallr ausfallg ausfalls wadeein wadekn koffer
 ma brustm butterfly schraegm brustiso dipm latm ruderm hack presse strecker beugersi beugerli wadesi addukt abdukt pressm crunchm rad ruderg cross tbarbrust revbutter scottm presse1 beugerst wadem wadepr
@@ -19,5 +19,5 @@ so klimmband rotband halo swing slam abwheel liegering dipring ruderring wickler
   .split('\n')
   .forEach(l => {
     const [k, ...I] = l.split(' ');
-    I.forEach(i => (GER[i] ??= []).push(k));
+    I.forEach(i => (GEAR[i] ??= []).push(k));
   });

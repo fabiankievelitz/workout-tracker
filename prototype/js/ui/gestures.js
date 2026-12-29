@@ -1,30 +1,30 @@
-import { S } from '../core/store.js';
+import { state } from '../core/store.js';
 import { blocks, reorder } from '../core/workout.js';
-import { TIMER } from '../core/platform.js';
+import { NATIVE_TIMER } from '../core/platform.js';
 import { view } from './view.js';
-import { $, D, M, glide, spots } from './dom.js';
+import { $, dialogEl, mainEl, glide, positions } from './dom.js';
 import { render } from './page.js';
-import { vPad } from './number-pad.js';
+import { renderNumberPad } from './number-pad.js';
 import { delSet } from './set-actions.js';
 
-export let ges = null;
-export let noClick = 0;
+export let gesture = null;
+export let ignoreClickUntil = 0;
 /* The back gesture of Android is at the right edge. The app excludes set rows there, at most 200 dp:
    first those of the current exercise, then other visible ones */
-export const EDGES = TIMER ? window.Capacitor.Plugins.EdgeSwipe : null;
-export let edgeT;
+export const EDGES = NATIVE_TIMER ? window.Capacitor.Plugins.EdgeSwipe : null;
+export let edgeTimer;
 export let edgeSent = '[]';
-export function edges() {
+export function updateEdges() {
   if (!EDGES) return;
-  clearTimeout(edgeT);
-  edgeT = setTimeout(() => {
+  clearTimeout(edgeTimer);
+  edgeTimer = setTimeout(() => {
     const rows = [];
-    if (S.w && view.tab == 'train' && !D.open) {
-      const lo = M.querySelector('.top').getBoundingClientRect().bottom,
-        hi = M.getBoundingClientRect().bottom;
+    if (state.w && view.tab == 'train' && !dialogEl.open) {
+      const lo = mainEl.querySelector('.top').getBoundingClientRect().bottom,
+        hi = mainEl.getBoundingClientRect().bottom;
       let left = 200;
-      [...M.querySelectorAll('.sr')]
-        .map(e => ({ b: e.getBoundingClientRect(), a: e.parentNode.dataset.i == S.w.act }))
+      [...mainEl.querySelectorAll('.sr')]
+        .map(e => ({ b: e.getBoundingClientRect(), a: e.parentNode.dataset.i == state.w.act }))
         .sort((x, y) => y.a - x.a)
         .forEach(({ b }) => {
           const o = Math.max(b.top, lo),
@@ -43,45 +43,45 @@ export function edges() {
     });
   }, 200);
 }
-M.addEventListener('scroll', edges, { passive: true });
-addEventListener('resize', edges);
-D.addEventListener('close', edges);
-M.addEventListener('pointerdown', ev => {
-  noClick = 0;
-  if (ges || !ev.isPrimary || ev.button || !S.w || view.tab != 'train') return;
+mainEl.addEventListener('scroll', updateEdges, { passive: true });
+addEventListener('resize', updateEdges);
+dialogEl.addEventListener('close', updateEdges);
+mainEl.addEventListener('pointerdown', ev => {
+  ignoreClickUntil = 0;
+  if (gesture || !ev.isPrimary || ev.button || !state.w || view.tab != 'train') return;
   const hd = ev.target.closest('.hd'),
-    el = ev.target == M ? document.elementFromPoint(ev.clientX - 12, ev.clientY) : ev.target,
+    el = ev.target == mainEl ? document.elementFromPoint(ev.clientX - 12, ev.clientY) : ev.target,
     sr = el?.closest('.sr') /* at the very edge you hit the scroll bar */,
     g = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, cy: ev.clientY, hd, sr };
   if (hd) {
     g.m = 'wait';
     g.t = setTimeout(() => {
-      if (ges == g) dragStart(g);
+      if (gesture == g) dragStart(g);
     }, 350);
-    ges = g;
+    gesture = g;
   } else if (sr) {
     g.m = 'maybe';
-    ges = g;
+    gesture = g;
   }
 });
 document.addEventListener('pointermove', ev => {
-  const g = ges;
+  const g = gesture;
   if (!g || ev.pointerId != g.id) return;
   const dx = ev.clientX - g.x,
     dy = ev.clientY - g.y;
   if (g.m == 'wait') {
     if (Math.hypot(dx, dy) > 10) {
       clearTimeout(g.t);
-      ges = null;
+      gesture = null;
     }
   } else if (g.m == 'maybe') {
-    if (dx > 10 || (Math.abs(dy) > 10 && Math.abs(dy) >= -dx)) ges = null;
+    if (dx > 10 || (Math.abs(dy) > 10 && Math.abs(dy) >= -dx)) gesture = null;
     else if (dx < -10) {
       g.m = 'swipe';
       g.w = g.sr.offsetWidth;
     }
   } else if (g.m == 'drag') g.cy = ev.clientY;
-  if (ges?.m == 'swipe') {
+  if (gesture?.m == 'swipe') {
     const d = Math.min(0, dx + 10),
       b = g.sr.parentNode;
     g.arm = -d > g.w * 0.38;
@@ -94,26 +94,26 @@ document.addEventListener('pointermove', ev => {
 document.addEventListener(
   'touchmove',
   e => {
-    if ((ges?.m == 'drag' || ges?.m == 'swipe') && e.cancelable) e.preventDefault();
+    if ((gesture?.m == 'drag' || gesture?.m == 'swipe') && e.cancelable) e.preventDefault();
   },
   { passive: false },
 );
-M.addEventListener('contextmenu', e => {
+mainEl.addEventListener('contextmenu', e => {
   if (e.target.closest('.hd,.sr')) e.preventDefault();
 });
-export function gesEnd(ev) {
-  const g = ges;
+export function endGesture(ev) {
+  const g = gesture;
   if (!g || ev.pointerId != g.id) return;
-  ges = null;
+  gesture = null;
   clearTimeout(g.t);
   const ok = ev.type == 'pointerup';
   if (g.m == 'swipe') {
-    noClick = Date.now() + 300;
+    ignoreClickUntil = Date.now() + 300;
     const b = g.sr.parentNode,
       bin = b.querySelector('.bin');
     g.sr.style.transition = bin.style.transition = 'all .18s';
     if (ok && g.arm) {
-      const it = S.w.items[b.dataset.i],
+      const it = state.w.items[b.dataset.i],
         s = it.sets[b.dataset.j];
       g.sr.style.transform = 'translateX(-100%)';
       bin.style.width = '100%';
@@ -122,7 +122,7 @@ export function gesEnd(ev) {
       b.style.transition = 'height .18s .08s';
       b.style.height = 0;
       setTimeout(() => {
-        if (S.w) delSet(it, s);
+        if (state.w) delSet(it, s);
       }, 270);
     } else {
       g.sr.style.transform = '';
@@ -131,30 +131,30 @@ export function gesEnd(ev) {
     }
   }
   if (g.m == 'drag') {
-    noClick = Date.now() + 300;
+    ignoreClickUntil = Date.now() + 300;
     dragEnd(g, ok);
   }
 }
-document.addEventListener('pointerup', gesEnd);
-document.addEventListener('pointercancel', gesEnd);
+document.addEventListener('pointerup', endGesture);
+document.addEventListener('pointercancel', endGesture);
 /* Reordering: everything shrinks to the rows with the names. The DOM stays in place, otherwise the touch breaks off */
 export function dragStart(g) {
   g.m = 'drag';
   if (view.pad) {
     view.pad = null;
-    vPad();
+    renderNumberPad();
   }
   const list = $('#live'),
     hy = g.y - g.hd.getBoundingClientRect().top,
-    old = spots();
-  M.getAnimations({ subtree: true }).forEach(a => a.cancel());
+    old = positions();
+  mainEl.getAnimations({ subtree: true }).forEach(a => a.cancel());
   list.classList.add('sorting');
-  const mt = M.getBoundingClientRect().top,
+  const mt = mainEl.getBoundingClientRect().top,
     B = [...list.querySelectorAll('.blk')],
     el = g.hd.closest('.blk'),
     box = B.map(b => {
       const r = b.getBoundingClientRect();
-      return { b, t: r.top - mt + M.scrollTop, h: r.height };
+      return { b, t: r.top - mt + mainEl.scrollTop, h: r.height };
     });
   g.from = g.to = B.indexOf(el);
   g.el = el;
@@ -172,15 +172,15 @@ export function dragStart(g) {
       return o;
     });
   el.classList.add('drag');
-  M.scrollTop = g.base + g.grab - (g.cy - mt);
+  mainEl.scrollTop = g.base + g.grab - (g.cy - mt);
   const step = () => {
-    if (ges != g) return;
-    const r = M.getBoundingClientRect(),
+    if (gesture != g) return;
+    const r = mainEl.getBoundingClientRect(),
       up = r.top + 70 - g.cy,
       dn = g.cy - r.bottom + 70;
-    if (up > 0) M.scrollTop -= Math.min(12, up / 5);
-    else if (dn > 0) M.scrollTop += Math.min(12, dn / 5);
-    const y = Math.max(g.t0, Math.min(g.max, g.cy - r.top + M.scrollTop - g.grab));
+    if (up > 0) mainEl.scrollTop -= Math.min(12, up / 5);
+    else if (dn > 0) mainEl.scrollTop += Math.min(12, dn / 5);
+    const y = Math.max(g.t0, Math.min(g.max, g.cy - r.top + mainEl.scrollTop - g.grab));
     g.to = g.rest.filter(x => y > x.c + x.h / 2).length;
     el.style.transform = `translateY(${y - g.base}px)`;
     g.rest.forEach((x, k) => (x.b.style.transform = `translateY(${x.c + (k >= g.to ? g.H : 0) - x.t}px)`));
@@ -190,19 +190,19 @@ export function dragStart(g) {
   glide(old);
 }
 export function dragEnd(g, ok) {
-  const it = S.w.items[g.hd.closest('.item').dataset.it],
+  const it = state.w.items[g.hd.closest('.item').dataset.it],
     bl = blocks();
   if (ok) {
     bl.splice(g.to, 0, ...bl.splice(g.from, 1));
     reorder(bl);
   }
-  render({ i: S.w.items.indexOf(it), top: g.hd.closest('.item').getBoundingClientRect().top });
+  render({ i: state.w.items.indexOf(it), top: g.hd.closest('.item').getBoundingClientRect().top });
 }
 document.addEventListener(
   'click',
   e => {
-    if (Date.now() < noClick) {
-      noClick = 0;
+    if (Date.now() < ignoreClickUntil) {
+      ignoreClickUntil = 0;
       e.stopPropagation();
       e.preventDefault();
     }

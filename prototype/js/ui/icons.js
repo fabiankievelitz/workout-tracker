@@ -1,6 +1,6 @@
-export const OK =
+export const CHECK_ICON =
   '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-label="erledigt"><path d="M4 10.5l4 4 8-9"/></svg>';
-export const IC = {
+export const ICONS = {
   auf: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
   ab: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
   swap: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4L4 7.5 7.5 11M4 7.5h16M16.5 13l3.5 3.5-3.5 3.5M20 16.5H4"/></svg>',
@@ -17,9 +17,9 @@ export const IC = {
   del: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5h12v14H8l-6-7zM11.5 9.5l5 5M16.5 9.5l-5 5"/></svg>',
   next: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>',
 };
-export const SCHI =
+export const PLATE_ICON =
   '<svg viewBox="0 0 26 26" width="26" height="26" fill="currentColor" aria-hidden="true"><rect x="1" y="12" width="24" height="2"/><rect x="4" y="8" width="3" height="10" rx="1"/><rect x="8" y="4" width="3.5" height="18" rx="1"/><rect x="14.5" y="4" width="3.5" height="18" rx="1"/><rect x="19" y="8" width="3" height="10" rx="1"/></svg>';
-export const NI = Object.fromEntries(
+export const NAV_ICONS = Object.fromEntries(
   Object.entries({
     train: 'M7.500 5v14M16.500 5v14M3.200 8.500v7M20.800 8.500v7M7.500 12h9',
     hist: 'M5 19v-6M12 19V5M19 19v-9',

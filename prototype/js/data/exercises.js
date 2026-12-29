@@ -1,6 +1,6 @@
 /* t = type: wr weight×reps · bw body weight±load×reps · iso hold±load · jump height×reps · cardio time+distance
  z = target range · st = weight step */
-export const EX = [
+export const EXERCISES = [
   {
     id: 'bank',
     n: 'Bankdrücken',
@@ -317,12 +317,12 @@ export const EX = [
     v: ['Laufband', 'Intervalle'],
   },
 ];
-/* X(id, name, group, type, target range, weight step, {options}, cues, variations)
+/* EXTRA(id, name, group, type, target range, weight step, {options}, cues, variations)
  part = only part of the body weight is moved, hence no estimated 1RM
  teile = three movements in a row in one set, each with its own reps (r, rT, rW) and its own image */
-export const X = (id, n, g, t, z, st, o, tips, v) => EX.push({ id, n, g, t, z, st, ...o, tips, v });
+export const EXTRA = (id, n, g, t, z, st, o, tips, v) => EXERCISES.push({ id, n, g, t, z, st, ...o, tips, v });
 // Chest
-X(
+EXTRA(
   'schraeg',
   'Schrägbankdrücken',
   'Brust',
@@ -337,7 +337,7 @@ X(
   ],
   ['Multipresse'],
 );
-X(
+EXTRA(
   'khbank',
   'Kurzhantelbankdrücken',
   'Brust',
@@ -353,7 +353,7 @@ X(
   ],
   ['Neutraler Griff', 'Einarmig'],
 );
-X(
+EXTRA(
   'khschraeg',
   'Kurzhantel-Schrägbankdrücken',
   'Brust',
@@ -369,7 +369,7 @@ X(
   ],
   ['Flacherer Winkel', 'Neutraler Griff'],
 );
-X(
+EXTRA(
   'brustm',
   'Brustpresse',
   'Brust',
@@ -384,7 +384,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'kabelfly',
   'Fliegende am Kabel',
   'Brust',
@@ -399,7 +399,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'butterfly',
   'Butterfly',
   'Brust',
@@ -414,7 +414,7 @@ X(
   ],
   ['Einarmig'],
 );
-X(
+EXTRA(
   'schraegm',
   'Schrägbrustpresse',
   'Brust',
@@ -429,7 +429,7 @@ X(
   ],
   ['Einarmig', 'Mit Scheiben beladen'],
 );
-X(
+EXTRA(
   'brustiso',
   'Brustpresse mit getrennten Armen',
   'Brust',
@@ -445,7 +445,7 @@ X(
   ],
   ['Abwechselnd', 'Beide zugleich'],
 );
-X(
+EXTRA(
   'schraegfly',
   'Fliegende auf der Schrägbank',
   'Brust',
@@ -461,7 +461,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'dipm',
   'Dips an der Maschine',
   'Brust',
@@ -476,7 +476,7 @@ X(
   ],
   ['Enger Griff', 'Weiter Griff'],
 );
-X(
+EXTRA(
   'liege',
   'Liegestütz',
   'Brust',
@@ -492,7 +492,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'liegegr',
   'Liegestütz auf Griffen',
   'Brust',
@@ -508,7 +508,7 @@ X(
   ['Griffe eng', 'Füße erhöht'],
 );
 // Back
-X(
+EXTRA(
   'chin',
   'Klimmzug im Untergriff',
   'Rücken',
@@ -524,7 +524,7 @@ X(
   ],
   ['Eng', 'Mit Pause oben'],
 );
-X(
+EXTRA(
   'invrow',
   'Rudern im Hang',
   'Rücken',
@@ -540,7 +540,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'klimmband',
   'Klimmzug mit Band',
   'Rücken',
@@ -555,7 +555,7 @@ X(
   ],
   ['Dünneres Band', 'Untergriff'],
 );
-X(
+EXTRA(
   'latm',
   'Latzug an der Maschine',
   'Rücken',
@@ -570,7 +570,7 @@ X(
   ],
   ['Einarmig', 'Untergriff'],
 );
-X(
+EXTRA(
   'latein',
   'Latzug einarmig',
   'Rücken',
@@ -585,7 +585,7 @@ X(
   ],
   ['Kniend', 'Neutraler Griff'],
 );
-X(
+EXTRA(
   'ruderm',
   'Rudern an der Maschine',
   'Rücken',
@@ -600,7 +600,7 @@ X(
   ],
   ['Einarmig', 'Weiter Griff'],
 );
-X(
+EXTRA(
   'kabelrud',
   'Kabelrudern sitzend',
   'Rücken',
@@ -615,7 +615,7 @@ X(
   ],
   ['Enger Griff'],
 );
-X(
+EXTRA(
   'tbar',
   'T-Bar-Rudern',
   'Rücken',
@@ -630,7 +630,7 @@ X(
   ],
   ['Enger Griff'],
 );
-X(
+EXTRA(
   'brustrud',
   'Brustgestütztes Rudern',
   'Rücken',
@@ -646,7 +646,7 @@ X(
   ],
   ['Weiter Griff'],
 );
-X(
+EXTRA(
   'latdr',
   'Latdrücken gestreckt',
   'Rücken',
@@ -661,7 +661,7 @@ X(
   ],
   ['Mit Seil', 'Einarmig'],
 );
-X(
+EXTRA(
   'shrug',
   'Schulterheben',
   'Rücken',
@@ -676,7 +676,7 @@ X(
   ],
   ['Trap Bar'],
 );
-X(
+EXTRA(
   'hyper',
   'Rückenstrecker',
   'Rücken',
@@ -692,7 +692,7 @@ X(
   ['Einbeinig'],
 );
 // Legs
-X(
+EXTRA(
   'front',
   'Frontkniebeuge',
   'Beine',
@@ -707,7 +707,7 @@ X(
   ],
   ['Verschränkte Arme', 'Mit Zughilfen'],
 );
-X(
+EXTRA(
   'goblet',
   'Goblet Squat',
   'Beine',
@@ -722,7 +722,7 @@ X(
   ],
   ['Mit Pause unten', 'Fersen erhöht'],
 );
-X(
+EXTRA(
   'hack',
   'Hackenschmidt-Kniebeuge',
   'Beine',
@@ -737,7 +737,7 @@ X(
   ],
   ['Enger Stand', 'Füße tief'],
 );
-X(
+EXTRA(
   'ausfall',
   'Ausfallschritt',
   'Beine',
@@ -753,7 +753,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'stepup',
   'Step-up',
   'Beine',
@@ -769,7 +769,7 @@ X(
   ],
   ['Höhere Box', 'Ohne Gewicht'],
 );
-X(
+EXTRA(
   'strecker',
   'Beinstrecker',
   'Beine',
@@ -784,7 +784,7 @@ X(
   ],
   ['Einbeinig'],
 );
-X(
+EXTRA(
   'beugersi',
   'Beinbeuger sitzend',
   'Beine',
@@ -799,7 +799,7 @@ X(
   ],
   ['Einbeinig'],
 );
-X(
+EXTRA(
   'beugerli',
   'Beinbeuger liegend',
   'Beine',
@@ -814,7 +814,7 @@ X(
   ],
   ['Einbeinig'],
 );
-X(
+EXTRA(
   'thrust',
   'Hip Thrust',
   'Beine',
@@ -830,7 +830,7 @@ X(
   ],
   ['Mit Pause', 'Maschine'],
 );
-X(
+EXTRA(
   'bridge',
   'Glute Bridge',
   'Beine',
@@ -845,7 +845,7 @@ X(
   ],
   ['Mit Gewicht'],
 );
-X(
+EXTRA(
   'wadest',
   'Wadenheben stehend',
   'Beine',
@@ -860,7 +860,7 @@ X(
   ],
   ['Auf der Stufe'],
 );
-X(
+EXTRA(
   'wadesi',
   'Wadenheben sitzend',
   'Beine',
@@ -875,7 +875,7 @@ X(
   ],
   ['Einbeinig'],
 );
-X(
+EXTRA(
   'addukt',
   'Adduktorenmaschine',
   'Beine',
@@ -890,7 +890,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'abdukt',
   'Abduktorenmaschine',
   'Beine',
@@ -905,7 +905,7 @@ X(
   ],
   ['Vorgebeugt'],
 );
-X(
+EXTRA(
   'nordic',
   'Nordic Curl',
   'Beine',
@@ -921,7 +921,7 @@ X(
   ],
   ['Nur ablassen'],
 );
-X(
+EXTRA(
   'pistol',
   'Pistol Squat',
   'Beine',
@@ -936,7 +936,7 @@ X(
   ],
   ['Mit Festhalten'],
 );
-X(
+EXTRA(
   'cossack',
   'Cossack Squat',
   'Beine',
@@ -951,7 +951,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'knieheb',
   'Knieheben im Stand',
   'Beine',
@@ -966,7 +966,7 @@ X(
   ],
   ['Mit Band', 'Mit Gewicht am Fuß'],
 );
-X(
+EXTRA(
   'wandsitz',
   'Wandsitz',
   'Beine',
@@ -981,7 +981,7 @@ X(
   ],
   ['Einbeinig', 'Mit Gewicht'],
 );
-X(
+EXTRA(
   'sumo',
   'Sumo-Kreuzheben',
   'Beine',
@@ -997,7 +997,7 @@ X(
   ],
   ['Halbsumo', 'Mit Pause'],
 );
-X(
+EXTRA(
   'trapbar',
   'Trap-Bar-Kreuzheben',
   'Beine',
@@ -1013,7 +1013,7 @@ X(
   ['Hohe Griffe', 'Tiefe Griffe'],
 );
 // Shoulders
-X(
+EXTRA(
   'khpress',
   'Kurzhantel-Schulterdrücken',
   'Schultern',
@@ -1029,7 +1029,7 @@ X(
   ],
   ['Einarmig'],
 );
-X(
+EXTRA(
   'frontheb',
   'Frontheben',
   'Schultern',
@@ -1044,7 +1044,7 @@ X(
   ],
   ['Mit Scheibe'],
 );
-X(
+EXTRA(
   'kabelseit',
   'Seitheben am Kabel',
   'Schultern',
@@ -1059,7 +1059,7 @@ X(
   ],
   ['Hinter dem Körper', 'Vorgelehnt'],
 );
-X(
+EXTRA(
   'revfly',
   'Vorgebeugtes Seitheben',
   'Schultern',
@@ -1075,7 +1075,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'facepull',
   'Face Pull',
   'Schultern',
@@ -1091,7 +1091,7 @@ X(
   ],
   ['Mit Band', 'Sitzend'],
 );
-X(
+EXTRA(
   'aussen',
   'Außenrotation am Kabel',
   'Schultern',
@@ -1107,7 +1107,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'rotband',
   'Außenrotation mit Band',
   'Schultern',
@@ -1122,7 +1122,7 @@ X(
   ],
   ['Einarmig'],
 );
-X(
+EXTRA(
   'ytw',
   'Y-T-W-Heben',
   'Schultern',
@@ -1138,7 +1138,7 @@ X(
   ],
   ['Bäuchlings auf der Flach- oder Schrägbank', 'Mit leichten Hanteln'],
 );
-X(
+EXTRA(
   'pressm',
   'Schulterpresse',
   'Schultern',
@@ -1153,7 +1153,7 @@ X(
   ],
   ['Einarmig', 'Neutraler Griff'],
 );
-X(
+EXTRA(
   'halo',
   'Kettlebell Halo',
   'Schultern',
@@ -1169,7 +1169,7 @@ X(
   ],
   ['Kniend', 'Mit Scheibe'],
 );
-X(
+EXTRA(
   'aufrud',
   'Aufrechtes Rudern',
   'Schultern',
@@ -1185,7 +1185,7 @@ X(
   ],
   ['Kurzhanteln'],
 );
-X(
+EXTRA(
   'pike',
   'Pike Push-up',
   'Schultern',
@@ -1201,7 +1201,7 @@ X(
   [],
 );
 // Arms
-X(
+EXTRA(
   'hammer',
   'Hammercurl',
   'Arme',
@@ -1217,7 +1217,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'lhcurl',
   'Langhantelcurl',
   'Arme',
@@ -1232,7 +1232,7 @@ X(
   ],
   ['Enger Griff'],
 );
-X(
+EXTRA(
   'scott',
   'Preacher Curl',
   'Arme',
@@ -1248,7 +1248,7 @@ X(
   ],
   ['Am Kabel'],
 );
-X(
+EXTRA(
   'scottsz',
   'Preacher Curl mit SZ-Stange',
   'Arme',
@@ -1263,7 +1263,7 @@ X(
   ],
   ['Langhantel', 'Enger Griff'],
 );
-X(
+EXTRA(
   'kabelcurl',
   'Bizepscurl am Kabel',
   'Arme',
@@ -1278,7 +1278,7 @@ X(
   ],
   ['Beidarmig', 'Mit Seil'],
 );
-X(
+EXTRA(
   'hammerk',
   'Hammercurl am Kabel',
   'Arme',
@@ -1293,7 +1293,7 @@ X(
   ],
   ['Einarmig'],
 );
-X(
+EXTRA(
   'skull',
   'Trizepsdrücken liegend',
   'Arme',
@@ -1308,7 +1308,7 @@ X(
   ],
   ['Schrägbank'],
 );
-X(
+EXTRA(
   'ueberkopf',
   'Trizepsdrücken über Kopf',
   'Arme',
@@ -1324,7 +1324,7 @@ X(
   ],
   ['Einarmig'],
 );
-X(
+EXTRA(
   'trizk',
   'Trizepsstrecken am Kabel',
   'Arme',
@@ -1339,7 +1339,7 @@ X(
   ],
   ['Mit Stange', 'Einarmig'],
 );
-X(
+EXTRA(
   'engbank',
   'Enges Bankdrücken',
   'Arme',
@@ -1355,7 +1355,7 @@ X(
   ],
   ['Multipresse', 'Vom Brett'],
 );
-X(
+EXTRA(
   'unterarm',
   'Unterarmcurl',
   'Arme',
@@ -1371,7 +1371,7 @@ X(
   [],
 );
 // Core
-X(
+EXTRA(
   'beinheb',
   'Hängendes Beinheben',
   'Rumpf',
@@ -1387,7 +1387,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'crunch',
   'Crunch',
   'Rumpf',
@@ -1402,7 +1402,7 @@ X(
   ],
   ['Mit Gewicht'],
 );
-X(
+EXTRA(
   'crossc',
   'Crunch über Kreuz',
   'Rumpf',
@@ -1417,7 +1417,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'situp',
   'Hüftbeuger auf der Schrägbank',
   'Rumpf',
@@ -1433,7 +1433,7 @@ X(
   ],
   ['Mit Scheibe vor der Brust', 'Steilere Bank'],
 );
-X(
+EXTRA(
   'negcrunch',
   'Crunch auf der Schrägbank',
   'Rumpf',
@@ -1448,7 +1448,7 @@ X(
   ],
   ['Mit Scheibe', 'Steilere Bank'],
 );
-X(
+EXTRA(
   'crunchm',
   'Crunch an der Maschine',
   'Rumpf',
@@ -1463,7 +1463,7 @@ X(
   ],
   ['Schräg für die seitlichen Bauchmuskeln'],
 );
-X(
+EXTRA(
   'kabelcr',
   'Crunch am Kabel',
   'Rumpf',
@@ -1478,7 +1478,7 @@ X(
   ],
   ['Stehend', 'Schräg'],
 );
-X(
+EXTRA(
   'seitst',
   'Seitstütz',
   'Rumpf',
@@ -1494,7 +1494,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'hollow',
   'Hollow Hold',
   'Rumpf',
@@ -1509,7 +1509,7 @@ X(
   ],
   ['Knie gebeugt'],
 );
-X(
+EXTRA(
   'abwheel',
   'Bauchroller',
   'Rumpf',
@@ -1524,7 +1524,7 @@ X(
   ],
   ['Kürzerer Weg', 'Aus dem Stand'],
 );
-X(
+EXTRA(
   'pallof',
   'Pallof Press',
   'Rumpf',
@@ -1539,7 +1539,7 @@ X(
   ],
   ['Kniend', 'Mit Band'],
 );
-X(
+EXTRA(
   'lsit',
   'L-Sit',
   'Rumpf',
@@ -1554,7 +1554,7 @@ X(
   ],
   ['Einbeinig', 'Am Boden'],
 );
-X(
+EXTRA(
   'farmer',
   'Farmer’s Walk',
   'Rumpf',
@@ -1571,7 +1571,7 @@ X(
   ['Trap Bar'],
 );
 // Mobility
-X(
+EXTRA(
   'hang1',
   'Dead Hang einarmig',
   'Mobilität',
@@ -1587,7 +1587,7 @@ X(
   ],
   ['Mit Fußhilfe', 'Mit Band'],
 );
-X(
+EXTRA(
   'vorbeuge',
   'Vorbeuge halten',
   'Mobilität',
@@ -1602,7 +1602,7 @@ X(
   ],
   ['Einbeinig', 'Mit Gewicht'],
 );
-X(
+EXTRA(
   'jeff',
   'Jefferson Curl',
   'Mobilität',
@@ -1618,7 +1618,7 @@ X(
   ],
   ['Auf der Erhöhung', 'Mit Kurzhantel'],
 );
-X(
+EXTRA(
   'taube',
   'Taube',
   'Mobilität',
@@ -1633,7 +1633,7 @@ X(
   ],
   ['Oberkörper ablegen'],
 );
-X(
+EXTRA(
   'couch',
   'Couch Stretch',
   'Mobilität',
@@ -1648,7 +1648,7 @@ X(
   ],
   ['Fuß tiefer', 'Mit Kissen unter dem Knie'],
 );
-X(
+EXTRA(
   'frosch',
   'Frosch',
   'Mobilität',
@@ -1663,7 +1663,7 @@ X(
   ],
   ['Einseitig', 'Mit Bewegung'],
 );
-X(
+EXTRA(
   'pancake',
   'Grätsche im Sitzen',
   'Mobilität',
@@ -1678,7 +1678,7 @@ X(
   ],
   ['Auf der Erhöhung', 'Mit Gewicht'],
 );
-X(
+EXTRA(
   'spagat',
   'Längsspagat',
   'Mobilität',
@@ -1694,7 +1694,7 @@ X(
   ],
   ['Mit Blöcken', 'Vorderer Fuß erhöht'],
 );
-X(
+EXTRA(
   'brustd',
   'Brustdehnung am Türrahmen',
   'Mobilität',
@@ -1709,7 +1709,7 @@ X(
   ],
   ['Arm höher', 'Arm tiefer'],
 );
-X(
+EXTRA(
   'bruecke',
   'Brücke',
   'Mobilität',
@@ -1725,7 +1725,7 @@ X(
   ],
   ['Hände erhöht'],
 );
-X(
+EXTRA(
   'waded',
   'Wadendehnung',
   'Mobilität',
@@ -1741,7 +1741,7 @@ X(
   ['Auf der Stufe'],
 );
 // Athletics
-X(
+EXTRA(
   'weit',
   'Standweitsprung',
   'Athletik',
@@ -1757,7 +1757,7 @@ X(
   ],
   ['Aus dem Lauf', 'Einbeinig'],
 );
-X(
+EXTRA(
   'vert',
   'Vertikalsprung',
   'Athletik',
@@ -1772,7 +1772,7 @@ X(
   ],
   ['Ohne Armschwung', 'Einbeinig'],
 );
-X(
+EXTRA(
   'swing',
   'Kettlebell Swing',
   'Athletik',
@@ -1788,7 +1788,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'clean',
   'Power Clean',
   'Athletik',
@@ -1804,7 +1804,7 @@ X(
   ],
   ['Mit Kurzhanteln'],
 );
-X(
+EXTRA(
   'pushp',
   'Push Press',
   'Athletik',
@@ -1820,7 +1820,7 @@ X(
   ],
   ['Kurzhanteln'],
 );
-X(
+EXTRA(
   'slam',
   'Medizinball-Slam',
   'Athletik',
@@ -1837,7 +1837,7 @@ X(
   [],
 );
 // Cardio
-X(
+EXTRA(
   'rad',
   'Radfahren',
   'Cardio',
@@ -1852,7 +1852,7 @@ X(
   ],
   ['Ergometer', 'Intervalle'],
 );
-X(
+EXTRA(
   'ruderg',
   'Rudergerät',
   'Cardio',
@@ -1868,7 +1868,7 @@ X(
   ],
   ['Intervalle'],
 );
-X(
+EXTRA(
   'cross',
   'Crosstrainer',
   'Cardio',
@@ -1883,7 +1883,7 @@ X(
   ],
   ['Intervalle', 'Rückwärts'],
 );
-X(
+EXTRA(
   'gehen',
   'Gehen',
   'Cardio',
@@ -1894,7 +1894,7 @@ X(
   ['Zügig gehen, sodass du etwas schneller atmest', 'Aufrecht, Blick nach vorn', 'Arme locker mitschwingen'],
   ['Bergauf', 'Mit Rucksack'],
 );
-X(
+EXTRA(
   'schwimm',
   'Schwimmen',
   'Cardio',
@@ -1911,7 +1911,7 @@ X(
 );
 /* Different technique, posture or equipment. Whatever only changes a detail (rest, added weight) stays text within the exercise */
 // Chest
-X(
+EXTRA(
   'negbank',
   'Negativbankdrücken',
   'Brust',
@@ -1927,7 +1927,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'flachfly',
   'Fliegende auf der Flachbank',
   'Brust',
@@ -1943,7 +1943,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'kabelflyu',
   'Fliegende am Kabel von unten nach oben',
   'Brust',
@@ -1958,7 +1958,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'kabelflyo',
   'Fliegende am Kabel von oben nach unten',
   'Brust',
@@ -1973,7 +1973,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'liegehoch',
   'Liegestütz mit erhöhten Händen',
   'Brust',
@@ -1988,7 +1988,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'liegefuss',
   'Liegestütz mit erhöhten Füßen',
   'Brust',
@@ -2003,7 +2003,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'liegering',
   'Liegestütz an Ringen',
   'Brust',
@@ -2019,7 +2019,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'dipring',
   'Dips an Ringen',
   'Brust',
@@ -2036,7 +2036,7 @@ X(
   [],
 );
 // Back
-X(
+EXTRA(
   'rudunter',
   'Langhantelrudern im Untergriff',
   'Rücken',
@@ -2051,7 +2051,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'pendlay',
   'Pendlay Row',
   'Rücken',
@@ -2066,7 +2066,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'klimmneu',
   'Klimmzug im neutralen Griff',
   'Rücken',
@@ -2082,7 +2082,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'aktivhang',
   'Schulterblatt-Klimmzug',
   'Rücken',
@@ -2097,7 +2097,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'latzugeng',
   'Latzug im engen Griff',
   'Rücken',
@@ -2112,7 +2112,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'ruderring',
   'Rudern an Ringen',
   'Rücken',
@@ -2127,7 +2127,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'kabelrudw',
   'Kabelrudern mit weitem Griff',
   'Rücken',
@@ -2142,7 +2142,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'kabelrud1',
   'Kabelrudern einarmig',
   'Rücken',
@@ -2153,7 +2153,7 @@ X(
   ['Schulter vorn dehnen lassen', 'Ellbogen nah am Körper nach hinten ziehen', 'Oberkörper nicht mitdrehen'],
   [],
 );
-X(
+EXTRA(
   'tbarbrust',
   'T-Bar-Rudern brustgestützt',
   'Rücken',
@@ -2168,7 +2168,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'shrugkh',
   'Schulterheben mit Kurzhanteln',
   'Rücken',
@@ -2184,7 +2184,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'goodm',
   'Good Morning',
   'Rücken',
@@ -2199,7 +2199,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'superman',
   'Superman',
   'Rücken',
@@ -2215,7 +2215,7 @@ X(
   [],
 );
 // Shoulders
-X(
+EXTRA(
   'yheb',
   'Y-Heben auf der Schrägbank',
   'Schultern',
@@ -2230,7 +2230,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'presssitz',
   'Schulterdrücken sitzend',
   'Schultern',
@@ -2245,7 +2245,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'khpressst',
   'Kurzhantel-Schulterdrücken stehend',
   'Schultern',
@@ -2261,7 +2261,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'arnold',
   'Arnold Press',
   'Schultern',
@@ -2277,7 +2277,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'fronthebk',
   'Frontheben am Kabel',
   'Schultern',
@@ -2292,7 +2292,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'revbutter',
   'Butterfly Reverse',
   'Schultern',
@@ -2307,7 +2307,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'revkabel',
   'Reverse Fly am Kabel',
   'Schultern',
@@ -2322,7 +2322,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'aussenl',
   'Außenrotation liegend',
   'Schultern',
@@ -2337,7 +2337,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'innenrot',
   'Innenrotation am Kabel',
   'Schultern',
@@ -2352,7 +2352,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'aufrudk',
   'Aufrechtes Rudern am Kabel',
   'Schultern',
@@ -2368,7 +2368,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'pikehoch',
   'Pike Push-up mit erhöhten Füßen',
   'Schultern',
@@ -2383,7 +2383,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'hspu',
   'Handstand-Liegestütz an der Wand',
   'Schultern',
@@ -2399,7 +2399,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'scappush',
   'Schulterblatt-Liegestütz',
   'Schultern',
@@ -2415,7 +2415,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'punch',
   'Schulterblatt-Drücken liegend',
   'Schultern',
@@ -2431,7 +2431,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'wallslide',
   'Arme an der Wand hochschieben',
   'Schultern',
@@ -2447,7 +2447,7 @@ X(
   [],
 );
 // Arms
-X(
+EXTRA(
   'liegeeng',
   'Enger Liegestütz',
   'Arme',
@@ -2463,7 +2463,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'dipbank',
   'Dips an der Bank',
   'Arme',
@@ -2479,7 +2479,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'schraegcurl',
   'Bizepscurl auf der Schrägbank',
   'Arme',
@@ -2495,7 +2495,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'szcurl',
   'Bizepscurl mit SZ-Stange',
   'Arme',
@@ -2510,7 +2510,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'konz',
   'Konzentrationscurl',
   'Arme',
@@ -2525,7 +2525,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'spider',
   'Spider Curl',
   'Arme',
@@ -2541,7 +2541,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'hammerx',
   'Hammercurl vor dem Körper',
   'Arme',
@@ -2557,7 +2557,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'scottm',
   'Preacher Curl an der Maschine',
   'Arme',
@@ -2572,7 +2572,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'bayes',
   'Bizepscurl am Kabel hinter dem Körper',
   'Arme',
@@ -2587,7 +2587,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'obcurl',
   'Langhantelcurl im Obergriff',
   'Arme',
@@ -2602,7 +2602,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'zottman',
   'Zottman Curl',
   'Arme',
@@ -2618,7 +2618,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'unterob',
   'Unterarmcurl im Obergriff',
   'Arme',
@@ -2633,7 +2633,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'unterhr',
   'Unterarmcurl hinter dem Rücken',
   'Arme',
@@ -2648,7 +2648,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'wickler',
   'Handgelenkroller',
   'Arme',
@@ -2664,7 +2664,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'skullkh',
   'Trizepsdrücken liegend mit Kurzhanteln',
   'Arme',
@@ -2680,7 +2680,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'trizseil',
   'Trizepsdrücken mit Seil',
   'Arme',
@@ -2695,7 +2695,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'triz1',
   'Trizepsdrücken einarmig',
   'Arme',
@@ -2706,7 +2706,7 @@ X(
   ['Ellbogen bleibt am Körper', 'Arm unten ganz strecken', 'Langsam zurück, Oberkörper dreht nicht mit'],
   [],
 );
-X(
+EXTRA(
   'kickback',
   'Trizeps-Kickback',
   'Arme',
@@ -2722,7 +2722,7 @@ X(
   [],
 );
 // Legs
-X(
+EXTRA(
   'rdlkh',
   'Rumänisches Kreuzheben mit Kurzhanteln',
   'Beine',
@@ -2738,7 +2738,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'rdl1',
   'Rumänisches Kreuzheben einbeinig',
   'Beine',
@@ -2754,7 +2754,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'presse1',
   'Beinpresse einbeinig',
   'Beine',
@@ -2769,7 +2769,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'sissy',
   'Sissy Squat',
   'Beine',
@@ -2785,7 +2785,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'ausfallr',
   'Ausfallschritt rückwärts',
   'Beine',
@@ -2801,7 +2801,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'ausfallg',
   'Ausfallschritte im Gehen',
   'Beine',
@@ -2817,7 +2817,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'ausfalls',
   'Ausfallschritt seitlich',
   'Beine',
@@ -2832,7 +2832,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'beugerst',
   'Beinbeuger stehend',
   'Beine',
@@ -2847,7 +2847,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'thrust1',
   'Hip Thrust einbeinig',
   'Beine',
@@ -2862,7 +2862,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'bridge1',
   'Glute Bridge einbeinig',
   'Beine',
@@ -2877,7 +2877,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'seitbein',
   'Seitliches Beinheben liegend',
   'Beine',
@@ -2892,7 +2892,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'clam',
   'Muschel',
   'Beine',
@@ -2908,7 +2908,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'bandgang',
   'Seitgang mit Band',
   'Beine',
@@ -2924,7 +2924,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'abduktk',
   'Beinabspreizen am Kabel',
   'Beine',
@@ -2939,7 +2939,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'adduktk',
   'Beinheranziehen am Kabel',
   'Beine',
@@ -2954,7 +2954,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'kniehebk',
   'Knieheben am Kabel',
   'Beine',
@@ -2969,7 +2969,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'kneiau',
   'Knieheben nach außen',
   'Beine',
@@ -2984,7 +2984,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'slraussen',
   'Beinheben gestreckt mit Fuß nach außen',
   'Beine',
@@ -2999,7 +2999,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'fersezug',
   'Ferse am Schienbein hochziehen',
   'Beine',
@@ -3014,7 +3014,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'wadeein',
   'Wadenheben einbeinig',
   'Beine',
@@ -3029,7 +3029,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'wadem',
   'Wadenheben an der Maschine',
   'Beine',
@@ -3044,7 +3044,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'wadepr',
   'Wadendrücken an der Beinpresse',
   'Beine',
@@ -3059,7 +3059,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'wadekn',
   'Wadenheben mit gebeugten Knien',
   'Beine',
@@ -3074,7 +3074,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'wandwad',
   'Wadenheben im Wandsitz',
   'Beine',
@@ -3085,7 +3085,7 @@ X(
   ['Rücken an der Wand, Knie gebeugt', 'Fersen heben, Hüfte bleibt auf gleicher Höhe', 'Fersen langsam absenken'],
   [],
 );
-X(
+EXTRA(
   'tibwand',
   'Zehenheben an der Wand',
   'Beine',
@@ -3101,7 +3101,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'tibsitz',
   'Zehenheben im Sitzen',
   'Beine',
@@ -3116,7 +3116,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'fersengang',
   'Fersengang',
   'Beine',
@@ -3132,7 +3132,7 @@ X(
   [],
 );
 // Core
-X(
+EXTRA(
   'kniehang',
   'Hängendes Knieheben',
   'Rumpf',
@@ -3147,7 +3147,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'toesbar',
   'Zehen zur Stange',
   'Rumpf',
@@ -3163,7 +3163,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'crunchball',
   'Crunch auf dem Ball',
   'Rumpf',
@@ -3178,7 +3178,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'bicycle',
   'Fahrrad-Crunch',
   'Rumpf',
@@ -3193,7 +3193,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'revcrunch',
   'Reverse Crunch',
   'Rumpf',
@@ -3208,7 +3208,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'copen',
   'Copenhagen Plank',
   'Rumpf',
@@ -3224,7 +3224,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'hollowrock',
   'Hollow Rocks',
   'Rumpf',
@@ -3239,7 +3239,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'russian',
   'Russian Twist',
   'Rumpf',
@@ -3254,7 +3254,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'holzh',
   'Holzhacker am Kabel',
   'Rumpf',
@@ -3270,7 +3270,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'koffer',
   'Koffertragen einseitig',
   'Rumpf',
@@ -3286,7 +3286,7 @@ X(
   [],
 );
 // Mobility
-X(
+EXTRA(
   'vorbsitz',
   'Vorbeuge im Sitzen halten',
   'Mobilität',
@@ -3301,7 +3301,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'taubrueck',
   'Taube auf dem Rücken',
   'Mobilität',
@@ -3316,7 +3316,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'wadedso',
   'Wadendehnung mit gebeugtem Knie',
   'Mobilität',
@@ -3332,7 +3332,7 @@ X(
   [],
 );
 // Athletics
-X(
+EXTRA(
   'boxsitz',
   'Box Jump aus dem Sitz',
   'Athletik',
@@ -3348,7 +3348,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'box1',
   'Box Jump einbeinig',
   'Athletik',
@@ -3364,7 +3364,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'swing1',
   'Kettlebell Swing einarmig',
   'Athletik',
@@ -3379,7 +3379,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'swingus',
   'Kettlebell Swing über Kopf',
   'Athletik',
@@ -3395,7 +3395,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'cleanh',
   'Hang Clean',
   'Athletik',
@@ -3411,7 +3411,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'jerk',
   'Push Jerk',
   'Athletik',
@@ -3427,7 +3427,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'slams',
   'Medizinball-Slam seitlich',
   'Athletik',
@@ -3443,7 +3443,7 @@ X(
   ],
   [],
 );
-X(
+EXTRA(
   'rotwurf',
   'Rotationswurf mit Medizinball',
   'Athletik',
@@ -3458,8 +3458,8 @@ X(
   ],
   [],
 );
-/* Exercise: main strands | assisting | stabilizing (only hold, e.g. grip, core, shoulder blade). What they count is in ANT */
-export const STR = `bank bm bu|bo dv ts td|rota sa;schraeg bo dv|bm ts td|rota sa;khbank bm bu|bo dv ts|rota sa;khschraeg bo dv|bm ts|rota sa;brustm bm|bo bu dv ts|sa;kabelfly bm|bo bu dv|sa rota bk ao;butterfly bm|bo bu dv|sa bk;liege bm bu ts|bo dv td|ao au sa rota;liegegr bm bu ts|bo dv td|ao au sa rota;dip bu ts td|bm dv tl|sa tu rota
+/* Exercise: main strands | assisting | stabilizing (only hold, e.g. grip, core, shoulder blade). What they count is in SHARES */
+export const ASSISTING = `bank bm bu|bo dv ts td|rota sa;schraeg bo dv|bm ts td|rota sa;khbank bm bu|bo dv ts|rota sa;khschraeg bo dv|bm ts|rota sa;brustm bm|bo bu dv ts|sa;kabelfly bm|bo bu dv|sa rota bk ao;butterfly bm|bo bu dv|sa bk;liege bm bu ts|bo dv td|ao au sa rota;liegegr bm bu ts|bo dv td|ao au sa rota;dip bu ts td|bm dv tl|sa tu rota
 kreuz gm uruecken bf se|vl vm to|lat tm fb ao obl;rdl bf se gm|uruecken|fb lat ao;knie vl vm gm|rf adduktoren uruecken|ao gd so;front vl vm|rf gm uruecken|ao tm so;goblet vl vm gm|rf adduktoren|ao uruecken fb bl;hack vl vm|rf gm|adduktoren ga;presse vl vm|rf gm|adduktoren;strecker rf vl vm|;ausfall vl vm gm|rf gd adduktoren|bf so ao;bss vl vm gm|rf gd adduktoren|bf so ao;stepup vl vm gm|rf gd|ga so ao;pistol vl vm gm|rf gd|au ao so;wandsitz vl vm|rf gm|adduktoren
 beugersi bf se|ga;beugerli bf se|ga;nordic bf se|ga|gm uruecken ao;thrust gm|bf se|gd vl vm ao;bridge gm|bf se|gd uruecken ao;wadest ga|so;wadesi so|ga;addukt adduktoren|;abdukt gd|gm;sumo gm adduktoren|vl vm uruecken bf|to fb lat tm ao;trapbar gm vl vm|bf uruecken|to fb lat tm ao;hyper uruecken gm|bf se
 press dv|ds ts td bo|to sa rota ao uruecken;khpress dv|ds ts td|to sa rota ao;seit ds|to|dv rota sa;kabelseit ds|to|dv rota sa;frontheb dv|bo ds|to sa ao;revfly dh|tm rota|to ds uruecken;facepull dh tm|rota tu|ds bl bk;aussen rota|dh|tm;aufrud ds to|dv bl bk|bra fb;pike dv ts|ds bo td|to sa ao rota
@@ -3487,22 +3487,22 @@ swingus gm bf se dv|uruecken ds|fb lat ao;cleanh gm vl vm to|bf uruecken ga|fb d
 {
   const w = t => t.split(' ').filter(Boolean),
     m = {};
-  STR.split(/[;\n]/).forEach(l => {
+  ASSISTING.split(/[;\n]/).forEach(l => {
     const i = l.indexOf(' '),
       [a, b, c = ''] = l.slice(i + 1).split('|');
     m[l.slice(0, i)] = [w(a), w(b), w(c)];
   });
-  EX.forEach(e => {
+  EXERCISES.forEach(e => {
     if (!m[e.id]) throw Error('Stränge fehlen: ' + e.id);
     [e.P, e.Q, e.T] = m[e.id];
   });
 }
-export function ex0(id) {
-  return EX.find(e => e.id == id);
+export function builtIn(id) {
+  return EXERCISES.find(e => e.id == id);
 }
 /* Share of the body weight moved per rep. Push-up measured (Wurm et al. 2010), whole-body exercises 1, the rest estimated from the shares of the body segments (de Leva 1996).
    Without an entry only the load counts: band (help unknown), Y-T-W, own exercises */
-export const ANTEIL = {
+export const BODY_SHARE = {
   klimm: 1,
   chin: 1,
   dip: 1,

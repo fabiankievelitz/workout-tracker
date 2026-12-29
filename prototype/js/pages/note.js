@@ -1,27 +1,27 @@
-import { esc } from '../core/format.js';
-import { NOTL } from '../core/limits.js';
-import { notizZu } from '../core/workout.js';
-import { A, DLG } from '../ui/registry.js';
+import { escapeHtml } from '../core/format.js';
+import { MAX_NOTE } from '../core/limits.js';
+import { noteTarget } from '../core/workout.js';
+import { ACTIONS, DIALOGS } from '../ui/registry.js';
 import { view } from '../ui/view.js';
 import { $ } from '../ui/dom.js';
-import { btn, head } from '../ui/parts.js';
-import { back, open } from '../ui/dialog.js';
+import { button, dialogHead } from '../ui/parts.js';
+import { backDialog, openDialog } from '../ui/dialog.js';
 import { render } from '../ui/page.js';
 
-Object.assign(DLG, {
+Object.assign(DIALOGS, {
   notiz: ({ id }) =>
-    head('Notiz') +
-    `<div class="db"><textarea class="in" id="nt" data-note maxlength="${NOTL}" rows="6" translate="no" aria-label="Notiz zum Workout" style="height:auto;padding:10px 12px;resize:none;font:inherit">${esc(notizZu(id)?.note || '')}</textarea></div><div class="df">${btn('ntok', 'Fertig', 'pri')}</div>`,
+    dialogHead('Notiz') +
+    `<div class="db"><textarea class="in" id="nt" data-note maxlength="${MAX_NOTE}" rows="6" translate="no" aria-label="Notiz zum Workout" style="height:auto;padding:10px 12px;resize:none;font:inherit">${escapeHtml(noteTarget(id)?.note || '')}</textarea></div><div class="df">${button('ntok', 'Fertig', 'pri')}</div>`,
 });
-Object.assign(A, {
+Object.assign(ACTIONS, {
   notiz: id => {
-    open('notiz', { id: id || null });
+    openDialog('notiz', { id: id || null });
     $('#nt').focus();
   },
   ntok: () => {
-    const h = notizZu(view.stack.at(-1).id);
+    const h = noteTarget(view.stack.at(-1).id);
     if (h && !h.note?.trim()) delete h.note;
-    back();
+    backDialog();
     render();
   },
 });

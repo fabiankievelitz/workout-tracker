@@ -1,44 +1,48 @@
-import { ANTEIL, EX } from '../data/exercises.js';
-import { GER } from '../data/equipment.js';
-import { S } from './store.js';
+import { BODY_SHARE, EXERCISES } from '../data/exercises.js';
+import { GEAR } from '../data/equipment.js';
+import { state } from './store.js';
 
-export const all = () => EX.concat(S.own);
+export const allExercises = () => EXERCISES.concat(state.own);
 /* Every exercise with reps also exists with holds: id with the ending ~h, inherits everything but has its own history. h on the set = seconds of holding per rep */
-export const HALT = new WeakMap();
-export const ohne = id => id.replace(/~h$/, '');
-export const ex = id => {
-  const b = id && all().find(e => e.id === ohne(id));
+export const HOLD_VARIANTS = new WeakMap();
+export const baseId = id => id.replace(/~h$/, '');
+export const exercise = id => {
+  const b = id && allExercises().find(e => e.id === baseId(id));
   if (!b || b.id == id) return b;
-  if (!HALT.has(b))
-    HALT.set(
+  if (!HOLD_VARIANTS.has(b))
+    HOLD_VARIANTS.set(
       b,
       Object.assign(Object.create(b), { id, n: b.n + ' mit Halten', kurz: b.n, bild: b.bild || b.id, halt: true }),
     );
-  return HALT.get(b);
+  return HOLD_VARIANTS.get(b);
 };
-export const kannHalten = e => ['wr', 'bw'].includes(e.t) && !e.teile;
+export const canHold = e => ['wr', 'bw'].includes(e.t) && !e.teile;
 /* Hidden own exercises (weg) are only missing in the selection, workouts and history still know them */
-export const benutzt = id =>
-  [...S.hist, S.w, S.w?.park, ...S.pl.flatMap(p => p.t), ...S.vl].some(h => h?.items.some(i => ohne(i.e) == id));
-export const alle = () =>
-  all()
+export const isUsed = id =>
+  [...state.hist, state.w, state.w?.park, ...state.pl.flatMap(p => p.t), ...state.vl].some(h =>
+    h?.items.some(i => baseId(i.e) == id),
+  );
+export const visibleExercises = () =>
+  allExercises()
     .filter(e => !e.weg)
     .concat(
-      [...new Set(S.hist.flatMap(h => h.items.map(i => i.e)))]
+      [...new Set(state.hist.flatMap(h => h.items.map(i => i.e)))]
         .filter(id => id.endsWith('~h'))
-        .map(ex)
+        .map(exercise)
         .filter(e => e && !e.weg),
     );
-export const anteil = e => (e.t == 'bw' && ANTEIL[ohne(e.id)]) || 0;
+export const bodyShare = e => (e.t == 'bw' && BODY_SHARE[baseId(e.id)]) || 0;
 /* Convert to compare entries of both kinds: 15 kg per side are 30 kg together. Not for dumbbells and kettlebells, there the weight of one is given, and not for exercises that are one-sided by nature */
-export const UNI0 = new Set(EX.filter(e => e.uni).map(e => e.id));
-export const mal = e => {
-  const i = ohne(e.id);
-  return e.t == 'wr' && !UNI0.has(i) && (GER[i] || [e.k || 'ma']).some(k => ['lh', 'ma', 'ka'].includes(k)) ? 2 : 1;
+export const UNILATERAL = new Set(EXERCISES.filter(e => e.uni).map(e => e.id));
+export const sidesFactor = e => {
+  const i = baseId(e.id);
+  return e.t == 'wr' && !UNILATERAL.has(i) && (GEAR[i] || [e.k || 'ma']).some(k => ['lh', 'ma', 'ka'].includes(k))
+    ? 2
+    : 1;
 };
-export const load = e => ['wr', 'bw'].includes(e.t);
-export const eigen = e => !EX.some(x => x.id == ohne(e.id));
-Object.entries(S.uni || {}).forEach(([k, v]) => {
-  const e = ex(k);
+export const hasLoad = e => ['wr', 'bw'].includes(e.t);
+export const isOwn = e => !EXERCISES.some(x => x.id == baseId(e.id));
+Object.entries(state.uni || {}).forEach(([k, v]) => {
+  const e = exercise(k);
   if (e) e.uni = v;
 });

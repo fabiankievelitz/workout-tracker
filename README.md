@@ -109,7 +109,7 @@ The code in `prototype/js/` has four layers. Each one only uses itself and the o
 | `ui/` | Reusable parts: buttons, dialogs, set row, number pad, charts, figure, rest bar |
 | `pages/` | One file per page or topic. They register their dialogs and actions in `ui/registry.js` |
 
-- A button with `data-a="name:x:y"` calls the action `name(x, y)`. `render()` redraws the page, `sheet()` the open dialog
+- A button with `data-a="name:x:y"` calls `ACTIONS.name(x, y)`. `render()` redraws the page, `renderDialog()` the open dialog
 - `app/www/` and `app/web/` are generated, never edit them
 - Tests for the calculations: `npm run test:core` in `app/`
 - The texts in the code are German. Every new one needs a line in `prototype/js/data/english.js`, otherwise it stays German in the English app

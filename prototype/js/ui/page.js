@@ -1,30 +1,30 @@
-import { S, save } from '../core/store.js';
-import { PAGES, A } from './registry.js';
-import { leer, view } from './view.js';
-import { $, D, M, glide, spots } from './dom.js';
-import { NI } from './icons.js';
-import { btn } from './parts.js';
-import { fokusSeite } from './dialog.js';
-import { vPad } from './number-pad.js';
-import { vRest } from './rest-bar.js';
-import { wach } from './screen-on.js';
-import { edges } from './gestures.js';
+import { state, save } from '../core/store.js';
+import { PAGES, ACTIONS } from './registry.js';
+import { clearSearch, view } from './view.js';
+import { $, dialogEl, mainEl, glide, positions } from './dom.js';
+import { NAV_ICONS } from './icons.js';
+import { button } from './parts.js';
+import { focusPage } from './dialog.js';
+import { renderNumberPad } from './number-pad.js';
+import { renderRest } from './rest-bar.js';
+import { keepAwake } from './screen-on.js';
+import { updateEdges } from './gestures.js';
 
 /* The exercise touched last stays in place when redrawing, even if something above it collapses */
 export function render(at) {
   const fa = document.activeElement,
     m = $('#main'),
     y = m.scrollTop,
-    k = view.tab + !!S.w + (S.w?.edit || ''),
+    k = view.tab + !!state.w + (state.w?.edit || ''),
     pos = i => m.querySelector(`[data-it="${i}"]`)?.getBoundingClientRect().top;
-  if (view.pad && !(view.tab == 'train' && S.w?.items.some(i => i.sets.includes(view.pad.s)))) view.pad = null;
-  const same = m.dataset.k == k && view.tab == 'train' && S.w,
-    old = same ? spots() : new Map();
-  M.getAnimations({ subtree: true }).forEach(a => a.cancel());
-  const i = at?.i ?? S.w?.act,
+  if (view.pad && !(view.tab == 'train' && state.w?.items.some(i => i.sets.includes(view.pad.s)))) view.pad = null;
+  const same = m.dataset.k == k && view.tab == 'train' && state.w,
+    old = same ? positions() : new Map();
+  mainEl.getAnimations({ subtree: true }).forEach(a => a.cancel());
+  const i = at?.i ?? state.w?.act,
     p0 = at?.top ?? pos(i);
   m.innerHTML = PAGES[view.tab]();
-  vPad();
+  renderNumberPad();
   m.scrollTop = m.dataset.k == k ? y : 0;
   if (m.dataset.k == k && view.tab == 'train' && p0 != null) {
     const p1 = pos(i);
@@ -32,24 +32,26 @@ export function render(at) {
   }
   m.dataset.k = k;
   glide(old);
-  edges();
+  updateEdges();
   $('#nav').innerHTML = [
-    ['train', S.w ? (S.w.edit ? 'Bearbeiten' : 'Workout läuft') : 'Training'],
+    ['train', state.w ? (state.w.edit ? 'Bearbeiten' : 'Workout läuft') : 'Training'],
     ['hist', 'Verlauf'],
     ['lib', 'Übungen'],
   ]
-    .map(([k, l]) => btn('tab:' + k, NI[k] + `<span>${l}</span>`, '', view.tab == k ? 'aria-current="page"' : ''))
+    .map(([k, l]) =>
+      button('tab:' + k, NAV_ICONS[k] + `<span>${l}</span>`, '', view.tab == k ? 'aria-current="page"' : ''),
+    )
     .join('');
-  vRest();
-  if (!D.open) fokusSeite(fa);
+  renderRest();
+  if (!dialogEl.open) focusPage(fa);
   save();
-  wach();
+  keepAwake();
 }
-Object.assign(A, {
+Object.assign(ACTIONS, {
   tab: k => {
-    if (view.tab != k) view.hn = 10;
+    if (view.tab != k) view.historyCount = 10;
     view.tab = k;
-    leer();
+    clearSearch();
     render();
   },
 });
