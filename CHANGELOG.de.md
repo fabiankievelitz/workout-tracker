@@ -5,7 +5,7 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für die App: dieselben Versio
 ## 0.3
 
 - Neue Installationen starten in der Sprache des Handys: Deutsch auf deutschen Handys, sonst Englisch. Wenn du die App schon benutzt, bleibt deine Sprache
-- Bessere Empfehlungen beim Hinzufügen einer Übung: erst große Übungen, gegen Ende des Workouts kleine für Lücken in deiner Woche, mit 2 Sätzen
+- Bessere Empfehlungen beim Hinzufügen einer Übung: erst große Übungen, gegen Ende des Workouts kleine für Lücken in deiner Woche, mit 2 Sätzen. Übungen, die du oft machst, haben Vorrang vor ähnlichen
 
 ## 0.2
 

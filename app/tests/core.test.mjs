@@ -14,7 +14,7 @@ const { exercise } = await core('exercises'), store = await core('store'), { sta
 const { oneRepMax, volumeOfSet, records } = await core('stats'), workout = await core('workout');
 const { platesFor } = await core('equipment'), { planImport } = await core('strong-import');
 const { planRestore, backupReminder } = await core('backup'), { matchExercise } = await core('search'), { effort } = await core('muscle-load');
-const { recommend, exerciseSize } = await core('week');
+const { recommend, exerciseSize, similarity } = await core('week'), { allExercises } = await core('exercises');
 const { settings } = await core('settings'), { daysAgo } = await core('format');
 const bench = exercise('bank'), pullUp = exercise('klimm');
 const near = (a, b) => assert.ok(Math.abs(a - b) < 0.01, `${a} instead of ${b}`);
@@ -100,6 +100,16 @@ test('recommends large exercises at the start, small ones with 2 sets toward the
   assert.ok(size(start) > 1.5 * size(end));
   assert.ok(start.every(x => !x.n) && end.every(x => x.n == 2));
   assert.ok(!end.some(x => ['bank', 'rudern'].includes(x.e.id)));
+});
+test('recommends the usual exercise instead of a similar one', () => {
+  const bench = id => similarity(exercise('bank'), exercise(id)), before = store.state.hist, d = new Date().toISOString().slice(0, 10);
+  assert.ok(bench('bank') > 0.999 && bench('curl') < 0.5);
+  store.state.hist = [];
+  const first = recommend([], [])[0].e, twin = allExercises().find(e => e.id != first.id && !e.weg && e.P?.length && ['wr', 'bw'].includes(e.t) && similarity(e, first) >= 0.8);
+  store.state.hist = [1, 2, 3].map(id => ({ id, d, dur: 60, items: [{ e: twin.id, sets: [set(20, 8)] }] }));
+  const ids = recommend([], []).map(x => x.e.id);
+  assert.ok(ids.includes(twin.id) && !ids.includes(first.id));
+  store.state.hist = before;
 });
 test('adds an exercise with the given number of sets, otherwise as many as usual', () => {
   store.state.w = { t: Date.now(), items: [], act: 0 }; // an earlier test replaced the state

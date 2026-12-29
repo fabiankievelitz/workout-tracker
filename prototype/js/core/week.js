@@ -158,10 +158,18 @@ const shares = e =>
   ].flatMap(([l, f]) => (l || []).filter(m => MUSCLE_WEIGHT[m]).map(m => [m, f]));
 /* Size of an exercise: how much muscle works, each with its share. Many and large muscles make it high, so a squat is far above a curl */
 export const exerciseSize = e => shares(e).reduce((a, [m, f]) => a + f * MUSCLE_WEIGHT[m], 0);
+/* Similarity of two exercises from 0 to 1: how far the same muscles work with the same shares */
+export function similarity(a, b) {
+  const load = e => Object.fromEntries(shares(e).map(([m, f]) => [m, f * MUSCLE_WEIGHT[m]])),
+    dot = (x, y) => Object.keys(x).reduce((s, m) => s + x[m] * (y[m] || 0), 0),
+    [x, y] = [load(a), load(b)];
+  return dot(x, y) / Math.sqrt(dot(x, x) * dot(y, y)) || 0;
+}
+const SIMILAR = 0.8;
 export const SHORT_SETS = 2;
 /* Recommendations while adding to a workout. past = sets of the week, items = exercises of this workout.
  Score = what of the exercise is still open this week / size ^ late. late grows with the sets of this workout: at the start large exercises win,
- toward the end small ones that fill a gap. Exercises you do often count up to double. From half a usual workout on only 2 sets are added */
+ toward the end small ones that fill a gap. The exercise you do most counts three times, the others in proportion. From half a usual workout on only 2 sets are added */
 export function recommend(past, items, n = 4) {
   const o = effort([...past, ...items]),
     open = Object.fromEntries(
@@ -181,6 +189,7 @@ export function recommend(past, items, n = 4) {
   state.hist.forEach(h => {
     if (h.d >= from) new Set(h.items.map(i => baseId(i.e))).forEach(id => (times[id] = (times[id] || 0) + 1));
   });
+  const most = Math.max(5, ...Object.values(times));
   items.forEach(i => close(exercise(i.e)));
   const L = allExercises().filter(
     e =>
@@ -192,15 +201,20 @@ export function recommend(past, items, n = 4) {
       (times[e.id] || !HARD_EXERCISES.has(e.id)),
   );
   while (R.length < n) {
-    let best,
-      top = 0;
-    for (const e of L) {
-      const size = exerciseSize(e),
-        gain = shares(e).reduce((a, [m, f]) => a + f * MUSCLE_WEIGHT[m] * open[m], 0),
-        p = (gain / size ** late) * (1 + Math.min(5, times[e.id] || 0) / 5);
-      if (gain > 0.2 * size && p > top && !R.some(x => x.e == e)) [best, top] = [e, p];
-    }
-    if (!best) break;
+    const C = L.filter(e => !R.some(x => x.e == e))
+      .map(e => {
+        const size = exerciseSize(e),
+          gain = shares(e).reduce((a, [m, f]) => a + f * MUSCLE_WEIGHT[m] * open[m], 0),
+          often = times[e.id] || 0;
+        return { e, often, fits: gain > 0.2 * size, p: (gain / size ** late) * (1 + (2 * often) / most) };
+      })
+      .filter(x => x.fits)
+      .sort((a, b) => b.p - a.p);
+    if (!C.length) break;
+    /* The best one stands for its kind: if you do a similar exercise more often, that one is suggested */
+    const best = C.filter(x => x == C[0] || similarity(x.e, C[0].e) >= SIMILAR).sort(
+      (a, b) => b.often - a.often || b.p - a.p,
+    )[0].e;
     const gain = x => shares(best).reduce((a, [m, f]) => a + (x.m.includes(m) ? f * MUSCLE_WEIGHT[m] * open[m] : 0), 0);
     R.push({
       e: best,
