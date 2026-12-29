@@ -60,6 +60,15 @@ export function refreshPlan() {
   const b = dialogEl.querySelector('.db');
   if (b) b.scrollTop = y;
 }
+/* Takes back a saved template. Its dialog and everything opened from it close too, they need the template */
+function undoTemplate(template) {
+  state.vl = state.vl.filter(v => v != template);
+  const index = view.stack.findIndex(s => s.t == 'ptag' && s.p == 'vl' && s.g == template.id);
+  if (index >= 0) {
+    view.stack.splice(index);
+    view.picked.clear();
+  }
+}
 Object.assign(DIALOGS, {
   plaene: () =>
     dialogHead('Pläne') +
@@ -276,9 +285,7 @@ Object.assign(ACTIONS, {
       view.stack.pop();
       render();
       renderDialog();
-      showToast('Vorlage gespeichert', () => {
-        state.vl = state.vl.filter(x => x != t);
-      });
+      showToast('Vorlage gespeichert', () => undoTemplate(t));
       return;
     }
     const w = P.w;
@@ -311,12 +318,7 @@ Object.assign(ACTIONS, {
     }
     refreshPlan();
     if (f) dialogEl.querySelector('.db').scrollTop = 0;
-    showToast('Vorlage gespeichert', () => {
-      state.vl = state.vl.filter(y => y != v);
-      /* Its dialog and everything opened from it close too, they need the template */
-      const i = view.stack.findIndex(s => s.g == v.id);
-      if (i >= 0) view.stack = view.stack.slice(0, i);
-    });
+    showToast('Vorlage gespeichert', () => undoTemplate(v));
   },
   fvorl: g => openDialog('fvorl', { p: 'fv', g }),
   vweg: t => {

@@ -6,7 +6,7 @@ The top section is the version of the current code. The number is written only h
 
 - Reminder to save an export when the last one was long ago, can be turned off in the settings
 - Web app: "Update now" shows up as soon as a new version is ready
-- Undo while adding exercises to a new template no longer causes an error
+- Undoing a saved template closes its editor and exercise picker. Custom exercises you already created are kept (thanks to JinLing17)
 - Behind the scenes: the code is split into reusable parts, a base for new features
 
 ## 0.1.2

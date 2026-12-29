@@ -44,9 +44,10 @@ export function showToast(t, u) {
 }
 Object.assign(ACTIONS, {
   undo: () => {
+    const top = view.stack.at(-1);
     view.undo?.();
     view.undo = null;
     $('#toast').hidden = true;
-    redraw();
+    redraw(top);
   },
 });

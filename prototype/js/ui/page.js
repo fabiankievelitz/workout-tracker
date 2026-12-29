@@ -55,12 +55,11 @@ Object.assign(ACTIONS, {
     render();
   },
 });
-/* Page and open dialog again, the dialog keeps its position */
-export function redraw() {
-  render();
-  if (!view.stack.length) return;
+/* Page and dialog again. The dialog keeps its position if it is still the same one, and closes if none is left */
+export function redraw(top = view.stack.at(-1)) {
   const y = dialogEl.querySelector('.db')?.scrollTop;
+  render();
   renderDialog();
   const b = dialogEl.querySelector('.db');
-  if (b && y) b.scrollTop = y;
+  if (b && y && top && top === view.stack.at(-1)) b.scrollTop = y;
 }
