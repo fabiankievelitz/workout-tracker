@@ -14,7 +14,7 @@ const { exercise } = await core('exercises'), store = await core('store'), { sta
 const { oneRepMax, volumeOfSet, records } = await core('stats'), workout = await core('workout');
 const { platesFor } = await core('equipment'), { planImport } = await core('strong-import');
 const { planRestore, backupReminder } = await core('backup'), { matchExercise } = await core('search'), { effort } = await core('muscle-load');
-const { recommend, exerciseSize, similarity } = await core('week'), { allExercises } = await core('exercises');
+const { recommend, exerciseSize, similarity, tiredMuscles, freshness } = await core('week'), { allExercises } = await core('exercises');
 const { settings } = await core('settings'), { daysAgo } = await core('format');
 const bench = exercise('bank'), pullUp = exercise('klimm');
 const near = (a, b) => assert.ok(Math.abs(a - b) < 0.01, `${a} instead of ${b}`);
@@ -95,14 +95,21 @@ test('size of an exercise: many and large muscles count more', () => {
 });
 test('recommends large exercises at the start, small ones with 2 sets toward the end', () => {
   const size = L => L.reduce((a, x) => a + exerciseSize(x.e), 0) / L.length, item = (e, n) => ({ e, sets: Array(n).fill(set(80, 8)) });
-  const start = recommend([], []), end = recommend([], [item('bank', 8), item('rudern', 8)]);
+  const start = recommend([], [], 4), end = recommend([], [item('bank', 8), item('rudern', 8)], 4);
   assert.deepEqual([start.length, end.length], [4, 4]);
   assert.ok(size(start) > 1.5 * size(end));
   assert.ok(start.every(x => !x.n) && end.every(x => x.n == 2));
   assert.ok(!end.some(x => ['bank', 'rudern'].includes(x.e.id)));
 });
+test('recommends nothing for muscles that have not recovered', () => {
+  const squat = exercise('knie'), sets = Array(5).fill(set(100, 8)), day = n => new Date(Date.now() - n * 864e5).toLocaleDateString('sv');
+  const after = n => freshness(squat, tiredMuscles([{ e: 'knie', sets, d: day(n) }]));
+  assert.ok(after(1) < after(2) && after(2) < after(3) && after(3) == 1);
+  assert.ok(recommend([], []).some(x => x.e.id == 'knie' || similarity(x.e, squat) >= 0.8));
+  assert.ok(!recommend([{ e: 'knie', sets, d: day(1) }], []).some(x => similarity(x.e, squat) >= 0.8));
+});
 test('recommends the usual exercise instead of a similar one', () => {
-  const bench = id => similarity(exercise('bank'), exercise(id)), before = store.state.hist, d = new Date().toISOString().slice(0, 10);
+  const bench = id => similarity(exercise('bank'), exercise(id)), before = store.state.hist, d = new Date(Date.now() - 10 * 864e5).toISOString().slice(0, 10);
   assert.ok(bench('bank') > 0.999 && bench('curl') < 0.5);
   store.state.hist = [];
   const first = recommend([], [])[0].e, twin = allExercises().find(e => e.id != first.id && !e.weg && e.P?.length && ['wr', 'bw'].includes(e.t) && similarity(e, first) >= 0.8);

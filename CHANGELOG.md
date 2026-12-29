@@ -5,7 +5,7 @@ The top section is the version of the current code. The number is written only h
 ## 0.3
 
 - New installations start in the language of the phone: German on German phones, English on all others. If you already use the app, your language stays
-- Better recommendations when adding an exercise: large exercises first, toward the end of the workout small ones for gaps in your week, with 2 sets. Exercises you do often are preferred over similar ones
+- Adding an exercise shows one list with the best fit at the top: large exercises first, toward the end of the workout small ones for gaps in your week, with 2 sets. It considers what you do often and what still has to recover
 
 ## 0.2
 

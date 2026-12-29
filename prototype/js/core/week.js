@@ -166,11 +166,25 @@ export function similarity(a, b) {
   return dot(x, y) / Math.sqrt(dot(x, x) * dot(y, y)) || 0;
 }
 const SIMILAR = 0.8;
+/* Recovery. How tired a muscle still is, 0 to 1: TIRED_SETS weighted hard sets tire it fully, TIRED_DAYS = what is left of that after 0, 1 and 2 days.
+ After hard sets strength is mostly back after 48 hours, in the squat after up to 72 (https://pubmed.ncbi.nlm.nih.gov/28965198, https://pubmed.ncbi.nlm.nih.gov/30779596) */
+const TIRED_SETS = 3;
+const TIRED_DAYS = [1, 0.8, 0.4];
+export function tiredMuscles(past) {
+  const t = {};
+  TIRED_DAYS.forEach((left, n) => {
+    const o = effort(past.filter(i => i.d == daysAgo(n)));
+    for (const m in o) t[m] = Math.min(1, (t[m] || 0) + left * Math.min(1, weightedSets(o[m]) / TIRED_SETS));
+  });
+  return t;
+}
+/* 1 = rested. The most tired muscle limits the exercise, assisting ones only with their share */
+export const freshness = (e, tired) => Math.min(1, ...shares(e).map(([m, f]) => 1 - f * (tired[m] || 0)));
 export const SHORT_SETS = 2;
 /* Recommendations while adding to a workout. past = sets of the week, items = exercises of this workout.
  Score = what of the exercise is still open this week / size ^ late. late grows with the sets of this workout: at the start large exercises win,
- toward the end small ones that fill a gap. The exercise you do most counts three times, the others in proportion. From half a usual workout on only 2 sets are added */
-export function recommend(past, items, n = 4) {
+ toward the end small ones that fill a gap. The exercise you do most counts three times, the others in proportion. Tired muscles lower the score, less than half recovered it is left out. From half a usual workout on only 2 sets are added */
+export function recommend(past, items, n = 8) {
   const o = effort([...past, ...items]),
     open = Object.fromEntries(
       Object.keys(MUSCLE_WEIGHT).map(m => [m, Math.max(0, 1 - (o[m] ? weightedSets(o[m]) : 0) / WEEK_FULL)]),
@@ -185,6 +199,7 @@ export function recommend(past, items, n = 4) {
       .sort((a, b) => a - b),
     done = items.reduce((a, i) => a + i.sets.filter(s => s.k != 'w').length, 0) / (usual[usual.length >> 1] || 15),
     late = 1.5 * Math.min(1, done),
+    tired = tiredMuscles(past),
     R = [];
   state.hist.forEach(h => {
     if (h.d >= from) new Set(h.items.map(i => baseId(i.e))).forEach(id => (times[id] = (times[id] || 0) + 1));
@@ -205,8 +220,14 @@ export function recommend(past, items, n = 4) {
       .map(e => {
         const size = exerciseSize(e),
           gain = shares(e).reduce((a, [m, f]) => a + f * MUSCLE_WEIGHT[m] * open[m], 0),
-          often = times[e.id] || 0;
-        return { e, often, fits: gain > 0.2 * size, p: (gain / size ** late) * (1 + (2 * often) / most) };
+          often = times[e.id] || 0,
+          fresh = freshness(e, tired);
+        return {
+          e,
+          often: often * fresh,
+          fits: fresh >= 0.5 && gain > 0.2 * size,
+          p: fresh * (gain / size ** late) * (1 + (2 * often) / most),
+        };
       })
       .filter(x => x.fits)
       .sort((a, b) => b.p - a.p);
@@ -215,16 +236,7 @@ export function recommend(past, items, n = 4) {
     const best = C.filter(x => x == C[0] || similarity(x.e, C[0].e) >= SIMILAR).sort(
       (a, b) => b.often - a.often || b.p - a.p,
     )[0].e;
-    const gain = x => shares(best).reduce((a, [m, f]) => a + (x.m.includes(m) ? f * MUSCLE_WEIGHT[m] * open[m] : 0), 0);
-    R.push({
-      e: best,
-      m: WEEK_MUSCLES.map(x => ({ n: x.n, v: gain(x) }))
-        .filter(x => x.v > 0)
-        .sort((a, b) => b.v - a.v)
-        .slice(0, 3)
-        .map(x => x.n),
-      n: done < 0.5 ? 0 : SHORT_SETS,
-    });
+    R.push({ e: best, n: done < 0.5 ? 0 : SHORT_SETS });
     close(best);
   }
   return R;
