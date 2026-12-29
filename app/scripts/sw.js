@@ -1,5 +1,5 @@
 /* Offline mode of the web app. web-app.mjs fills in STAND (build hash), KERN (core files) and BILDER (images).
-   A new version only takes over once the app was fully closed. That way two versions never mix, not even in the middle of a workout */
+   A new version waits until the app was fully closed or "Update now" was tapped, then all open tabs reload. That way two versions never mix, not even in the middle of a workout */
 const STAND = '__STAND__', KERN = __KERN__, BILDER = __BILDER__;
 const K = 'kern-' + STAND, B = 'bilder', schluessel = p => p + '?v=' + BILDER[p];
 const pfad = url => decodeURIComponent(url.slice(registration.scope.length).split(/[?#]/)[0]) || 'index.html';
@@ -46,6 +46,7 @@ async function fuellen() {
   await Promise.all([1, 2, 3, 4].map(async () => { while (offen.length) await bild(offen.shift()).catch(() => {}); }));
 }
 self.addEventListener('message', e => {
+  if (e.data == 'update') return self.skipWaiting();
   if (e.data != 'bilder') return;
   e.waitUntil(caches.open(B).then(c => c.keys()).then(k => {
     const gut = new Set(Object.keys(BILDER).map(p => new URL(schluessel(p), registration.scope).href)), da = k.filter(r => gut.has(r.url)).length;

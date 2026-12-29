@@ -313,7 +313,9 @@ Object.assign(ACTIONS, {
     if (f) dialogEl.querySelector('.db').scrollTop = 0;
     showToast('Vorlage gespeichert', () => {
       state.vl = state.vl.filter(y => y != v);
-      if (f) view.stack = view.stack.filter(s => s.g != v.id);
+      /* Its dialog and everything opened from it close too, they need the template */
+      const i = view.stack.findIndex(s => s.g == v.id);
+      if (i >= 0) view.stack = view.stack.slice(0, i);
     });
   },
   fvorl: g => openDialog('fvorl', { p: 'fv', g }),

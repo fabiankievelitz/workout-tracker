@@ -1,7 +1,7 @@
 import { NOTES, VERSION } from '../data/release.js';
 import { settings } from '../core/settings.js';
 import { EN } from '../core/language.js';
-import { escapeHtml, formatTime, workoutCount, formatNumber } from '../core/format.js';
+import { formatDate, escapeHtml, formatTime, workoutCount, formatNumber } from '../core/format.js';
 import { KG, LB } from '../core/units.js';
 import { DAMAGED_KEY, state, damaged, save, setDamaged, setRest, setState, restoreState } from '../core/store.js';
 import { GEAR_KINDS, ownedWeights } from '../core/equipment.js';
@@ -11,7 +11,7 @@ import { view } from '../ui/view.js';
 import { $, dialogEl } from '../ui/dom.js';
 import { button, chipChoice, dialogHead } from '../ui/parts.js';
 import { applyTheme } from '../ui/theme.js';
-import { offlineText } from '../ui/offline.js';
+import { offlineText, updateTip } from '../ui/offline.js';
 import { openDialog, renderDialog, closeDialogs } from '../ui/dialog.js';
 import { showToast } from '../ui/toast.js';
 import { render } from '../ui/page.js';
@@ -61,9 +61,9 @@ Object.assign(DIALOGS, {
  <h2>Aussehen</h2>${themeChoice()}
  <h2>Pause</h2>${restChoice()}
  <h2>Im Workout</h2>${checkboxRow('wach', 'Bildschirm anlassen')}
- <h2>Daten</h2><div class="row wrap">${button('export', 'Export speichern')}${button('impf', 'Export einlesen')}${button('leeren', 'Alles löschen')}</div><p class="sm mut" style="margin-top:10px">Der Export ist deine Sicherung. Beim Einlesen kommt dazu, was hier fehlt, Vorhandenes bleibt unverändert.</p>${NATIVE_TIMER ? '<p class="sm mut" style="margin-top:8px">Android sichert deine Daten zusätzlich verschlüsselt im Google-Konto, wenn die Sicherung am Handy eingeschaltet ist und eine Displaysperre eingerichtet ist.</p>' : '<p class="sm mut" style="margin-top:8px">Deine Daten liegen nur auf diesem Gerät. Speichere regelmäßig einen Export.</p>'}<p class="sm mut" data-off="1" style="margin-top:8px">${offlineText(1)}</p>
+ <h2>Daten</h2><div class="row wrap">${button('export', 'Export speichern')}${button('impf', 'Export einlesen')}${button('leeren', 'Alles löschen')}</div>${settings.export ? `<p class="sm" style="margin-top:10px">Letzter Export: ${formatDate(settings.export, { day: 'numeric', month: 'long', year: 'numeric' })}</p>` : ''}${checkboxRow('erinnern', 'An den Export erinnern')}<p class="sm mut" style="margin-top:10px">Der Export ist deine Sicherung. Beim Einlesen kommt dazu, was hier fehlt, Vorhandenes bleibt unverändert.</p>${NATIVE_TIMER ? '<p class="sm mut" style="margin-top:8px">Android sichert deine Daten zusätzlich verschlüsselt im Google-Konto, wenn die Sicherung am Handy eingeschaltet ist und eine Displaysperre eingerichtet ist.</p>' : '<p class="sm mut" style="margin-top:8px">Deine Daten liegen nur auf diesem Gerät. Speichere regelmäßig einen Export.</p>'}<p class="sm mut" data-off="1" style="margin-top:8px">${offlineText(1)}</p>
  <h2>Aus anderer App übernehmen</h2><p class="sm mut" style="margin-bottom:10px">Strong: Einstellungen, Daten exportieren. Die CSV-Datei hier auswählen, vor dem Speichern siehst du, was übernommen wird.</p><input type="file" id="impf" hidden>${button('impf', 'Strong-Datei auswählen')}
- <h2>Über die App</h2><p>Version ${VERSION || '–'}</p>${NOTES.length ? button('neu', 'Was ist neu', 'sec', 'style="width:100%;margin:10px 0 14px"') : ''}<p class="sm mut">Figur: Muskeln nach Z-Anatomy, The open source atlas of anatomy (CC BY-SA 4.0) und BodyParts3D, The Database Center for Life Science (CC BY-SA 2.1 Japan), angepasst. Körper aus MakeHuman (CC0).</p>${button('ki', 'Hinweis zu KI', 'sec', 'style="width:100%;margin-top:14px"')}${button('liz', 'Lizenzen', 'sec', 'style="width:100%;margin-top:10px"')}</div>`
+ <h2>Über die App</h2><p>Version ${VERSION || '–'}</p>${updateTip()}${NOTES.length ? button('neu', 'Was ist neu', 'sec', 'style="width:100%;margin:10px 0 14px"') : ''}<p class="sm mut">Figur: Muskeln nach Z-Anatomy, The open source atlas of anatomy (CC BY-SA 4.0) und BodyParts3D, The Database Center for Life Science (CC BY-SA 2.1 Japan), angepasst. Körper aus MakeHuman (CC0).</p>${button('ki', 'Hinweis zu KI', 'sec', 'style="width:100%;margin-top:14px"')}${button('liz', 'Lizenzen', 'sec', 'style="width:100%;margin-top:10px"')}</div>`
     );
   },
   geraet: () =>

@@ -13,7 +13,8 @@ fill({
 const { exercise } = await core('exercises'), store = await core('store'), { state, save, onSave } = store;
 const { oneRepMax, volumeOfSet, records } = await core('stats'), workout = await core('workout');
 const { platesFor } = await core('equipment'), { planImport } = await core('strong-import');
-const { planRestore } = await core('backup'), { matchExercise } = await core('search'), { effort } = await core('muscle-load');
+const { planRestore, backupReminder } = await core('backup'), { matchExercise } = await core('search'), { effort } = await core('muscle-load');
+const { settings } = await core('settings'), { daysAgo } = await core('format');
 const bench = exercise('bank'), pullUp = exercise('klimm');
 const near = (a, b) => assert.ok(Math.abs(a - b) < 0.01, `${a} instead of ${b}`);
 
@@ -86,4 +87,18 @@ test('saving reports whether it worked and keeps everything', () => {
   assert.equal(ok, false);
   store.setState({ ...state, hist: [] });
   assert.equal(store.state.hist.length, 0); // replacing everything reaches the other modules too
+});
+test('reminds of the export after 5 workouts and 30 days', () => {
+  const before = store.state.hist, days = L => { store.state.hist = L.map(n => ({ id: 'w' + n, d: daysAgo(n), dur: 1, items: [] })); };
+  const n = () => backupReminder()?.n ?? null;
+  days([30, 20, 15, 10]); assert.equal(n(), null); // too few
+  days([29, 20, 15, 10, 5]); assert.equal(n(), null); // too recent
+  days([30, 20, 15, 10, 5]); assert.equal(n(), 5);
+  settings.export = daysAgo(0); assert.equal(n(), null); // just saved
+  days([90, 40, 39, 38, 37, 36, 1]); settings.export = daysAgo(40); assert.equal(n(), 5); // only what came after the last export
+  settings.export = daysAgo(29); assert.equal(n(), null);
+  settings.export = daysAgo(40); settings.spaeter = daysAgo(-1); assert.equal(n(), null); // later
+  settings.spaeter = daysAgo(0); assert.equal(n(), 5);
+  settings.erinnern = false; assert.equal(n(), null);
+  settings.erinnern = true; delete settings.export; delete settings.spaeter; store.state.hist = before;
 });

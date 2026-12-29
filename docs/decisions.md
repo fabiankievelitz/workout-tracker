@@ -193,6 +193,7 @@ Decided and **implemented** on 2026-12-29 (branch `gestaltung`), checked in the 
 - Workouts already imported are skipped next time, the mapping is remembered. Invented sample data from old versions is dropped
 - Exercises per side: Strong only knows one value, it applies to both sides. Rest times come along if none is set here yet. Notes are not imported
 - Export files contain personal data and do not belong in Git (`.gitignore`)
+- Reminder of the export (0.2, 2026-12-29): on the start page once 5 workouts or more are in no export and the last export (without one, the first workout) is 30 days ago or more. "Later" pauses it for 14 days, the settings turn it off and show the date of the last export. A canceled save dialog does not count as an export
 - Export: Settings, "Save export" stores everything as a JSON file, the place is chosen in Android's dialog. The chosen mappings are in it under `impz`
 
 ## Image sequences, large view and filters
@@ -305,6 +306,7 @@ Decided and **implemented** on 2026-12-28 (branch `iphone-web`). Checked in Edge
 - Deliberately weaker than Android: the end of a rest only reports while the app is open and the screen is on, the timer says so. For web apps only notifications through a server are documented, and there is none. The iPhone cannot vibrate in the browser, the switch is missing there
 - In Safari the start page shows the hint to add the app to the Home Screen first: Safari may delete data after seven days of use without a visit to the page
 - On the iPhone the setup on first start only comes in the app from the Home Screen, not in Safari. Otherwise it covers the hint, and the entries end up in the wrong place
+- Updates (0.2, 2026-12-29): a new version is loaded in the background and waits. "Update now" on the start page and in the settings lets it take over, then all open tabs reload. Never by itself and not shown during a workout. Without tapping it takes over once all tabs are closed, as before. When the app comes back to the front it looks for a new version, at most once an hour
 - Export on the iPhone through the share menu, there is no automatic backup
 - Needs iOS 17.5 (colors with `light-dark()`), older browsers show a hint. Keeping the screen on works from the Home Screen from iOS 18.4 according to WebKit
 - To be checked on an iPhone: bell (also in silent mode and next to running music), export and import, spacing at top and bottom, start without network

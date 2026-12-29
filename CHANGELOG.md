@@ -4,6 +4,9 @@ The top section is the version of the current code. The number is written only h
 
 ## 0.2
 
+- Reminder to save an export when the last one was long ago, can be turned off in the settings
+- Web app: "Update now" shows up as soon as a new version is ready
+- Undo while adding exercises to a new template no longer causes an error
 - Behind the scenes: the code is split into reusable parts, a base for new features
 
 ## 0.1.2
