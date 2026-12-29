@@ -36,7 +36,16 @@ else if('serviceWorker'in navigator)addEventListener('load',function(){
  sw.addEventListener('message',function(e){var d=e.data;if(!d||!d.von)return;window.OFFLINE=d;dispatchEvent(new Event('offlinestand'));
   clearTimeout(uhr);if(d.da<d.von)uhr=setTimeout(frag,d.da>alt?2000:10000);alt=d.da});
  window.OFFLINE={da:0,von:0};dispatchEvent(new Event('offlinestand'));
- sw.register('sw.js').catch(function(){});frag();addEventListener('online',frag);
+ /* A loaded new version waits: tell the app. After "Update now" it takes over and every open tab reloads. Without a controller it is the first visit */
+ var lief=!!sw.controller,zuletzt=Date.now();
+ sw.addEventListener('controllerchange',function(){if(lief)location.reload();lief=true});
+ sw.register('sw.js').then(function(r){
+  function bereit(){if(!r.waiting||!sw.controller||window.UPDATE)return;window.UPDATE=function(){if(r.waiting)r.waiting.postMessage('update')};dispatchEvent(new Event('updatebereit'))}
+  function neu(){var n=r.installing;if(n)n.addEventListener('statechange',bereit)}
+  bereit();neu();r.addEventListener('updatefound',neu);
+  /* An app from the Home Screen often stays open for days: look for a new version when it comes back, at most once an hour */
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState=='visible'&&Date.now()-zuletzt>36e5){zuletzt=Date.now();r.update().catch(function(){})}});
+ }).catch(function(){});frag();addEventListener('online',frag);
  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){})});
 </script>`;
 const html = String(lies('index.html')), titel = /<title>[^<]*<\/title>/;
@@ -46,14 +55,14 @@ writeFileSync(join(web, 'index.html'), html.replace(titel, () => kopf).replace(/
 // The browser only allows our own scripts (by hash) and connections to our own address. Injected code could neither run nor fetch or send data
 const seite = String(lies('index.html')).replaceAll('\r\n', '\n');
 const hashes = [...seite.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`);
-if (hashes.length < 2) throw new Error('Scripts for the security policy not found');
+if (hashes.length != 1) throw new Error('Script for the security policy not found');
 const regel = `default-src 'none'; script-src 'self' ${hashes.join(' ')}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'`;
 if (!seite.includes('<meta charset="utf-8">')) throw new Error('Page head not found');
 writeFileSync(join(web, 'index.html'), seite.replace('<meta charset="utf-8">', m => `${m}\n<meta http-equiv="Content-Security-Policy" content="${regel}">`));
 
-const kern = ['index.html', 'en.js', 'body.js', 'licenses.txt', 'hanken.woff2', 'manifest.webmanifest', ...symbole];
-const bilder = Object.fromEntries(readdirSync(join(web, 'images'), { recursive: true, withFileTypes: true }).filter(d => d.isFile())
-  .map(d => join(d.parentPath, d.name).slice(web.length + 1).replaceAll('\\', '/')).sort().map(p => [p, hash(lies(p))]));
+const dateien = d => readdirSync(join(web, d), { recursive: true, withFileTypes: true }).filter(x => x.isFile()).map(x => join(x.parentPath, x.name).slice(web.length + 1).replaceAll('\\', '/')).sort();
+const kern = ['index.html', 'body.js', 'licenses.txt', 'hanken.woff2', 'manifest.webmanifest', ...symbole, ...dateien('js'), ...dateien('styles')];
+const bilder = Object.fromEntries(dateien('images').map(p => [p, hash(lies(p))]));
 const sw = readFileSync(join(hier, 'sw.js'), 'utf8');
 writeFileSync(join(web, 'sw.js'), sw.replace('__STAND__', hash(sw, ...kern.map(lies))).replace('__KERN__', () => JSON.stringify(kern)).replace('__BILDER__', () => JSON.stringify(bilder)));
 console.log(`Web app in app/web: ${kern.length} core files, ${Object.keys(bilder).length} images`);

@@ -2,6 +2,13 @@
 
 The top section is the version of the current code. The number is written only here: the app, the APK and the release page read it from this file. One line per change, worded the way people notice it in the app, with the German line at the same position in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.2
+
+- Reminder to save an export when the last one was long ago, can be turned off in the settings
+- Web app: "Update now" shows up as soon as a new version is ready
+- Undoing a saved template closes its editor and exercise picker. Custom exercises you already created are kept (thanks to JinLing17)
+- Behind the scenes: the code is split into reusable parts, a base for new features
+
 ## 0.1.2
 
 - No visible changes: files and folders in the source code now have English names

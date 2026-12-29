@@ -1,0 +1,41 @@
+/* Charts: value and what it stands for, bars, below them quietly the period */
+.cr {
+  margin: 8px 0;
+}
+.cr b {
+  display: block;
+  font-size: var(--f6);
+  line-height: 1.2;
+}
+.ch {
+  width: 100%;
+  display: block;
+  touch-action: pan-y;
+}
+.ch text {
+  font-size: var(--f1);
+  fill: var(--mut);
+}
+.ba {
+  fill: var(--grau);
+}
+.ba.an {
+  fill: var(--ac);
+}
+.per {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.per button {
+  border-radius: 99px;
+  padding: 0 16px;
+  font-size: var(--f2);
+  color: var(--mut);
+}
+.per [aria-pressed='true'] {
+  background: var(--soft);
+  color: var(--ink);
+  font-weight: 700;
+}

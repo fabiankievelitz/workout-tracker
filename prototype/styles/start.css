@@ -1,0 +1,140 @@
+/* Main card of the training page: one sentence, bars per muscle group, figure, start button */
+.haupt {
+  background: var(--card);
+  border-radius: var(--r3);
+  padding: 16px;
+  margin: 16px -8px 0;
+}
+.haupt + .haupt {
+  margin-top: 8px;
+}
+.hw {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+.haupt > .pri {
+  margin-top: 16px;
+}
+.hl {
+  display: block;
+  font-size: var(--f5);
+  line-height: 1.2;
+  font-weight: 700;
+  margin: 4px 0 16px;
+  text-wrap: balance;
+}
+:lang(en) .hl.kl span {
+  text-transform: lowercase;
+}
+.hz {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 45%;
+  gap: 16px;
+  align-items: center;
+}
+.hz :is(svg, img) {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+/* Bars per muscle group. --z = position of the guide value. Groups below it are bold and dark */
+.gs {
+  display: grid;
+  grid-template-columns: minmax(76px, max-content) minmax(40px, 1fr);
+  column-gap: 8px;
+}
+.gb {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1/-1;
+  align-items: center;
+  font-size: var(--f2);
+  line-height: 24px;
+}
+.gs.gz {
+  grid-template-columns: minmax(88px, max-content) minmax(40px, 1fr) minmax(36px, max-content);
+}
+.gb i {
+  position: relative;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--soft);
+}
+dialog .gb i {
+  background: var(--soft);
+}
+.gb i b {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--grau);
+}
+.gb.ku {
+  font-weight: 700;
+}
+.gb.ku i b {
+  background: var(--ink);
+}
+.gb i::after {
+  content: '';
+  position: absolute;
+  left: var(--z);
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--mut);
+  box-shadow: 0 0 0 1px var(--bg);
+}
+.gm {
+  font-size: var(--f1);
+  line-height: 1.2;
+  color: var(--mut);
+  white-space: nowrap;
+}
+.gm span {
+  display: inline-block;
+  margin-left: var(--z);
+  transform: translateX(-50%);
+}
+/* List in a card, rows with a button of their own or an arrow */
+.vl {
+  background: var(--card);
+  border-radius: var(--r3);
+  margin: 0 -8px;
+  padding: 0 16px;
+}
+.vl .li {
+  min-height: 64px;
+}
+.vl > :last-child {
+  border: 0;
+}
+.li > svg,
+.hw svg {
+  flex: none;
+  color: var(--mut);
+}
+.zl {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 64px;
+  text-align: left;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.zl :is(svg, img) {
+  height: 46px;
+  width: auto;
+  display: block;
+}
+.zl .prb {
+  margin: 0;
+}
+.zl .prb svg {
+  height: 15px;
+}

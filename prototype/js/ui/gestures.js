@@ -1,0 +1,211 @@
+import { state } from '../core/store.js';
+import { blocks, reorder } from '../core/workout.js';
+import { NATIVE_TIMER } from '../core/platform.js';
+import { view } from './view.js';
+import { $, dialogEl, mainEl, glide, positions } from './dom.js';
+import { render } from './page.js';
+import { renderNumberPad } from './number-pad.js';
+import { delSet } from './set-actions.js';
+
+export let gesture = null;
+export let ignoreClickUntil = 0;
+/* The back gesture of Android is at the right edge. The app excludes set rows there, at most 200 dp:
+   first those of the current exercise, then other visible ones */
+export const EDGES = NATIVE_TIMER ? window.Capacitor.Plugins.EdgeSwipe : null;
+export let edgeTimer;
+export let edgeSent = '[]';
+export function updateEdges() {
+  if (!EDGES) return;
+  clearTimeout(edgeTimer);
+  edgeTimer = setTimeout(() => {
+    const rows = [];
+    if (state.w && view.tab == 'train' && !dialogEl.open) {
+      const lo = mainEl.querySelector('.top').getBoundingClientRect().bottom,
+        hi = mainEl.getBoundingClientRect().bottom;
+      let left = 200;
+      [...mainEl.querySelectorAll('.sr')]
+        .map(e => ({ b: e.getBoundingClientRect(), a: e.parentNode.dataset.i == state.w.act }))
+        .sort((x, y) => y.a - x.a)
+        .forEach(({ b }) => {
+          const o = Math.max(b.top, lo),
+            u = Math.min(b.bottom, hi);
+          if (u - o > 20 && u - o <= left + 0.5) {
+            left -= u - o;
+            rows.push([Math.round(o * devicePixelRatio), Math.round(u * devicePixelRatio)]);
+          }
+        });
+    }
+    const k = JSON.stringify(rows);
+    if (k == edgeSent) return;
+    edgeSent = k;
+    EDGES.set({ rows, width: Math.round(44 * devicePixelRatio) }).catch(() => {
+      edgeSent = '';
+    });
+  }, 200);
+}
+mainEl.addEventListener('scroll', updateEdges, { passive: true });
+addEventListener('resize', updateEdges);
+dialogEl.addEventListener('close', updateEdges);
+mainEl.addEventListener('pointerdown', ev => {
+  ignoreClickUntil = 0;
+  if (gesture || !ev.isPrimary || ev.button || !state.w || view.tab != 'train') return;
+  const hd = ev.target.closest('.hd'),
+    el = ev.target == mainEl ? document.elementFromPoint(ev.clientX - 12, ev.clientY) : ev.target,
+    sr = el?.closest('.sr') /* at the very edge you hit the scroll bar */,
+    g = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, cy: ev.clientY, hd, sr };
+  if (hd) {
+    g.m = 'wait';
+    g.t = setTimeout(() => {
+      if (gesture == g) dragStart(g);
+    }, 350);
+    gesture = g;
+  } else if (sr) {
+    g.m = 'maybe';
+    gesture = g;
+  }
+});
+document.addEventListener('pointermove', ev => {
+  const g = gesture;
+  if (!g || ev.pointerId != g.id) return;
+  const dx = ev.clientX - g.x,
+    dy = ev.clientY - g.y;
+  if (g.m == 'wait') {
+    if (Math.hypot(dx, dy) > 10) {
+      clearTimeout(g.t);
+      gesture = null;
+    }
+  } else if (g.m == 'maybe') {
+    if (dx > 10 || (Math.abs(dy) > 10 && Math.abs(dy) >= -dx)) gesture = null;
+    else if (dx < -10) {
+      g.m = 'swipe';
+      g.w = g.sr.offsetWidth;
+    }
+  } else if (g.m == 'drag') g.cy = ev.clientY;
+  if (gesture?.m == 'swipe') {
+    const d = Math.min(0, dx + 10),
+      b = g.sr.parentNode;
+    g.arm = -d > g.w * 0.38;
+    g.sr.style.transform = `translateX(${d}px)`;
+    b.querySelector('.bin').style.width = -d + 'px';
+    b.classList.toggle('arm', g.arm);
+  }
+});
+/* Do not scroll during a gesture */
+document.addEventListener(
+  'touchmove',
+  e => {
+    if ((gesture?.m == 'drag' || gesture?.m == 'swipe') && e.cancelable) e.preventDefault();
+  },
+  { passive: false },
+);
+mainEl.addEventListener('contextmenu', e => {
+  if (e.target.closest('.hd,.sr')) e.preventDefault();
+});
+export function endGesture(ev) {
+  const g = gesture;
+  if (!g || ev.pointerId != g.id) return;
+  gesture = null;
+  clearTimeout(g.t);
+  const ok = ev.type == 'pointerup';
+  if (g.m == 'swipe') {
+    ignoreClickUntil = Date.now() + 300;
+    const b = g.sr.parentNode,
+      bin = b.querySelector('.bin');
+    g.sr.style.transition = bin.style.transition = 'all .18s';
+    if (ok && g.arm) {
+      const it = state.w.items[b.dataset.i],
+        s = it.sets[b.dataset.j];
+      g.sr.style.transform = 'translateX(-100%)';
+      bin.style.width = '100%';
+      b.style.height = b.offsetHeight + 'px';
+      b.offsetHeight;
+      b.style.transition = 'height .18s .08s';
+      b.style.height = 0;
+      setTimeout(() => {
+        if (state.w) delSet(it, s);
+      }, 270);
+    } else {
+      g.sr.style.transform = '';
+      bin.style.width = 0;
+      b.classList.remove('arm');
+    }
+  }
+  if (g.m == 'drag') {
+    ignoreClickUntil = Date.now() + 300;
+    dragEnd(g, ok);
+  }
+}
+document.addEventListener('pointerup', endGesture);
+document.addEventListener('pointercancel', endGesture);
+/* Reordering: everything shrinks to the rows with the names. The DOM stays in place, otherwise the touch breaks off */
+export function dragStart(g) {
+  g.m = 'drag';
+  if (view.pad) {
+    view.pad = null;
+    renderNumberPad();
+  }
+  const list = $('#live'),
+    hy = g.y - g.hd.getBoundingClientRect().top,
+    old = positions();
+  mainEl.getAnimations({ subtree: true }).forEach(a => a.cancel());
+  list.classList.add('sorting');
+  const mt = mainEl.getBoundingClientRect().top,
+    B = [...list.querySelectorAll('.blk')],
+    el = g.hd.closest('.blk'),
+    box = B.map(b => {
+      const r = b.getBoundingClientRect();
+      return { b, t: r.top - mt + mainEl.scrollTop, h: r.height };
+    });
+  g.from = g.to = B.indexOf(el);
+  g.el = el;
+  g.H = box[g.from].h;
+  g.t0 = box[0].t;
+  g.max = box.at(-1).t + box.at(-1).h - g.H;
+  g.base = box[g.from].t;
+  g.grab = g.hd.getBoundingClientRect().top - el.getBoundingClientRect().top + hy;
+  let t = g.t0;
+  g.rest = box
+    .filter(x => x.b != el)
+    .map(x => {
+      const o = { ...x, c: t };
+      t += x.h;
+      return o;
+    });
+  el.classList.add('drag');
+  mainEl.scrollTop = g.base + g.grab - (g.cy - mt);
+  const step = () => {
+    if (gesture != g) return;
+    const r = mainEl.getBoundingClientRect(),
+      up = r.top + 70 - g.cy,
+      dn = g.cy - r.bottom + 70;
+    if (up > 0) mainEl.scrollTop -= Math.min(12, up / 5);
+    else if (dn > 0) mainEl.scrollTop += Math.min(12, dn / 5);
+    const y = Math.max(g.t0, Math.min(g.max, g.cy - r.top + mainEl.scrollTop - g.grab));
+    g.to = g.rest.filter(x => y > x.c + x.h / 2).length;
+    el.style.transform = `translateY(${y - g.base}px)`;
+    g.rest.forEach((x, k) => (x.b.style.transform = `translateY(${x.c + (k >= g.to ? g.H : 0) - x.t}px)`));
+    requestAnimationFrame(step);
+  };
+  step();
+  glide(old);
+}
+export function dragEnd(g, ok) {
+  const it = state.w.items[g.hd.closest('.item').dataset.it],
+    bl = blocks();
+  if (ok) {
+    bl.splice(g.to, 0, ...bl.splice(g.from, 1));
+    reorder(bl);
+  }
+  render({ i: state.w.items.indexOf(it), top: g.hd.closest('.item').getBoundingClientRect().top });
+}
+document.addEventListener(
+  'click',
+  e => {
+    if (Date.now() < ignoreClickUntil) {
+      ignoreClickUntil = 0;
+      e.stopPropagation();
+      e.preventDefault();
+    }
+  },
+  true,
+);

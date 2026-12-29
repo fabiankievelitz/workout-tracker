@@ -1,8 +1,8 @@
-/* Englische Fassung der App. Alle Texte stehen in index.html auf Deutsch, hier steht die Übersetzung dazu.
-   Neuer Text in index.html: hier eine Zeile "Deutsch = English" ergänzen, {} steht für wechselnde Teile (werden selbst auch übersetzt).
-   Neue Übung: id | Name | Tipps mit / getrennt | Variationen mit / getrennt */
-window.EN=(()=>{
-const EX=`bank | Bench Press | Pull your shoulder blades back and down and keep them there / Grip no wider than about 1.5 times shoulder width / Lower the bar to your lower chest, elbows about 45 to 70 degrees away from your body / Feet firmly on the floor, glutes stay on the bench | Pause on the chest
+/* English version of the app. All texts are in the code in German, here is their translation.
+   New text: add a line "German = English" here, {} stands for changing parts (they are translated too).
+   New exercise: id | name | cues separated by / | variations separated by / */
+export const ENGLISH = (() => {
+  const EX = `bank | Bench Press | Pull your shoulder blades back and down and keep them there / Grip no wider than about 1.5 times shoulder width / Lower the bar to your lower chest, elbows about 45 to 70 degrees away from your body / Feet firmly on the floor, glutes stay on the bench | Pause on the chest
 knie | Squat | Take a deep breath and brace before you go down / Whole foot stays on the floor, knees follow the direction of your toes / Your knees may travel past your toes / Only as deep as you can keep the position stable | Pause squat
 kreuz | Deadlift | Bar starts over the middle of your foot / Breathe in, brace and build tension before the bar leaves the floor / Push the floor away and keep the bar close / Keep the back position you started with, do not round further under load | 
 rdl | Romanian Deadlift | Push your hips back, keep a slight bend in your knees / Keep the weight close to your legs / Lower until you feel a clear stretch in the hamstrings, do not force it to the floor / Back stays stable, the movement comes from the hips | 
@@ -227,7 +227,7 @@ cleanh | Hang Clean | Start with the bar above your knees, back stable / Keep th
 jerk | Push Jerk | Dip short and straight down, then drive explosively / Drop under the bar, catch it with straight arms and slightly bent knees / Get stable first, then stand up fully / Learn with a light bar first | 
 slams | Side Medicine Ball Slam | Use a ball that does not bounce much / Bring the ball overhead, slam it beside your foot / Let your hips and feet turn too / Alternate sides | 
 rotwurf | Rotational Medicine Ball Throw | Stand side-on to the wall, knees slightly bent / Turn from your hips and torso, your back foot pivots / Throw the ball as fast as possible, a light ball is enough | `;
-const TXT=`Obere Brust = Upper chest
+  const TXT = `Obere Brust = Upper chest
 Mittlere Brust = Middle chest
 Untere Brust = Lower chest
 Vordere Schulter = Front delts
@@ -416,6 +416,14 @@ So = Su
 Tag antippen, um das Workout zu sehen. = Tap a day to see the workout.
 Zählt beim Volumen von Klimmzügen, Dips, Liegestützen und Ähnlichem mit, je Workout mit dem Gewicht von damals, und beim geschätzten 1RM. = Counts towards the volume of pull-ups, dips, push-ups and similar, using your weight at the time of each workout, and towards the estimated 1RM.
 Export speichern = Save export
+Zeit für einen Export. = Time for an export.
+Deine {} Workouts gibt es nur auf diesem Gerät. = Your {} workouts exist only on this device.
+{} Workouts seit dem letzten Export gibt es nur auf diesem Gerät. = {} workouts since the last export exist only on this device.
+Letzter Export: {} = Last export: {}
+An den Export erinnern = Remind me to export
+Neue Version bereit. = New version ready.
+Deine Einträge bleiben erhalten. = Your entries stay.
+Jetzt aktualisieren = Update now
 Export einlesen = Restore export
 Alles löschen = Delete everything
 Alles löschen? = Delete everything?
@@ -1076,21 +1084,107 @@ Muskelkarte: {} = Muscle map: {}
 {} in {} = {} in {}
 {} ✕ = {} ✕
 {} & {} = {} & {}`;
-const ex={},wort=new Map,muster=[],memo=new Map,L=s=>s.split(' / ').map(x=>x.trim()).filter(Boolean);
-EX.split('\n').forEach(l=>{const[id,n,t,v]=l.split(' | ');ex[id]={n,tips:L(t),v:L(v)}});
-TXT.split('\n').forEach(l=>{const i=l.indexOf(' = '),a=l.slice(0,i),b=l.slice(i+3);if(!a.includes('{}'))wort.set(a,b);else muster.push([RegExp('^'+a.split('{}').map(x=>x.replace(/[.*+?^$()|[\]\\]/g,'\\$&')).join('(.*?)')+'$','s'),b])});
-const LANG=600;
-/* Deutsch nach Englisch: erst ganze Texte, dann Muster in der Reihenfolge oben. Unbekanntes bleibt stehen */
-function t(s){if(!/[A-Za-zÄÖÜäöü]/.test(s))return s;let r=memo.get(s);if(r!=null)return r;const m=s.match(/^(\s*)(.*?)(\s*)$/s),k=m[2];r=wort.get(k);
- if(r==null&&k.length>LANG)return s; /* länger als jeder eigene Text: von außen, und die Muster würden sehr langsam */
- if(r==null&&/^\d\. ./.test(k))r=k.slice(0,3)+t(k.slice(3));
- if(r==null)for(const[p,b]of muster){const x=p.exec(k);if(x){let i=1;r=b.replace(/\{\}/g,()=>t(x[i++]));break}}
- r=m[1]+(r??k)+m[3];if(memo.size>5e3)memo.clear();memo.set(s,r);return r}
-/* Übersetzt alles, was auf die Seite kommt, noch bevor es gezeichnet wird */
-function an(){const zu=new WeakMap,AT=['aria-label','placeholder','alt'];
- const text=n=>{const v=n.nodeValue;if(zu.get(n)===v)return;const r=t(v);zu.set(n,r);if(r!==v)n.nodeValue=r};
- const attr=(e,a)=>{const v=e.getAttribute(a);if(!v)return;const o=zu.get(e)||{};if(o[a]===v)return;const r=t(v);o[a]=r;zu.set(e,o);if(r!==v)e.setAttribute(a,r)};
- const alles=n=>{if(n.nodeType==3)return text(n);if(n.nodeType!=1||n.matches('script,style,[translate=no]'))return;AT.forEach(a=>n.hasAttribute(a)&&attr(n,a));n.childNodes.forEach(alles)};
- new MutationObserver(M=>M.forEach(m=>m.type=='childList'?m.addedNodes.forEach(alles):m.type=='attributes'?attr(m.target,m.attributeName):text(m.target))).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AT});
- alles(document.body)}
-return{ex,t,an}})();
+  const ex = {},
+    words = new Map(),
+    patterns = [],
+    memo = new Map(),
+    L = s =>
+      s
+        .split(' / ')
+        .map(x => x.trim())
+        .filter(Boolean);
+  EX.split('\n').forEach(l => {
+    const [id, n, t, v] = l.split(' | ');
+    ex[id] = { n, tips: L(t), v: L(v) };
+  });
+  TXT.split('\n').forEach(l => {
+    const i = l.indexOf(' = '),
+      a = l.slice(0, i),
+      b = l.slice(i + 3);
+    if (!a.includes('{}')) words.set(a, b);
+    else
+      patterns.push([
+        RegExp(
+          '^' +
+            a
+              .split('{}')
+              .map(x => x.replace(/[.*+?^$()|[\]\\]/g, '\\$&'))
+              .join('(.*?)') +
+            '$',
+          's',
+        ),
+        b,
+      ]);
+  });
+  const LANG = 600;
+  /* Deutsch nach Englisch: erst ganze Texte, dann Muster in der Reihenfolge oben. Unbekanntes bleibt stehen */
+  function t(s) {
+    if (!/[A-Za-zÄÖÜäöü]/.test(s)) return s;
+    let r = memo.get(s);
+    if (r != null) return r;
+    const m = s.match(/^(\s*)(.*?)(\s*)$/s),
+      k = m[2];
+    r = words.get(k);
+    if (r == null && k.length > LANG)
+      return s; /* länger als jeder eigene Text: von außen, und die Muster würden sehr langsam */
+    if (r == null && /^\d\. ./.test(k)) r = k.slice(0, 3) + t(k.slice(3));
+    if (r == null)
+      for (const [p, b] of patterns) {
+        const x = p.exec(k);
+        if (x) {
+          let i = 1;
+          r = b.replace(/\{\}/g, () => t(x[i++]));
+          break;
+        }
+      }
+    r = m[1] + (r ?? k) + m[3];
+    if (memo.size > 5e3) memo.clear();
+    memo.set(s, r);
+    return r;
+  }
+  /* Übersetzt alles, was auf die Seite kommt, noch bevor es gezeichnet wird */
+  function an() {
+    const zu = new WeakMap(),
+      AT = ['aria-label', 'placeholder', 'alt'];
+    const text = n => {
+      const v = n.nodeValue;
+      if (zu.get(n) === v) return;
+      const r = t(v);
+      zu.set(n, r);
+      if (r !== v) n.nodeValue = r;
+    };
+    const attr = (e, a) => {
+      const v = e.getAttribute(a);
+      if (!v) return;
+      const o = zu.get(e) || {};
+      if (o[a] === v) return;
+      const r = t(v);
+      o[a] = r;
+      zu.set(e, o);
+      if (r !== v) e.setAttribute(a, r);
+    };
+    const translateAll = n => {
+      if (n.nodeType == 3) return text(n);
+      if (n.nodeType != 1 || n.matches('script,style,[translate=no]')) return;
+      AT.forEach(a => n.hasAttribute(a) && attr(n, a));
+      n.childNodes.forEach(translateAll);
+    };
+    new MutationObserver(M =>
+      M.forEach(m =>
+        m.type == 'childList'
+          ? m.addedNodes.forEach(translateAll)
+          : m.type == 'attributes'
+            ? attr(m.target, m.attributeName)
+            : text(m.target),
+      ),
+    ).observe(document.body, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: AT,
+    });
+    translateAll(document.body);
+  }
+  return { ex, t, an };
+})();

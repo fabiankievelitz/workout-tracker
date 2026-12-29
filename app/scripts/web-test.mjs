@@ -1,63 +1,41 @@
 // Tests the built web app in a muted, headless Edge: start, offline mode, security policy, version, import.
 // Usage: node scripts/web-test.mjs [folder]. Exits with code 1 if something is wrong.
-import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readFileSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
+import { startEdge, wait as warte } from './edge.mjs';
 import { versions } from './version.mjs';
 
 const web = resolve(process.argv[2] || join(import.meta.dirname, '..', 'web'));
-const EDGE = process.env.EDGE || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
-if (!existsSync(join(web, 'sw.js')) || !existsSync(EDGE)) { console.error('Web app or Edge not found:', web, EDGE); process.exit(1); }
-const ART = { '.html': 'text/html', '.js': 'text/javascript', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' };
+if (!existsSync(join(web, 'sw.js'))) { console.error('Web app not found:', web); process.exit(1); }
+const ART = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' };
 // The list in the service worker counts, not the folder: if a file is missing, the download never finishes
 const bilder = Object.keys(JSON.parse(readFileSync(join(web, 'sw.js'), 'utf8').match(/BILDER = (\{.*?\})/)[1])).length;
-const warte = ms => new Promise(r => setTimeout(r, ms));
 
 // Like Cloudflare: /index.html redirects to /. Offline mode once failed because of that
+let newVersion = false; // pretends that a new version was published
 const server = createServer(async (q, a) => {
   const p = decodeURIComponent(new URL(q.url, 'http://x').pathname);
   if (p == '/index.html') return a.writeHead(307, { Location: '/' }).end();
-  try { const inhalt = await readFile(join(web, p == '/' ? 'index.html' : p));
+  try { let inhalt = await readFile(join(web, p == '/' ? 'index.html' : p));
+    if (newVersion && p == '/sw.js') inhalt = String(inhalt).replace(/STAND = '[^']*'/, "STAND = 'new'");
     a.writeHead(200, { 'Content-Type': ART[extname(p) || '.html'] || 'application/octet-stream' }).end(inhalt); }
   catch { a.writeHead(404).end(); }
 });
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const adresse = `http://127.0.0.1:${server.address().port}/`;
 
-const profil = mkdtempSync(join(tmpdir(), 'workout-test-'));
-const edge = spawn(EDGE, ['--headless=new', '--mute-audio', '--remote-debugging-port=0', '--user-data-dir=' + profil, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
-let fehler = 0, seite = [];
-async function ende() {
-  spawnSync('taskkill', ['/pid', String(edge.pid), '/T', '/F']);
-  await warte(300);
-  try { rmSync(profil, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); } catch { /* Windows cleans up later */ }
-  process.exit(fehler ? 1 : 0);
-}
+const { cdp, js, until: bis, errors: seite, close } = await startEdge();
+let fehler = 0;
+async function ende() { await close(); process.exit(fehler ? 1 : 0); }
 setTimeout(() => { console.log('FAILED  timed out'); fehler++; ende(); }, 90000);
 const pruefe = (was, gut, sonst = '') => { console.log(gut ? 'ok     ' : 'FAILED ', was, gut ? '' : sonst); if (!gut) fehler++; };
 
 try {
-  const portdatei = join(profil, 'DevToolsActivePort');
-  for (let i = 0; i < 60 && !existsSync(portdatei); i++) await warte(250);
-  await warte(300);
-  const port = readFileSync(portdatei, 'utf8').split('\n')[0].trim();
-  const ziel = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x => x.type == 'page');
-  const ws = new WebSocket(ziel.webSocketDebuggerUrl); await new Promise(r => { ws.onopen = r; });
-  let nr = 0; const offen = new Map();
-  ws.onmessage = m => { const d = JSON.parse(m.data); if (d.id) { offen.get(d.id)(d); offen.delete(d.id); }
-    else if (d.method == 'Runtime.exceptionThrown') seite.push(d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text); };
-  const cdp = (method, params = {}) => new Promise(r => { offen.set(++nr, r); ws.send(JSON.stringify({ id: nr, method, params })); });
-  const js = async e => { const r = await cdp('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true, userGesture: true });
-    if (r.result.exceptionDetails) throw new Error(e.slice(0, 80) + ': ' + r.result.exceptionDetails.exception?.description); return r.result.result.value; };
-  const bis = async (e, ms) => { const t = Date.now(); while (Date.now() - t < ms) { if (await js(e).catch(() => false)) return true; await warte(200); } return false; };
   const tippe = a => js(`(()=>{const d=document.querySelector('#dlg'),b=document.createElement('button');b.dataset.a='${a}';(d.open?d:document.body).append(b);b.click();b.remove()})()`);
   const START = `document.querySelector('#main')?.innerText.includes('Leeres Workout starten')`;
 
-  await cdp('Page.enable'); await cdp('Runtime.enable');
-  await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await cdp('Emulation.setUserAgentOverride', { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1' });
   await cdp('Page.addScriptToEvaluateOnNewDocument', { source: `window.__csp=[];document.addEventListener('securitypolicyviolation',e=>__csp.push(e.effectiveDirective+' '+e.blockedURI));if(localStorage.home)navigator.standalone=true` });
 
@@ -71,6 +49,13 @@ try {
   pruefe('No violation of the security policy', !(await js('__csp.length')), await js('__csp.join()'));
   pruefe('Connections to other addresses blocked', await js(`fetch('https://example.com/',{mode:'no-cors'}).then(()=>false,()=>true)`));
   pruefe('Foreign script blocked', await js(`(()=>{const s=document.createElement('script');s.textContent='window.__boese=1';document.body.append(s);return!window.__boese})()`));
+
+  const TIP = `document.querySelector('#main').innerText.includes('Jetzt aktualisieren')`, cores = `caches.keys().then(k=>k.filter(x=>x.startsWith('kern-')).join())`;
+  const noTip = !(await js(TIP)); newVersion = true; await js(`window.__old=1;navigator.serviceWorker.getRegistration().then(r=>r.update()).then(()=>1)`);
+  pruefe('New version: shows "Update now"', noTip && await bis(TIP, 15000)); await warte(1000);
+  pruefe('New version does not take over by itself', await js(`window.__old==1&&navigator.serviceWorker.getRegistration().then(r=>!!r.waiting)`));
+  await tippe('update');
+  pruefe('"Update now" loads the new version', await bis(`!window.__old&&${START}&&!${TIP}`, 10000) && await bis(`${cores}.then(k=>k=='kern-new')`, 5000), await js(cores));
 
   server.closeAllConnections(); await new Promise(r => server.close(r));
   await cdp('Page.reload'); await warte(500);
@@ -91,6 +76,30 @@ try {
   await tippe('info:o1'); await warte(300);
   pruefe('Text from files stays text', await js(`document.querySelector('#dlg').innerText.includes('<img')&&!document.querySelector('img[src=x]')&&!window.__boese`));
   await cdp('Page.reload'); await warte(500); await bis(START, 8000);
+  for (const fromList of [false, true]) {
+    const returnedTo = fromList ? `!!dlg.querySelector('[data-a="fvorl:gk3_t0"]')` : '!dlg.open';
+    const restored = await js(`(() => {
+      const dlg = document.querySelector('#dlg');
+      const tap = (scope, action) => scope.querySelector('[data-a="' + action + '"]').click();
+      if (${fromList}) tap(document.querySelector('#main'), 'vorl');
+      tap(${fromList ? 'dlg' : "document.querySelector('#main')"}, 'fvorl:gk3_t0');
+      tap(dlg, 'vkop:fv:gk3_t0');
+      dlg.querySelector('[data-a^="padd:vl:"]').click();
+      tap(dlg, 'new');
+      const name = ${JSON.stringify(fromList ? 'List exercise' : 'Training exercise')};
+      dlg.querySelector('#nn').value = name;
+      tap(dlg, 'create');
+      tap(dlg, 'undo');
+      const state = JSON.parse(localStorage['wt-proto-1']);
+      return ${returnedTo} && !state.vl.length && state.own.some(exercise => exercise.n === name);
+    })()`);
+    pruefe(`Undo template copy returns to ${fromList ? 'the templates list' : 'training'} and keeps the custom exercise`, restored);
+    if (fromList) await tippe('back');
+  }
+  // The workout imported above, saved as a template
+  await tippe('vsave:w1'); await tippe('vdo:w1');
+  await tippe('ptag:vl:' + await js(`JSON.parse(localStorage['wt-proto-1']).vl.at(-1).id`)); await tippe('undo');
+  pruefe('Undo a template saved from a workout closes it', await js(`!document.querySelector('#dlg').open&&!JSON.parse(localStorage['wt-proto-1']).vl.length`));
   await tippe('start'); await warte(300); await tippe('tog:bank'); await tippe('addpick'); await warte(300); await tippe('chk:0:0');
   pruefe('Workout: checking off a set starts the rest', await bis(`/\\d:\\d\\d/.test(document.querySelector('[data-rt]')?.textContent||'')`, 5000));
   pruefe('No errors in the page', !seite.length, seite[0]);
