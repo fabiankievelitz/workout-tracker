@@ -37,8 +37,7 @@ export function suggest(e) {
       why: `Letztes Mal ${a.length} × ${e.z[1]} geschafft und im letzten Satz noch ${a.at(-1).rir == 4 ? '4+' : a.at(-1).rir} Wdh. in Reserve.`,
     };
 }
-/* n = number of sets, without it as many as last time */
-export function addItem(id, n) {
+export function addItem(id) {
   const e = exercise(id),
     l = lastFor(e),
     a = l ? l.sets.filter(s => s.k == 'a') : [];
@@ -46,10 +45,6 @@ export function addItem(id, n) {
     e: id,
     sets: a.length ? a.map(s => makeSet(e, s)) : Array.from({ length: e.t == 'cardio' ? 1 : 3 }, () => makeSet(e)),
   });
-  if (!n) return;
-  const s = state.w.items.at(-1).sets;
-  while (s.length < n) s.push(makeSet(e, s.at(-1)));
-  s.length = n;
 }
 export const restFor = e =>
   state.rest[e.id] ?? state.rest[baseId(e.id)] ?? { iso: 60, cardio: 0 }[e.t] ?? settings.pause;

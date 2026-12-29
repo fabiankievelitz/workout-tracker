@@ -2,7 +2,7 @@ import { PAGES } from '../ui/registry.js';
 import { GROUPS, MUSCLE_TREE } from '../data/muscles.js';
 import { GEAR, GEAR_NAMES } from '../data/equipment.js';
 import { EN, LOCALE } from '../core/language.js';
-import { parseDate, escapeHtml, formatDate, workoutCount, setCount } from '../core/format.js';
+import { parseDate, escapeHtml, formatDate, workoutCount } from '../core/format.js';
 import { MAX_NAME } from '../core/limits.js';
 import { state, save } from '../core/store.js';
 import { allExercises, visibleExercises, isOwn, exercise, baseId } from '../core/exercises.js';
@@ -36,8 +36,7 @@ export const DONE_FILTERS = [
   ['nein', 'Noch nie'],
   ['own', 'Eigene Übungen'],
 ];
-/* What fits best in the selection, at the top of the list without a heading of its own: in a workout by the last 7 days and recovery, in a plan or template what it lacks.
- n = number of sets to add, 0 = as last time */
+/* What fits best in the selection, at the top of the list without a heading of its own: in a workout by the last 7 days and recovery, in a plan or template what it lacks */
 export function bestPicks() {
   const p = view.stack.at(-1);
   if (!p || p.swap != null || (!p.tag && (!state.w || state.w.edit))) return [];
@@ -51,16 +50,17 @@ export function bestPicks() {
     o,
     3,
     da.map(i => baseId(i.e)),
-  ).map(x => ({ e: x.e, n: 0 }));
+  ).map(x => x.e);
 }
 /* One continuous list: the best picks, then your exercises by frequency with tired ones further down, then all others */
 function rankedList(L) {
-  const P = bestPicks(),
-    tired = view.stack.at(-1)?.tag ? {} : tiredMuscles(weekWorkouts().flatMap(datedItems)),
-    top = P.map(x => ({ ...L.find(y => y.e.id == x.e.id), sets: x.n })).filter(x => x.e),
+  const tired = view.stack.at(-1)?.tag ? {} : tiredMuscles(weekWorkouts().flatMap(datedItems)),
+    top = bestPicks()
+      .map(e => L.find(x => x.e.id == e.id))
+      .filter(Boolean),
     score = x => x.f * freshness(x.e, tired);
   if (!top.length) return null;
-  return [...top, ...L.filter(x => !top.some(y => y.e.id == x.e.id)).sort((a, b) => a.k - b.k || score(b) - score(a))];
+  return [...top, ...L.filter(x => !top.includes(x)).sort((a, b) => a.k - b.k || score(b) - score(a))];
 }
 /* Chosen muscle of the group and its strands */
 export const muscleBranch = () =>
@@ -165,10 +165,10 @@ export function libraryList(sel) {
   return (
     (s && r.length && !exact ? '<p class="mut" style="margin-top:14px">Kein genauer Treffer.</p>' : '') +
     r
-      .map(({ e, n, k, z, sets }, i) => {
+      .map(({ e, n, k, z }, i) => {
         const l = lastSession(e.id),
           on = view.picked.has(e.id) && view.stack.at(-1)?.swap == null;
-        return `${!ranked && (i == 0 || k != r[i - 1].k) ? `<h2 style="margin:${i ? 28 : 14}px 0 4px">${t[k]}</h2>` : ''}<div class="li">${thumbButton(e)}<button class="grow" data-a="${sel ? 'tog' : 'info'}:${e.id}${sets ? ':' + sets : ''}" ${sel ? `aria-pressed="${on}"` : ''}><b>${z ? highlight(EN ? EN.t(e.n) : e.n, z.r) : escapeHtml(e.n)}</b><br><span class="sm mut">${z?.x.length ? z.x.map(y => highlight(...y)).join(' · ') + ' · ' : ''}${sets ? `<span>${setCount(sets)}</span> · ` : ''}<span>${state.sort == 'anz' && n ? workoutCount(n) + ', ' : ''}${l ? `zuletzt ${formatSet(e, l.sets.filter(s => s.k == 'a')[0])}, ${formatDate(l.d, { day: 'numeric', month: 'short' })}` : e.g}</span></span></button>${sel ? (on ? `<span style="color:var(--ac)">${CHECK_ICON}</span>` : '') + button('info:' + e.id, 'Info', 'txt') : ''}</div>`;
+        return `${!ranked && (i == 0 || k != r[i - 1].k) ? `<h2 style="margin:${i ? 28 : 14}px 0 4px">${t[k]}</h2>` : ''}<div class="li">${thumbButton(e)}<button class="grow" data-a="${sel ? 'tog' : 'info'}:${e.id}" ${sel ? `aria-pressed="${on}"` : ''}><b>${z ? highlight(EN ? EN.t(e.n) : e.n, z.r) : escapeHtml(e.n)}</b><br><span class="sm mut">${z?.x.length ? z.x.map(y => highlight(...y)).join(' · ') + ' · ' : ''}<span>${state.sort == 'anz' && n ? workoutCount(n) + ', ' : ''}${l ? `zuletzt ${formatSet(e, l.sets.filter(s => s.k == 'a')[0])}, ${formatDate(l.d, { day: 'numeric', month: 'short' })}` : e.g}</span></span></button>${sel ? (on ? `<span style="color:var(--ac)">${CHECK_ICON}</span>` : '') + button('info:' + e.id, 'Info', 'txt') : ''}</div>`;
       })
       .join('') +
     `<div style="padding:16px 0">${r.length ? '' : '<p class="mut" style="margin-bottom:10px">Nichts gefunden.</p>'}${button('new', s && !exact ? `„${escapeHtml(s)}“ anlegen` : 'Eigene Übung anlegen')}</div>`
@@ -263,14 +263,14 @@ Object.assign(ACTIONS, {
     clearSearch();
     openDialog('pick');
   },
-  tog: (id, n) => {
+  tog: id => {
     const z = view.stack.at(-1)?.swap;
     if (z != null) {
       closeDialogs();
       swapEx(z, id);
       return;
     }
-    view.picked.has(id) ? view.picked.delete(id) : view.picked.set(id, +n || 0);
+    view.picked.has(id) ? view.picked.delete(id) : view.picked.add(id);
     const y = dialogEl.querySelector('.db').scrollTop;
     renderDialog();
     dialogEl.querySelector('.db').scrollTop = y;
@@ -278,14 +278,14 @@ Object.assign(ACTIONS, {
   addpick: () => {
     const z = view.stack.at(-1).tag;
     if (z) {
-      findTemplate(...z).items.push(...[...view.picked.keys()].map(e => ({ e, n: exercise(e).t == 'cardio' ? 1 : 3 })));
+      findTemplate(...z).items.push(...[...view.picked].map(e => ({ e, n: exercise(e).t == 'cardio' ? 1 : 3 })));
       view.picked.clear();
       view.stack.pop();
       refreshPlan();
       return;
     }
     const n = state.w.items.length;
-    view.picked.forEach((sets, id) => addItem(id, sets));
+    view.picked.forEach(addItem);
     view.picked.clear();
     if (state.w.edit && state.w.items.length > n) state.w.act = n;
     closeDialogs();

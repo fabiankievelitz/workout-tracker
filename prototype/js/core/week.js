@@ -180,10 +180,9 @@ export function tiredMuscles(past) {
 }
 /* 1 = rested. The most tired muscle limits the exercise, assisting ones only with their share */
 export const freshness = (e, tired) => Math.min(1, ...shares(e).map(([m, f]) => 1 - f * (tired[m] || 0)));
-export const SHORT_SETS = 2;
 /* Recommendations while adding to a workout. past = sets of the week, items = exercises of this workout.
  Score = what of the exercise is still open this week / size ^ late. late grows with the sets of this workout: at the start large exercises win,
- toward the end small ones that fill a gap. The exercise you do most counts three times, the others in proportion. Tired muscles lower the score, less than half recovered it is left out. From half a usual workout on only 2 sets are added */
+ toward the end small ones that fill a gap. The exercise you do most counts three times, the others in proportion. Tired muscles lower the score, less than half recovered it is left out. */
 export function recommend(past, items, n = 8) {
   const o = effort([...past, ...items]),
     open = Object.fromEntries(
@@ -216,7 +215,7 @@ export function recommend(past, items, n = 8) {
       (times[e.id] || !HARD_EXERCISES.has(e.id)),
   );
   while (R.length < n) {
-    const C = L.filter(e => !R.some(x => x.e == e))
+    const C = L.filter(e => !R.includes(e))
       .map(e => {
         const size = exerciseSize(e),
           gain = shares(e).reduce((a, [m, f]) => a + f * MUSCLE_WEIGHT[m] * open[m], 0),
@@ -236,7 +235,7 @@ export function recommend(past, items, n = 8) {
     const best = C.filter(x => x == C[0] || similarity(x.e, C[0].e) >= SIMILAR).sort(
       (a, b) => b.often - a.often || b.p - a.p,
     )[0].e;
-    R.push({ e: best, n: done < 0.5 ? 0 : SHORT_SETS });
+    R.push(best);
     close(best);
   }
   return R;

@@ -93,36 +93,29 @@ test('size of an exercise: many and large muscles count more', () => {
   const [squat, bench, pullUps, legExtension, curl] = ['knie', 'bank', 'klimm', 'strecker', 'curl'].map(id => exerciseSize(exercise(id)));
   assert.ok(squat > bench && bench > pullUps && bench > legExtension && legExtension > curl);
 });
-test('recommends large exercises at the start, small ones with 2 sets toward the end', () => {
-  const size = L => L.reduce((a, x) => a + exerciseSize(x.e), 0) / L.length, item = (e, n) => ({ e, sets: Array(n).fill(set(80, 8)) });
+test('recommends large exercises at the start, small ones toward the end', () => {
+  const size = L => L.reduce((a, x) => a + exerciseSize(x), 0) / L.length, item = (e, n) => ({ e, sets: Array(n).fill(set(80, 8)) });
   const start = recommend([], [], 4), end = recommend([], [item('bank', 8), item('rudern', 8)], 4);
   assert.deepEqual([start.length, end.length], [4, 4]);
   assert.ok(size(start) > 1.5 * size(end));
-  assert.ok(start.every(x => !x.n) && end.every(x => x.n == 2));
-  assert.ok(!end.some(x => ['bank', 'rudern'].includes(x.e.id)));
+  assert.ok(!end.some(x => ['bank', 'rudern'].includes(x.id)));
 });
 test('recommends nothing for muscles that have not recovered', () => {
   const squat = exercise('knie'), sets = Array(5).fill(set(100, 8)), day = n => new Date(Date.now() - n * 864e5).toLocaleDateString('sv');
   const after = n => freshness(squat, tiredMuscles([{ e: 'knie', sets, d: day(n) }]));
   assert.ok(after(1) < after(2) && after(2) < after(3) && after(3) == 1);
-  assert.ok(recommend([], []).some(x => x.e.id == 'knie' || similarity(x.e, squat) >= 0.8));
-  assert.ok(!recommend([{ e: 'knie', sets, d: day(1) }], []).some(x => similarity(x.e, squat) >= 0.8));
+  assert.ok(recommend([], []).some(x => x.id == 'knie' || similarity(x, squat) >= 0.8));
+  assert.ok(!recommend([{ e: 'knie', sets, d: day(1) }], []).some(x => similarity(x, squat) >= 0.8));
 });
 test('recommends the usual exercise instead of a similar one', () => {
   const bench = id => similarity(exercise('bank'), exercise(id)), before = store.state.hist, d = new Date(Date.now() - 10 * 864e5).toISOString().slice(0, 10);
   assert.ok(bench('bank') > 0.999 && bench('curl') < 0.5);
   store.state.hist = [];
-  const first = recommend([], [])[0].e, twin = allExercises().find(e => e.id != first.id && !e.weg && e.P?.length && ['wr', 'bw'].includes(e.t) && similarity(e, first) >= 0.8);
+  const first = recommend([], [])[0], twin = allExercises().find(e => e.id != first.id && !e.weg && e.P?.length && ['wr', 'bw'].includes(e.t) && similarity(e, first) >= 0.8);
   store.state.hist = [1, 2, 3].map(id => ({ id, d, dur: 60, items: [{ e: twin.id, sets: [set(20, 8)] }] }));
-  const ids = recommend([], []).map(x => x.e.id);
+  const ids = recommend([], []).map(x => x.id);
   assert.ok(ids.includes(twin.id) && !ids.includes(first.id));
   store.state.hist = before;
-});
-test('adds an exercise with the given number of sets, otherwise as many as usual', () => {
-  store.state.w = { t: Date.now(), items: [], act: 0 }; // an earlier test replaced the state
-  workout.addItem('bank', 2); workout.addItem('bank');
-  assert.deepEqual(store.state.w.items.map(i => i.sets.length), [2, 3]);
-  store.state.w = null;
 });
 test('data without a stored language stays German', () => assert.equal(settings.lang, 'de'));
 test('reminds of the export after 5 workouts and 30 days', () => {

@@ -148,7 +148,12 @@ export function startWith(L, pl) {
   view.picked.clear();
   clearSearch();
   state.w = { t: Date.now(), items: [], act: 0, ...(pl && { pl }) };
-  L.forEach(({ e, n }) => addItem(e, n));
+  L.forEach(({ e, n }) => {
+    addItem(e);
+    const s = state.w.items.at(-1).sets;
+    while (s.length < n) s.push(makeSet(exercise(e), s.at(-1)));
+    s.length = n;
+  });
   view.tab = 'train';
   closeDialogs();
   render();
