@@ -1,0 +1,13 @@
+export const TYPES = {
+  wr: 'Gewicht × Wiederholungen',
+  bw: 'Körpergewicht ± Last × Wdh.',
+  iso: 'Halten: Zeit ± Last',
+  jump: 'Sprung: Höhe oder Weite × Wdh.',
+  cardio: 'Cardio: Zeit und Strecke',
+};
+export const KIND = { w: 'Aufwärmen', d: 'Drop', p: 'Rest-Pause' };
+/* Body measurements with history: key in the state, field on the entry. The lists are sorted by date, one entry per day */
+export const MESS = {
+  bw: { n: 'Körpergewicht', f: 'kg', min: 20, max: 400 },
+  gr: { n: 'Größe', f: 'cm', min: 80, max: 250 },
+};

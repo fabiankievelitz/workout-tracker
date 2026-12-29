@@ -9,7 +9,7 @@ import { versions } from './version.mjs';
 
 const web = resolve(process.argv[2] || join(import.meta.dirname, '..', 'web'));
 if (!existsSync(join(web, 'sw.js'))) { console.error('Web app not found:', web); process.exit(1); }
-const ART = { '.html': 'text/html', '.js': 'text/javascript', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' };
+const ART = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' };
 // The list in the service worker counts, not the folder: if a file is missing, the download never finishes
 const bilder = Object.keys(JSON.parse(readFileSync(join(web, 'sw.js'), 'utf8').match(/BILDER = (\{.*?\})/)[1])).length;
 

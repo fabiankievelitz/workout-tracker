@@ -15,12 +15,15 @@ const root = join(import.meta.dirname, '..', '..'), out = join(import.meta.dirna
 const old = mkdtempSync(join(tmpdir(), 'workout-old-'));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.webp': 'image/webp', '.txt': 'text/plain; charset=utf-8' };
 const sample = readFileSync(join(import.meta.dirname, 'sample-data.js'), 'utf8');
-const strong = `Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,Seconds,Notes,Workout Notes,RPE
-2026-05-04 18:00:00,"Push",1h 2m,"Bench Press (Barbell)",1,80,8,0,0,"","",
-2026-05-04 18:00:00,"Push",1h 2m,"Bench Press (Barbell)",2,80,7,0,0,"","",9
-2026-05-04 18:00:00,"Push",1h 2m,"Made-up Exercise",1,20,12,0,0,"","",
-2026-05-06 18:00:00,"Pull",45m,"Pull Up",1,0,9,0,0,"","",
-2026-05-06 18:00:00,"Pull",45m,"Plank",1,0,0,0,60,"","",
+const strong = `Date,Workout Duration (s),Exercise,Set,Weight (kg),Reps,RPE,Distance (m),Duration (s),Rest Timer (s)
+2026-05-04 18:00:00,3720,Bench Press (Barbell),1,80,8,,,,120
+2026-05-04 18:00:00,3720,Bench Press (Barbell),2,80,7,9,,,120
+2026-05-04 18:00:00,3720,Made-up Exercise,1,20,12,,,,
+2026-05-06 18:00:00,2700,Pull Up,1,0,9,,,,
+2026-05-06 18:00:00,2700,Plank,1,0,0,,,60,
+2026-05-08 18:00:00,900000,Hip Flexor Machine,1,30,12,,,,
+2026-05-08 18:00:00,900000,Rotation,1,10,15,,,,
+2026-05-11 18:00:00,3000,Squat (Barbell),1,100,5,8,,,180
 `;
 
 // Clock, timers and random numbers only move when the test says so. The clock survives a reload.
@@ -81,9 +84,10 @@ const FIXED = ['tab:train', 'start', 'tog:bank', 'tog:hang', 'tog:curl', 'addpic
   'uni:2', 'link:1', 'menu:1', 'mv:1:1', 'back', 'finish', 'save', 'mset:bm', 'back', 'tab:hist', 'hs:cal', 'mon:-1', 'mon:1', 'hs:me', 'mess:bw:2026-06-17', 'back', 'malle:bw', 'info:curl', 'dtab:log', 'back',
   'new', 'back', 'tab:lib', 'plaene', 'fertig:ok4', 'pnimm:ok4', 'back', 'back', 'tab:train', 'neu', 'back', 'opt', 'leeren', 'empty', 'undo', 'tab:hist'];
 
-// Style and position of every element, one line each, so that the first difference names the element
+// Style and position of every element, one line each, so that the first difference names the element.
+// Variables (--x) only count through what uses them
 const STYLE = `(()=>{const L=[];for(const e of document.querySelectorAll('html,body,#app,#app *,#dlg,#dlg *,#toast,#toast *')){if(e.closest('svg')&&e.tagName!='svg')continue;const b=e.getBoundingClientRect(),h=t=>{let v=0;for(let i=0;i<t.length;i++)v=v*31+t.charCodeAt(i)|0;return v};
- L.push(e.tagName+'.'+(e.getAttribute('class')||'')+' '+(e.dataset.a||e.id)+' '+[b.x,b.y,b.width,b.height].map(v=>v.toFixed(1))+' '+['','::before','::after'].map(p=>{const c=getComputedStyle(e,p);if(p&&c.content=='none')return'';return h([...c].sort().map(k=>c.getPropertyValue(k)).join(';'))}))}return L.join('\\n')})()`;
+ L.push(e.tagName+'.'+(e.getAttribute('class')||'')+' '+(e.dataset.a||e.id)+' '+[b.x,b.y,b.width,b.height].map(v=>v.toFixed(1))+' '+['','::before','::after'].map(p=>{const c=getComputedStyle(e,p);if(p&&c.content=='none')return'';return h([...c].filter(k=>!k.startsWith('--')).sort().map(k=>c.getPropertyValue(k)).join(';'))}))}return L.join('\\n')})()`;
 
 async function walk(folder, lang, dark) {
   const server = createServer(async (q, a) => { const p = decodeURIComponent(new URL(q.url, 'http://x').pathname);
@@ -150,6 +154,6 @@ try {
     if (k == 'picture') { mkdirSync(out, { recursive: true }); writeFileSync(join(out, name + '-old.png'), Buffer.from(x, 'base64')); writeFileSync(join(out, name + '-new.png'), Buffer.from(y, 'base64')); console.log('  pictures in app/compare/'); }
     else console.log('  old:', x.slice(Math.max(0, p - 80), p + 160), '\n  new:', y.slice(Math.max(0, p - 80), p + 160));
   }));
-  console.log(`${all.size} different actions used`); const known = [...readFileSync(join(root, "prototype/index.html"), "utf8").match(/\nconst A=\{([\s\S]*?)\n\};/)[1].matchAll(/(?:^|,)\s*([a-z0-9]+):(?=[(\w]+(?:,\w+)*\)?=>)/gm)].map(x => x[1]); if (process.env.STEPS) console.log("not used:", known.filter(x => !all.has(x)).join(" "));
+  console.log(`${all.size} different actions used`);
 } finally { rmSync(old, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); }
 process.exit(bad ? 1 : 0);

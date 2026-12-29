@@ -1,0 +1,126 @@
+.mov {
+  background: #fff;
+  color: #5b6468;
+  border-radius: var(--r2);
+  padding: 8px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.mov .mut {
+  color: inherit;
+}
+.mov img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.eins img {
+  width: auto;
+  max-width: 100%;
+  max-height: 300px;
+  margin: auto;
+}
+.mov button {
+  display: block;
+  width: 100%;
+  color: inherit;
+  text-align: center;
+}
+.zr {
+  color: var(--mut);
+  margin: -6px -8px -6px 0;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.gv {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.gv > div {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+}
+.gv img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  visibility: hidden;
+}
+.gv img.on {
+  visibility: visible;
+}
+.karte {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.kw {
+  display: block;
+  position: relative;
+}
+.kw canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.vh {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  text-align: center;
+}
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 8px;
+  text-align: center;
+}
+.two p {
+  margin: 4px 0;
+}
+.drei {
+  grid-template-columns: repeat(3, 1fr);
+}
+/* Overview of an exercise with values of your own: images small in one row. Aligned at the top so that all are on one line even if a caption wraps */
+.streif {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 120px));
+  justify-content: center;
+  align-items: start;
+  gap: 4px;
+}
+.streif button {
+  line-height: 1.2;
+}
+.streif .sm {
+  display: block;
+  font-size: var(--f1);
+  margin-top: 4px;
+}
+.steps {
+  margin: 0;
+  padding-left: 24px;
+}
+.steps li {
+  margin: 8px 0;
+  padding-left: 4px;
+}
+.steps li::marker {
+  font-weight: 700;
+  color: var(--mut);
+}

@@ -1,0 +1,51 @@
+/* Appearance: all adjustments are here */
+/* Type: seven sizes, --f1 labels and axes, --f2 secondary text, --f3 text and buttons, --f4 card title, --f5 section and key figure, --f6 page title and main value, --f7 timer. The record after the workout is the only exception with --f8.
+ Corners: --r1 small parts in cards, --r2 buttons and fields, --r3 cards, otherwise round. Distances between blocks: 8, 16, 24 */
+:root {
+  color-scheme: light dark;
+  --f1: 13px;
+  --f2: 14px;
+  --f3: 16px;
+  --f4: 18px;
+  --f5: 22px;
+  --f6: 28px;
+  --f7: 60px;
+  --f8: 40px;
+  --r1: 8px;
+  --r2: 12px;
+  --r3: 16px;
+  --bg: light-dark(#ffffff, #1a2022);
+  --ink: light-dark(#14191a, #edf1f1);
+  --mut: light-dark(#59646a, #9ba8ab);
+  --line: light-dark(#dde2e3, #3a4447);
+  --soft: light-dark(#f0f3f4, #283033);
+  /* rand = line around secondary buttons, wahl = selected part of a bar, grau = bars without emphasis, spur = track of the colored bars, light in the dark design, otherwise the dark red gets lost in it */
+  --rand: light-dark(#c3cccf, #4a565a);
+  --wahl: light-dark(#ffffff, #465256);
+  --grau: light-dark(#7f8c92, #748085);
+  --spur: light-dark(#dde2e3, #c9d1d3);
+  --ac: light-dark(#0b666d, #62c6cc);
+  --onac: light-dark(#ffffff, #08191a);
+  --tint: light-dark(#dceeef, #17363a);
+  --m1: #a90f1c;
+  --m2: #f0703a;
+  --m3: #ffc588;
+  --m0: #f6e8de;
+  --b1: light-dark(#d3d9db, #333c3f);
+  --b2: light-dark(#aeb8bc, #566165);
+  --page: light-dark(#e6ebec, #0c0f10);
+  --card: var(--bg);
+  --gold: light-dark(#8a5a00, #f0c05a);
+  --goldbg: light-dark(#fff1d2, #33270d);
+  --del: light-dark(#c4302b, #df6c67);
+  --sel: #0a98a3;
+  --font: 'Hanken Grotesk', system-ui, sans-serif;
+  --st: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --sb: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}

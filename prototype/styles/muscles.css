@@ -1,0 +1,138 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.grid [aria-pressed='true'] {
+  background: var(--ac);
+  color: var(--onac);
+  box-shadow: none;
+}
+.scale {
+  height: 10px;
+  border-radius: 99px;
+  flex: 1;
+  background: linear-gradient(90deg, var(--m0), var(--m3) 25%, var(--m2) 60%, var(--m1));
+}
+.scale.null {
+  flex: 0 0 26px;
+  background: #e4e4e4;
+  border: 1px solid var(--b2);
+}
+.scale.um {
+  border: 2px solid #4b575c;
+}
+.mz {
+  display: block;
+  width: 100%;
+  padding: 8px 0;
+  text-align: left;
+}
+.mz .row {
+  justify-content: space-between;
+  align-items: baseline;
+}
+.mz .bal {
+  display: flex;
+  height: 8px;
+  margin-top: 4px;
+  border-radius: 99px;
+  overflow: hidden;
+  background: var(--spur);
+}
+.mz .bal i {
+  background: var(--m1);
+}
+.mz .bal i + i {
+  background: var(--m2);
+}
+.mz .bal i + i + i {
+  background: var(--m3);
+}
+.kz {
+  border: 1px dashed var(--b2);
+  border-radius: 99px;
+  padding: 4px 12px;
+  font-size: var(--f2);
+}
+.pf {
+  width: 48px;
+  min-height: 48px;
+  font-size: var(--f6);
+  color: var(--ac);
+  flex: none;
+}
+.pf:disabled {
+  opacity: 0.3;
+}
+.mt {
+  display: flex;
+  gap: 2px;
+}
+.mt .mn {
+  flex: none;
+  font-size: var(--f1);
+  margin-right: 6px;
+}
+.mt .mn span,
+.mt i {
+  display: block;
+  height: 20px;
+  line-height: 20px;
+  margin-bottom: 2px;
+  white-space: nowrap;
+}
+.mt button {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border-radius: 4px;
+}
+.mt i {
+  background: var(--soft);
+  border-radius: 4px;
+}
+.mt [aria-current] {
+  outline: 2px solid var(--ac);
+  outline-offset: 1px;
+}
+.nz {
+  display: block;
+  margin-top: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stell {
+  display: inline-flex;
+  align-items: center;
+  background: var(--soft);
+  border-radius: var(--r2);
+}
+.stell button {
+  width: 44px;
+  font-size: var(--f5);
+  color: var(--ac);
+}
+.stell button:disabled {
+  opacity: 0.35;
+}
+.stell b {
+  min-width: 26px;
+  text-align: center;
+}
+.pu {
+  align-items: flex-start;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::backdrop {
+    transition: none !important;
+  }
+}
+.tip {
+  background: var(--tint);
+  border-radius: var(--r2);
+  padding: 8px 16px;
+  margin: 8px 0;
+}

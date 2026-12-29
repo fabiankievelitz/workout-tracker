@@ -1,0 +1,200 @@
+/* Search: match in full text color and bold, the rest toned down */
+.tn {
+  color: var(--mut);
+  font-weight: 500;
+}
+.tn mark {
+  background: none;
+  color: var(--ink);
+  font-weight: 700;
+}
+/* Cards: every unit is a block of its own */
+.card {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: var(--card);
+  border-radius: var(--r3);
+  padding: 16px;
+  margin: 0 0 8px;
+}
+main .card {
+  width: calc(100% + 16px);
+  margin-inline: -8px;
+}
+dialog {
+  --card: var(--soft);
+}
+.ct {
+  display: block;
+  font-size: var(--f4);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.cd {
+  display: block;
+  font-size: var(--f2);
+  color: var(--mut);
+  margin-top: 2px;
+}
+.kpi {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+  margin: 16px 0 8px;
+}
+.kpi > span {
+  display: block;
+}
+.kpi b {
+  display: block;
+  font-size: var(--f4);
+  line-height: 1.2;
+}
+.kpi small,
+.lab {
+  display: block;
+  font-size: var(--f1);
+  font-weight: 600;
+  color: var(--mut);
+}
+.kpi i {
+  font-style: normal;
+  font-size: var(--f1);
+  font-weight: 600;
+  color: var(--mut);
+}
+.kpi b {
+  white-space: nowrap;
+}
+.big .kpi {
+  grid-auto-columns: auto;
+  justify-content: space-between;
+  margin: 16px 0;
+}
+.big .kpi b {
+  font-size: var(--f5);
+}
+.xl {
+  display: block;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+.xl > span {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  gap: 6px;
+  padding: 3px 0;
+  font-size: var(--f2);
+}
+.db .xl > span {
+  font-size: var(--f3);
+}
+.xl > span > :first-child {
+  color: var(--mut);
+  font-weight: 700;
+}
+.xl > span > :last-child {
+  color: var(--mut);
+  white-space: nowrap;
+}
+.prb {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--goldbg);
+  color: var(--gold);
+  border-radius: 99px;
+  padding: 3px 10px;
+  font-size: var(--f1);
+  font-weight: 700;
+  margin-top: 8px;
+}
+.mini :is(svg, img) {
+  height: 76px;
+  width: auto;
+  display: block;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.tiles > div {
+  background: var(--soft);
+  border-radius: var(--r2);
+  padding: 12px;
+}
+.tiles b {
+  display: block;
+  font-size: var(--f5);
+  line-height: 1.25;
+}
+.tiles small {
+  color: var(--mut);
+  font-size: var(--f1);
+}
+.pr1 {
+  display: grid;
+  grid-template-columns: 36px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  background: var(--goldbg);
+  border-radius: var(--r2);
+  padding: 12px;
+  margin-bottom: 8px;
+}
+.pr1 > :first-child {
+  color: var(--gold);
+}
+.pr1 b {
+  display: block;
+}
+.pr1 .r b {
+  font-size: var(--f5);
+  line-height: 1.2;
+}
+/* After the workout: one record as the largest element, others below it (nn) */
+.sieg {
+  background: var(--goldbg);
+  border-radius: var(--r3);
+  padding: 16px;
+  margin: 16px 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 16px;
+  align-items: end;
+}
+.sieg .g {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--gold);
+  font-weight: 700;
+}
+.sieg .w {
+  font-size: var(--f8);
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.sieg .w i {
+  font-style: normal;
+  font-size: var(--f5);
+}
+.sieg .nn {
+  grid-column: 1/-1;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  line-height: 1.3;
+  border-top: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  padding-top: 8px;
+  margin-top: 4px;
+}
+.sieg .nn > .r {
+  flex: none;
+}
