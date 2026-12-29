@@ -154,7 +154,7 @@ Decided and **implemented** on 2026-12-29 (branch `gestaltung`), checked in the 
 ## Technology
 
 - Android delays alarms that are less than 5 s ahead, so short remainders run directly in the `RestTimerPlugin`
-- Code split into modules in four layers, `data`, `core`, `ui`, `pages` (0.2, 2026-12-29), so that new features can reuse parts. Browser modules instead of a framework or bundler: no build step, and the first visit of the web app takes about 0.3 s longer (measured with 120 ms latency), later starts are the same
+- Code split into modules in four layers, `data`, `core`, `ui`, `pages` (0.2, 2026-12-29), so that new features can reuse parts. Browser modules instead of a framework or bundler: no build step, and the first visit of the web app takes about 0.3 s longer (measured with 120 ms latency), later starts about 0.04 s
 - Android app: Capacitor shell in `app/`, the user interface comes from `prototype/` (single source)
 - Rest alarm: a module of our own with `AlarmManager.setAlarmClock`. According to its docs, Capacitor's ready-made notification plugin only fires once per 9 minutes in doze mode
 - Build: see the [README](../README.md#build)
