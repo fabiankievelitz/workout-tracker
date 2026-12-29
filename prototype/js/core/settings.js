@@ -8,6 +8,7 @@ export const DEFAULT_SETTINGS = {
   wach: true,
   glocke: true,
   impuls: true,
+  erinnern: true,
 };
 export let settings = { ...DEFAULT_SETTINGS };
 try {

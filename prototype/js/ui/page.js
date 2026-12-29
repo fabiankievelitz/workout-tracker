@@ -4,7 +4,7 @@ import { clearSearch, view } from './view.js';
 import { $, dialogEl, mainEl, glide, positions } from './dom.js';
 import { NAV_ICONS } from './icons.js';
 import { button } from './parts.js';
-import { focusPage } from './dialog.js';
+import { focusPage, renderDialog } from './dialog.js';
 import { renderNumberPad } from './number-pad.js';
 import { renderRest } from './rest-bar.js';
 import { keepAwake } from './screen-on.js';
@@ -55,3 +55,12 @@ Object.assign(ACTIONS, {
     render();
   },
 });
+/* Page and open dialog again, the dialog keeps its position */
+export function redraw() {
+  render();
+  if (!view.stack.length) return;
+  const y = dialogEl.querySelector('.db')?.scrollTop;
+  renderDialog();
+  const b = dialogEl.querySelector('.db');
+  if (b && y) b.scrollTop = y;
+}

@@ -2,8 +2,10 @@ import { builtIn } from '../data/exercises.js';
 import { GROUPS, MUSCLE_NAMES } from '../data/muscles.js';
 import { GEAR_NAMES } from '../data/equipment.js';
 import { MEASUREMENTS, TYPES } from '../data/labels.js';
-import { parseDate, isoDate, byDate } from './format.js';
+import { parseDate, isoDate, byDate, daysAgo } from './format.js';
 import { MAX_NAME, MAX_NOTE, MAX_SETS } from './limits.js';
+import { settings } from './settings.js';
+import { daysBetween } from './week.js';
 import { state, isDemo, addThirdLevel, splitSingleDayPlans } from './store.js';
 import { baseId } from './exercises.js';
 import { baseField, fields } from './sets.js';
@@ -141,4 +143,15 @@ export function planRestore(text) {
         ]),
     ),
   };
+}
+
+/* Reminder of the export: with 5 workouts or more that are in no export, and the last export (settings.export) 30 days ago or more.
+   Without any export the first workout counts. "Later" pauses it for 14 days (settings.spaeter). Returns the number of workouts and whether there was an export */
+export const REMIND = { workouts: 5, days: 30, pause: 14 };
+export function backupReminder() {
+  const last = settings.export,
+    today = daysAgo(0),
+    open = state.hist.filter(h => !last || h.d > last);
+  if (!settings.erinnern || open.length < REMIND.workouts || settings.spaeter > today) return null;
+  return daysBetween(last || open[0].d, today) >= REMIND.days ? { n: open.length, last } : null;
 }

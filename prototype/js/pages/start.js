@@ -3,13 +3,14 @@ import { workoutPage } from './workout.js';
 import { FIRST_TEMPLATES } from '../data/plans.js';
 import { escapeHtml, workoutCount } from '../core/format.js';
 import { state, damaged } from '../core/store.js';
+import { backupReminder } from '../core/backup.js';
 import { exercise } from '../core/exercises.js';
 import { WEEK_SHORT, WEEK_FULL, groupLoads, weekWorkouts, shortMuscles, weekEffort } from '../core/week.js';
 import { nextTemplate, findPlan } from '../core/plans.js';
 import { IOS_BROWSER } from '../core/platform.js';
 import { ICONS } from '../ui/icons.js';
 import { button, pageHead, emptyWorkoutButton, listRow } from '../ui/parts.js';
-import { offlineText } from '../ui/offline.js';
+import { offlineText, updateTip } from '../ui/offline.js';
 import { bodyMap, heatFill } from '../ui/figure.js';
 import { groupBar } from '../ui/muscle-load.js';
 import { workoutList } from '../ui/workout-cards.js';
@@ -19,8 +20,14 @@ export function startPage() {
   const vp = planCard();
   return `${pageHead('Training')}${vp || weekCard(1)}
  ${IOS_BROWSER ? `<div class="tip" style="margin-top:16px"><p class="sm"><b>Erst zum Home-Bildschirm hinzufügen.</b> <span>Tippe in Safari auf Teilen, dann auf „Zum Home-Bildschirm“. Öffne sie dort einmal mit Internet, danach läuft sie auch ohne Netz, und deine Einträge sind besser vor dem automatischen Löschen durch Safari geschützt.</span></p><p class="sm">Einträge von hier kommen dort nicht automatisch an. Nimm sie mit „Export speichern“ und „Export einlesen“ mit.</p></div>` : ''}
- ${damaged ? `<div class="tip" style="margin-top:16px"><p class="sm"><b>Deine bisherigen Daten sind nicht lesbar.</b> Sie sind als Kopie aufgehoben, nichts davon wurde überschrieben.</p><div class="row" style="gap:16px">${button('defex', 'Kopie speichern', 'txt', 'style="padding:0"')}${button('defweg', 'Kopie löschen', 'txt', 'style="padding:0"')}</div></div>` : ''}${vp ? weekCard() : ''}${templatesSection()}<p class="sm mut" data-off="" style="margin-top:8px">${offlineText()}</p>${state.hist.length ? `<h2>Zuletzt</h2>${workoutList()}` : ''}`;
+ ${damaged ? `<div class="tip" style="margin-top:16px"><p class="sm"><b>Deine bisherigen Daten sind nicht lesbar.</b> Sie sind als Kopie aufgehoben, nichts davon wurde überschrieben.</p><div class="row" style="gap:16px">${button('defex', 'Kopie speichern', 'txt', 'style="padding:0"')}${button('defweg', 'Kopie löschen', 'txt', 'style="padding:0"')}</div></div>` : ''}${updateTip()}${backupTip()}${vp ? weekCard() : ''}${templatesSection()}<p class="sm mut" data-off="" style="margin-top:8px">${offlineText()}</p>${state.hist.length ? `<h2>Zuletzt</h2>${workoutList()}` : ''}`;
 }
+const backupTip = () => {
+  const r = backupReminder();
+  return r
+    ? `<div class="tip" style="margin-top:16px"><p class="sm"><b>Zeit für einen Export.</b> <span>${r.last ? `${r.n} Workouts seit dem letzten Export gibt es nur auf diesem Gerät.` : `Deine ${r.n} Workouts gibt es nur auf diesem Gerät.`}</span></p><div class="row" style="gap:16px">${button('export', 'Export speichern', 'txt', 'style="padding:0"')}${button('spaeter', 'Später', 'txt', 'style="padding:0"')}</div></div>`
+    : '';
+};
 export const TEMPLATES_SHOWN = 4;
 export const templatesSection = () =>
   `<div class="row sp" style="margin:24px 0 4px"><h2 style="margin:0">Vorlagen</h2>${button('vneu', '+ Neue', 'txt', 'aria-label="Neue Vorlage"')}</div>${state.vl.length ? '' : '<p class="sm mut" style="margin-bottom:8px">Ein einzelnes Workout, das du mit einem Tippen startest. Nimm eine fertige Vorlage, stell eine zusammen oder speichere ein gemachtes Workout.</p>'}<div class="vl">${(state.vl.length ? templateList().slice(0, TEMPLATES_SHOWN).map(templateRow) : FIRST_TEMPLATES.map(readyRow)).join('')}${listRow('vorl', state.vl.length ? 'Meine und fertige Vorlagen' : 'Alle fertigen Vorlagen')}</div><div class="vl" style="margin-top:8px">${listRow('plaene', state.pl.length ? 'Meine und fertige Pläne' : 'Plan auswählen oder anlegen', state.pl.length ? '' : 'Mehrere Workouts für die ganze Woche, der Reihe nach.')}</div>`;

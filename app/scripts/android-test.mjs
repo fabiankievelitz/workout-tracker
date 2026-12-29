@@ -173,14 +173,14 @@ async function test() {
   check('Rest bar right above the navigation', inPlace(b), JSON.stringify(b));
   shot('3-rest');
   check('Android has the alarm for the end of the rest', alarms() == 1, alarms());
-  // The clock runs on while tapping, so the change may be smaller or larger by the seconds passed
-  let left = b.left, start = Date.now();
-  const passed = () => Math.ceil((Date.now() - start) / 1000) + 1;
-  await tap('.rest button', '+10'); b = await bar();
-  check('+10 adds ten seconds', b.left - left <= 10 && b.left - left >= 10 - passed(), `${left} to ${b.left}`);
-  left = b.left; start = Date.now();
-  await tap('.rest button', '−10'); b = await bar();
-  check('−10 takes ten seconds away', left - b.left >= 10 && left - b.left <= 10 + passed(), `${left} to ${b.left}`);
+  // The saved end of the rest, because the seconds shown depend on how fast the computer is
+  const end = async () => (await state()).rst.end;
+  let planned = await end();
+  await tap('.rest button', '+10');
+  check('+10 adds ten seconds', await end() - planned == 10000, await end() - planned);
+  planned = await end();
+  await tap('.rest button', '−10');
+  check('−10 takes ten seconds away', await end() - planned == -10000, await end() - planned);
   await tap('nav button', 'Verlauf');
   check('Rest bar on the other pages too', inPlace(await bar()));
   await tap('nav button', 'Workout');

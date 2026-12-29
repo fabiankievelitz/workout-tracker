@@ -36,7 +36,16 @@ else if('serviceWorker'in navigator)addEventListener('load',function(){
  sw.addEventListener('message',function(e){var d=e.data;if(!d||!d.von)return;window.OFFLINE=d;dispatchEvent(new Event('offlinestand'));
   clearTimeout(uhr);if(d.da<d.von)uhr=setTimeout(frag,d.da>alt?2000:10000);alt=d.da});
  window.OFFLINE={da:0,von:0};dispatchEvent(new Event('offlinestand'));
- sw.register('sw.js').catch(function(){});frag();addEventListener('online',frag);
+ /* A loaded new version waits: tell the app. After "Update now" it takes over and every open tab reloads. Without a controller it is the first visit */
+ var lief=!!sw.controller,zuletzt=Date.now();
+ sw.addEventListener('controllerchange',function(){if(lief)location.reload();lief=true});
+ sw.register('sw.js').then(function(r){
+  function bereit(){if(!r.waiting||!sw.controller||window.UPDATE)return;window.UPDATE=function(){if(r.waiting)r.waiting.postMessage('update')};dispatchEvent(new Event('updatebereit'))}
+  function neu(){var n=r.installing;if(n)n.addEventListener('statechange',bereit)}
+  bereit();neu();r.addEventListener('updatefound',neu);
+  /* An app from the Home Screen often stays open for days: look for a new version when it comes back, at most once an hour */
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState=='visible'&&Date.now()-zuletzt>36e5){zuletzt=Date.now();r.update().catch(function(){})}});
+ }).catch(function(){});frag();addEventListener('online',frag);
  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){})});
 </script>`;
 const html = String(lies('index.html')), titel = /<title>[^<]*<\/title>/;

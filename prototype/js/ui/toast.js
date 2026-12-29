@@ -3,8 +3,8 @@ import { ACTIONS } from './registry.js';
 import { view } from './view.js';
 import { $, dialogEl } from './dom.js';
 import { button } from './parts.js';
-import { renderDialog, placeToast } from './dialog.js';
-import { render } from './page.js';
+import { placeToast } from './dialog.js';
+import { redraw } from './page.js';
 
 /* Messages are above the rest bar and the number pad */
 /* Small windows have their buttons at the very bottom: message above instead of on top of them */
@@ -47,12 +47,6 @@ Object.assign(ACTIONS, {
     view.undo?.();
     view.undo = null;
     $('#toast').hidden = true;
-    render();
-    if (view.stack.length) {
-      const y = dialogEl.querySelector('.db')?.scrollTop;
-      renderDialog();
-      const b = dialogEl.querySelector('.db');
-      if (b && y) b.scrollTop = y;
-    }
+    redraw();
   },
 });

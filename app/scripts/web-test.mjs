@@ -14,10 +14,12 @@ const ART = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css'
 const bilder = Object.keys(JSON.parse(readFileSync(join(web, 'sw.js'), 'utf8').match(/BILDER = (\{.*?\})/)[1])).length;
 
 // Like Cloudflare: /index.html redirects to /. Offline mode once failed because of that
+let newVersion = false; // pretends that a new version was published
 const server = createServer(async (q, a) => {
   const p = decodeURIComponent(new URL(q.url, 'http://x').pathname);
   if (p == '/index.html') return a.writeHead(307, { Location: '/' }).end();
-  try { const inhalt = await readFile(join(web, p == '/' ? 'index.html' : p));
+  try { let inhalt = await readFile(join(web, p == '/' ? 'index.html' : p));
+    if (newVersion && p == '/sw.js') inhalt = String(inhalt).replace(/STAND = '[^']*'/, "STAND = 'new'");
     a.writeHead(200, { 'Content-Type': ART[extname(p) || '.html'] || 'application/octet-stream' }).end(inhalt); }
   catch { a.writeHead(404).end(); }
 });
@@ -47,6 +49,13 @@ try {
   pruefe('No violation of the security policy', !(await js('__csp.length')), await js('__csp.join()'));
   pruefe('Connections to other addresses blocked', await js(`fetch('https://example.com/',{mode:'no-cors'}).then(()=>false,()=>true)`));
   pruefe('Foreign script blocked', await js(`(()=>{const s=document.createElement('script');s.textContent='window.__boese=1';document.body.append(s);return!window.__boese})()`));
+
+  const TIP = `document.querySelector('#main').innerText.includes('Jetzt aktualisieren')`, cores = `caches.keys().then(k=>k.filter(x=>x.startsWith('kern-')).join())`;
+  const noTip = !(await js(TIP)); newVersion = true; await js(`window.__old=1;navigator.serviceWorker.getRegistration().then(r=>r.update()).then(()=>1)`);
+  pruefe('New version: shows "Update now"', noTip && await bis(TIP, 15000)); await warte(1000);
+  pruefe('New version does not take over by itself', await js(`window.__old==1&&navigator.serviceWorker.getRegistration().then(r=>!!r.waiting)`));
+  await tippe('update');
+  pruefe('"Update now" loads the new version', await bis(`!window.__old&&${START}&&!${TIP}`, 10000) && await bis(`${cores}.then(k=>k=='kern-new')`, 5000), await js(cores));
 
   server.closeAllConnections(); await new Promise(r => server.close(r));
   await cdp('Page.reload'); await warte(500);
