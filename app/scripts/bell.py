@@ -1,5 +1,5 @@
 """Creates the bell at the end of a rest: two short strikes in quick succession, like in a boxing ring.
-Usage: python app/scripts/bell.py   beep() in prototype/index.html uses the same partials."""
+Usage: python app/scripts/bell.py   beep() in prototype/js/ui/sound.js uses the same partials."""
 import wave
 from pathlib import Path
 import numpy as np

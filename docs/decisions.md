@@ -109,7 +109,7 @@ Decided and **implemented** on 2026-12-27 (branch `uebungsdetails`), part of the
 - Bell and music (2026-12-29): if music is playing, it only gets quieter during the bell and comes back afterwards. The bell then plays like a navigation prompt on the same route as the music, so only in the headphones, and follows the media volume. As an alarm sound, as it always was before, Android also plays it through the speaker and mutes the music in the headphones completely. Without music it stays an alarm sound: it also comes when the phone is silent, its volume follows the alarm. Measured in the emulator (Android 16) with simulated wired headphones: music 14 dB quieter for about 2 s. Not checked: Bluetooth, real music apps, Android 17. According to Android, audiobooks and podcasts may pause briefly instead
 - Every session and every exercise is a card of its own on a contrasting background. Fixed roles: large bold number = value, small grey line = label, gold = record
 - Workouts are named after the two groups with the most sets (e.g. "Back & Chest")
-- Three levels per exercise (2026-12-28): primary muscles, assisting ones (move along) and stabilizing ones (only hold, e.g. grip, core, shoulder blade). In separate blocks: primary muscles large and filled, the others smaller with a colored dot. The assignment is in `STR` in `index.html` and rests on training knowledge, not on measurements per exercise
+- Three levels per exercise (2026-12-28): primary muscles, assisting ones (move along) and stabilizing ones (only hold, e.g. grip, core, shoulder blade). In separate blocks: primary muscles large and filled, the others smaller with a colored dot. The assignment is in `prototype/js/data/exercises.js` and rests on training knowledge, not on measurements per exercise
 - All charts (history, per exercise, body weight) show the average per period: single, week (default, from Monday) or month. The choice applies everywhere and is stored. The last 30 points are shown, in the history the last 30 weeks or months, gaps stay empty. For the form see [Design](#design). Records and workout cards still show single values
 - Training page: main card with your week and the start button, then templates, plans and the last ten workouts as short rows. "Show more" loads 20 at a time, as in the history. With an active plan, its next workout is in the main card and the week below
 - History page: chart at the top (volume, sets or duration), all workouts below. Calendar and body have tabs of their own
@@ -154,7 +154,8 @@ Decided and **implemented** on 2026-12-29 (branch `gestaltung`), checked in the 
 ## Technology
 
 - Android delays alarms that are less than 5 s ahead, so short remainders run directly in the `RestTimerPlugin`
-- Android app: Capacitor shell in `app/`, the user interface comes from `prototype/index.html` (single source)
+- Code split into modules in four layers, `data`, `core`, `ui`, `pages` (0.2, 2026-12-29), so that new features can reuse parts. Browser modules instead of a framework or bundler: no build step, and the first visit of the web app takes about 0.3 s longer (measured with 120 ms latency), later starts are the same
+- Android app: Capacitor shell in `app/`, the user interface comes from `prototype/` (single source)
 - Rest alarm: a module of our own with `AlarmManager.setAlarmClock`. According to its docs, Capacitor's ready-made notification plugin only fires once per 9 minutes in doze mode
 - Build: see the [README](../README.md#build)
 
@@ -183,7 +184,7 @@ Decided and **implemented** on 2026-12-29 (branch `gestaltung`), checked in the 
 ## Import from other apps
 
 - Settings: choose the CSV export from Strong. Hevy and others to follow
-- All exercises in the file are imported, nothing is dropped silently. Known names are mapped (`IMPN` in `prototype/index.html`), every mapping can be changed before saving
+- All exercises in the file are imported, nothing is dropped silently. Known names are mapped (`prototype/js/data/strong-names.js`), every mapping can be changed before saving
 - Unclear exercises are at the top and need a decision, saving is only possible after all answers. Unclear are: holds without a time, dips with more than 60 kg, negative weight, self-named and unknown exercises
 - Every exercise from the export that shaped this has an exercise with images, 20 were added for it. Cable, machine and single-arm stay separate because the weights are not comparable
 - Workouts longer than twice the usual duration (median) were probably never finished. Choose before saving: average of the others, leave as is or enter one by one
@@ -206,10 +207,10 @@ Decided and **implemented** on 2026-12-28 (branch `ablaufbilder`), checked in th
 - Filter muscles in steps right above the list instead of through a menu (2026-12-28): group (legs), then muscle (quadriceps), then part (rectus femoris). Every step is usable on its own, tapping again goes back one step. From the muscle on, what counts is what the exercise trains, not its group: first as primary muscle, then assisting
 - "Show more" loads the cards in the background, the app stays usable meanwhile. Switching tabs starts the list at ten again
 - Each of the 39 muscles (every part included) has at least three exercises with it as primary muscle (2026-12-28). 101 exercises were added for this
-- Variants with a different movement, position or equipment are exercises of their own with their own history. They are listed in the how-to under "Variants" with an image and can be tapped. `FAM` in `index.html` defines which exercises refer to each other
+- Variants with a different movement, position or equipment are exercises of their own with their own history. They are listed in the how-to under "Variants" with an image and can be tapped. `prototype/js/data/progressions.js` defines which exercises refer to each other
 - Every exercise has three to four cues under "How to do it": set up, move, most common mistake. Sources and how well each exercise is documented are in [exercise-technique.md](exercise-technique.md). Add new or changed cues there
 - Whatever only changes a detail (hold, grip width) stays text under "Small adjustments"
-- Each of the 39 muscles has at least two progressions with it as primary muscle (2026-12-28). They are in the how-to under "Progression", from easy to hard, the current exercise is marked. `STEIG` and `STUFE` in `index.html`
+- Each of the 39 muscles has at least two progressions with it as primary muscle (2026-12-28). They are in the how-to under "Progression", from easy to hard, the current exercise is marked. `prototype/js/data/progressions.js`
   - The same movement with load, assistance or a different lever (weighted cossack squat) is a step of the same exercise: its own image (`exercise_step` in `poses.js`) and an explanation of where the weight goes. It is logged with the exercise so that the history stays together
   - A different movement (pistol squat) is an exercise of its own and can be tapped
   - For muscles trained mainly with weights, the next step is a harder way of doing the same exercise (lower slowly, pause). It uses an existing image
@@ -250,7 +251,7 @@ Decided and **implemented** on 2026-12-28 (branch `einstellungen`), checked in t
 
 - The slider icon at the top right of all three main pages opens the settings: language, appearance (system, light, dark), default rest, bell, vibration, keep screen on, data (save and restore export, delete everything), import from Strong, sources of the figure
 - Languages: German (default, so that nothing changes for anyone unasked), English or "System", i.e. like the phone. Phone languages other than German then result in English
-- All texts stay in German in `index.html`. `prototype/en.js` contains the translation: exercises with cues and variations one per line, other texts as "Deutsch = English" with {} for changing parts. An observer translates everything that reaches the page. New text needs a line there, otherwise it stays German in the English app
+- All texts stay in German in the code. `prototype/js/data/english.js` contains the translation: exercises with cues and variations one per line, other texts as "Deutsch = English" with {} for changing parts. An observer translates everything that reaches the page. New text needs a line there, otherwise it stays German in the English app
 - What is stored is always the same, regardless of the language (ids, German group names). In English the search also finds the German exercise names. Numbers in English use a point, weights stay in kg
 - The rest notifications follow the language of the app. Without the bell, the notification at the end is silent
 - "Delete everything" keeps the settings
@@ -299,7 +300,7 @@ Decided and **implemented** on 2026-12-28, checked in the emulator (Android 16):
 
 Decided and **implemented** on 2026-12-28 (branch `iphone-web`). Checked in Edge with an iPhone user agent, also without a server. Published on Cloudflare (Workers, static files only) at `workout-tracker.fabiankievelitz.workers.dev`, see "Workflow and releases". Cloudflare redirects `/index.html` to `/`, so `sw.js` repackages redirected responses, otherwise the second opening fails. Second opening and start without network checked there in Edge. **Not checked: a real iPhone and Safari.** Do not change the address, the entries are tied to it.
 
-- Build: `npm run web` in `app/`, output in `app/web/` (not in Git). The basis is still `prototype/index.html`; `web-app.mjs` adds manifest, icons and the service worker from `sw.js`. The Android app contains none of this
+- Build: `npm run web` in `app/`, output in `app/web/` (not in Git). The basis is still `prototype/`; `web-app.mjs` adds manifest, icons and the service worker from `sw.js`. The Android app contains none of this
 - Without network: the user interface right away, the images (about 17 MB) are loaded in the background on the first start. Must work completely offline (requirement): the start page shows the progress in percent until everything is there, then the settings say it is ready for offline use. After an interruption the app continues by itself. A new version only applies once the app was fully closed, then only changed images are loaded
 - Deliberately weaker than Android: the end of a rest only reports while the app is open and the screen is on, the timer says so. For web apps only notifications through a server are documented, and there is none. The iPhone cannot vibrate in the browser, the switch is missing there
 - In Safari the start page shows the hint to add the app to the Home Screen first: Safari may delete data after seven days of use without a visit to the page
@@ -328,5 +329,5 @@ Checked on 2026-12-28 with prepared files and texts in Edge, German and English:
 
 - Exercise names have at most 80 characters, also from files. The English translation otherwise hung on very long names
 - "Restore export" does not accept ids like `__proto__` or `constructor`, exercises with such names from Strong get quotation marks
-- The web app only allows its own scripts and only connections to its own address (Content Security Policy from `web-app.mjs`). `npm run web` picks up new scripts of our own in `index.html` by itself, other addresses would have to be added there. The Android app does not have this policy
+- The web app only allows its own scripts and only connections to its own address (Content Security Policy from `web-app.mjs`). `npm run web` picks up inline scripts in `index.html` by itself, other addresses would have to be added there. The Android app does not have this policy
 - Always write texts from files or input into the page with `esc()`
