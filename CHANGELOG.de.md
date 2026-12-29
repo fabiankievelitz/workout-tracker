@@ -6,7 +6,7 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für die App: dieselben Versio
 
 - Erinnerung an den Export, wenn der letzte lange her ist, in den Einstellungen abschaltbar
 - Web-App: „Jetzt aktualisieren“ erscheint, sobald eine neue Version bereit ist
-- Rückgängig beim Hinzufügen von Übungen zu einer neuen Vorlage führt nicht mehr zu einem Fehler
+- Wenn du das Speichern einer Vorlage rückgängig machst, schließen sich ihre Bearbeitung und die Übungsauswahl. Bereits angelegte eigene Übungen bleiben erhalten (danke an JinLing17)
 - Unter der Haube: Der Code ist in wiederverwendbare Teile zerlegt, als Grundlage für neue Funktionen
 
 ## 0.1.2
