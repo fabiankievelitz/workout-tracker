@@ -110,6 +110,7 @@ async function walk(folder, lang, dark) {
       const s = await js('__state()');
       log.push({ step, ...s, style: log.length % 3 ? null : await js(STYLE), picture: log.length % 3 ? null : await still(), errors: errors.length });
     };
+    if (!await until(ready, 8000)) return { log, used, errors: [...errors, 'The app does not start'] };
     await note('start');
     for (let i = 0; i < +steps; i++) {
       const N = Array.from({ length: 12 }, r); // the same numbers for both versions
