@@ -28,18 +28,17 @@ export function versions() {
   if (de.length != en.length) throw new Error('CHANGELOG.de.md has more versions than CHANGELOG.md');
   return en.map(([v, lines], i) => [v, lines, de[i][1]]);
 }
-/* Writes version and notes into the user interface */
-export function withVersion(html) {
-  const V = versions(), spot = "const VERSION='',NEU=[];";
-  if (html.split(spot).length != 2) throw new Error('Place for the version not found in prototype/index.html');
-  return html.replace(spot, () => `const VERSION='${V[0][0]}',NEU=${JSON.stringify(V).replaceAll('<', '\\u003c')};`);
+/* prototype/js/data/release.js with version and notes filled in */
+export function releaseFile() {
+  const V = versions();
+  return `export const VERSION = '${V[0][0]}';\nexport const NEU = ${JSON.stringify(V)};\n`;
 }
 
 if (process.argv[1] && import.meta.url == pathToFileURL(process.argv[1]).href) try {
   const what = process.argv[2], [[v, notes]] = versions();
   if (what == 'number') console.log(v);
   else if (what == 'notes') console.log(notes.map(x => '- ' + x).join('\n') + '\n\n**Android:** download the APK below and open it. It replaces an older version, your entries stay. **iPhone:** open <https://workout-tracker.fabiankievelitz.workers.dev> in Safari and add it to the Home Screen.');
-  else if (what == 'check') { withVersion(read('prototype/index.html')); console.log(`Version ${v}, ${notes.length} notes in English and German`); }
+  else if (what == 'check') console.log(`Version ${v}, ${notes.length} notes in English and German`);
   else if (what == 'new') {
     if (execFileSync('git', ['ls-remote', '--tags', 'origin', 'v' + v], { cwd: root, encoding: 'utf8' }).trim()) throw new Error(`Version ${v} is already published. Add a section with a higher number at the top of CHANGELOG.md`);
     console.log(`Version ${v} is new`);

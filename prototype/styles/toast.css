@@ -1,0 +1,52 @@
+ul {
+  margin: 0;
+  padding-left: 20px;
+}
+li {
+  margin: 4px 0;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+td {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+#toast {
+  position: fixed;
+  z-index: 5;
+  left: 50%;
+  bottom: calc(76px + var(--sb));
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: var(--r2);
+  padding: 2px 16px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: max-content;
+  max-width: 92%;
+}
+#toast[hidden] {
+  display: none;
+}
+#toast .neu {
+  display: block;
+}
+[tabindex='-1'] {
+  outline: none;
+}
+#voll {
+  margin: 8px 16px 0;
+}
+#voll[hidden] {
+  display: none;
+}
+#toast button {
+  flex: none;
+  font-weight: 700;
+  text-decoration: underline;
+}

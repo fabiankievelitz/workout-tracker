@@ -1,0 +1,174 @@
+/* Muscles in three levels: main muscles large and filled, the others smaller with a colored dot. --m1 to --m3 are the colors of the figure: more work is always darker, the same in both designs because the figure is always light */
+/* Menu of an exercise: two groups with a heading */
+.me .li {
+  min-height: 52px;
+}
+.me .li:last-child {
+  border: 0;
+}
+.me .lab {
+  margin: 20px 0 8px;
+}
+.me .lab:first-child {
+  margin-top: 0;
+}
+.me .sec {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 1;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+.me .sec:disabled {
+  opacity: 0.4;
+}
+.li[data-a^='del'] > svg {
+  color: inherit;
+}
+.mg {
+  margin-top: 16px;
+}
+.mg > .lab {
+  margin-bottom: 8px;
+}
+.mg > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.m1 {
+  background: var(--m1);
+  color: #fff;
+  border-radius: var(--r1);
+  padding: 8px 14px;
+  font-weight: 700;
+}
+.m2,
+.m3 {
+  border: 1px solid var(--b2);
+  border-radius: 99px;
+  padding: 3px 12px;
+  font-size: var(--f2);
+  color: var(--mut);
+}
+.m2 {
+  color: var(--ink);
+}
+.m2::before,
+.m3::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--m2);
+}
+.m3::before {
+  background: var(--m3);
+}
+.hi {
+  box-shadow: 0 0 0 2.5px var(--sel);
+}
+:is(.li, .mz).hi {
+  border-radius: var(--r1);
+  background: color-mix(in srgb, var(--sel) 16%, transparent);
+  box-shadow: inset 0 0 0 2.5px var(--sel);
+  padding-inline: 10px;
+}
+.edh {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 6px 0 14px;
+}
+.edh label {
+  min-width: 0;
+}
+.edh .in {
+  width: 100%;
+  min-width: 0;
+}
+.dau {
+  display: grid;
+  grid-template-columns: 1fr 84px auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+}
+.dau .in {
+  text-align: right;
+}
+.wrapc {
+  flex-wrap: wrap;
+  overflow: visible;
+  padding: 8px 0;
+}
+.imp {
+  display: block;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.imp > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.mg + .mg {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.st {
+  display: grid;
+  grid-template-columns: 30px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 5px 0;
+}
+.st > :first-child {
+  background: var(--bg);
+  border-radius: var(--r1);
+  text-align: center;
+  font-size: var(--f1);
+  font-weight: 700;
+  color: var(--mut);
+  line-height: 26px;
+}
+.st > :nth-child(2) {
+  font-weight: 600;
+}
+.st.w > :nth-child(2) {
+  font-weight: 400;
+  color: var(--mut);
+}
+.cal {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+}
+.cal button,
+.cal div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 6px;
+  min-height: 48px;
+}
+.sec {
+  flex: none;
+}
+.cal .has {
+  font-weight: 700;
+}
+.cal .sel {
+  background: var(--tint);
+  border-radius: var(--r1);
+}
+.cal svg {
+  display: block;
+  margin: 2px auto 0;
+  height: 8px;
+}

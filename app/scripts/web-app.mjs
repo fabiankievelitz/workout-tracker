@@ -46,14 +46,14 @@ writeFileSync(join(web, 'index.html'), html.replace(titel, () => kopf).replace(/
 // The browser only allows our own scripts (by hash) and connections to our own address. Injected code could neither run nor fetch or send data
 const seite = String(lies('index.html')).replaceAll('\r\n', '\n');
 const hashes = [...seite.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`);
-if (hashes.length < 2) throw new Error('Scripts for the security policy not found');
+if (hashes.length != 1) throw new Error('Script for the security policy not found');
 const regel = `default-src 'none'; script-src 'self' ${hashes.join(' ')}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'`;
 if (!seite.includes('<meta charset="utf-8">')) throw new Error('Page head not found');
 writeFileSync(join(web, 'index.html'), seite.replace('<meta charset="utf-8">', m => `${m}\n<meta http-equiv="Content-Security-Policy" content="${regel}">`));
 
-const kern = ['index.html', 'en.js', 'body.js', 'licenses.txt', 'hanken.woff2', 'manifest.webmanifest', ...symbole];
-const bilder = Object.fromEntries(readdirSync(join(web, 'images'), { recursive: true, withFileTypes: true }).filter(d => d.isFile())
-  .map(d => join(d.parentPath, d.name).slice(web.length + 1).replaceAll('\\', '/')).sort().map(p => [p, hash(lies(p))]));
+const dateien = d => readdirSync(join(web, d), { recursive: true, withFileTypes: true }).filter(x => x.isFile()).map(x => join(x.parentPath, x.name).slice(web.length + 1).replaceAll('\\', '/')).sort();
+const kern = ['index.html', 'body.js', 'licenses.txt', 'hanken.woff2', 'manifest.webmanifest', ...symbole, ...dateien('js'), ...dateien('styles')];
+const bilder = Object.fromEntries(dateien('images').map(p => [p, hash(lies(p))]));
 const sw = readFileSync(join(hier, 'sw.js'), 'utf8');
 writeFileSync(join(web, 'sw.js'), sw.replace('__STAND__', hash(sw, ...kern.map(lies))).replace('__KERN__', () => JSON.stringify(kern)).replace('__BILDER__', () => JSON.stringify(bilder)));
 console.log(`Web app in app/web: ${kern.length} core files, ${Object.keys(bilder).length} images`);

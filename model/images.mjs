@@ -18,7 +18,7 @@ const figur = async offen => {
    window.klein=(c,b,h,grund)=>{const z=document.createElement('canvas');z.width=b;z.height=h;const x=z.getContext('2d',{willReadFrequently:true});if(grund){x.fillStyle=grund;x.fillRect(0,0,b,h)}x.imageSmoothingQuality='high';x.drawImage(c,0,0,b,h);return z}`); return ev;
 };
 // Which muscles work is only stated in the app (P, Q and T of the exercise)
-const app = await seite(url(join(ZIEL, 'index.html'))), alle = await app(`const s=[...document.scripts].at(-1).textContent;(0,eval)(s.replace(/}\\s*$/,';window.__EX=EX}'));return Object.fromEntries(__EX.map(e=>[e.id,[e.P||[],e.Q||[],e.T||[]]]))`);
+const { EX } = await import('../prototype/js/data/exercises.js'), alle = Object.fromEntries(EX.map(e => [e.id, [e.P || [], e.Q || [], e.T || []]]));
 const ev = await figur(false), posen = await ev(`return Object.fromEntries(Object.entries(FIGUR.posen).map(([i,p])=>[i,[!!p.offen,p.zeig.map(z=>z[0]).join(''),p.zeig.map(z=>z[1])]]))`);
 for (const i in posen) if (i.includes('_')) alle[i] = alle[i.split('_')[0]]; // Steps of a progression: exercise_step, muscles as in the exercise
 const ohne = Object.keys(alle).filter(i => !posen[i]); if (ohne.length) console.log('Ohne Stellung in poses.js:', ohne.join(', '));
