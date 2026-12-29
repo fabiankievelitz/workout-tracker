@@ -2,6 +2,10 @@
 
 The top section is the version of the current code. The number is written only here: the app, the APK and the release page read it from this file. One line per change, worded the way people notice it in the app, with the German line at the same position in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.3
+
+- New installations start in the language of the phone: German on German phones, English on all others. If you already use the app, your language stays
+
 ## 0.2
 
 - Reminder to save an export when the last one was long ago, can be turned off in the settings

@@ -2,6 +2,10 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für die App: dieselben Versionen, Zeile für Zeile.
 
+## 0.3
+
+- Neue Installationen starten in der Sprache des Handys: Deutsch auf deutschen Handys, sonst Englisch. Wenn du die App schon benutzt, bleibt deine Sprache
+
 ## 0.2
 
 - Erinnerung an den Export, wenn der letzte lange her ist, in den Einstellungen abschaltbar

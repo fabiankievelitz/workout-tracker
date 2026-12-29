@@ -251,7 +251,7 @@ Decided and **implemented in the prototype** on 2026-12-29 (branch `wochenplan`)
 Decided and **implemented** on 2026-12-28 (branch `einstellungen`), checked in the browser and in the emulator, not yet on a real phone.
 
 - The slider icon at the top right of all three main pages opens the settings: language, appearance (system, light, dark), default rest, bell, vibration, keep screen on, data (save and restore export, delete everything), import from Strong, sources of the figure
-- Languages: German (default, so that nothing changes for anyone unasked), English or "System", i.e. like the phone. Phone languages other than German then result in English
+- Languages: "System" (default since 0.3, 2026-12-29), i.e. like the phone, German or English. Phone languages other than German result in English. Until 0.2 German was the default: whoever already has data keeps their language, data without a stored one stays German
 - All texts stay in German in the code. `prototype/js/data/english.js` contains the translation: exercises with cues and variations one per line, other texts as "Deutsch = English" with {} for changing parts. An observer translates everything that reaches the page. New text needs a line there, otherwise it stays German in the English app
 - What is stored is always the same, regardless of the language (ids, German group names). In English the search also finds the German exercise names. Numbers in English use a point, weights stay in kg
 - The rest notifications follow the language of the app. Without the bell, the notification at the end is silent
@@ -315,7 +315,7 @@ Decided and **implemented** on 2026-12-28 (branch `iphone-web`). Checked in Edge
 
 Decided on 2026-12-29, replaces the manual command of 2026-12-28: whatever reaches `main` goes online by itself after all tests.
 
-- Flow: an issue on GitHub, a branch for it (`12-short-name`), a pull request into the release branch (`release/0.2`). When the version is done, a pull request leads from the release branch to `main`. Its description lists the issues with "Closes #12", GitHub only closes them on a merge into `main`
+- Flow: an issue on GitHub, a branch for it (`12-short-name`), a pull request into the release branch (`release/0.3`). When the version is done, a pull request leads from the release branch to `main`. Its description lists the issues with "Closes #12", GitHub only closes them on a merge into `main`
 - Every pull request runs all tests (`.github/workflows/checks.yml`): version and notes, web app in Edge (`web-test.mjs`), Android build, and the APK in the Android emulator with real taps (`android-test.mjs`). For a release it is installed over the last published version. Only the release branch of a new version may go to `main`
 - Exception (2026-12-29): a pull request that only touches `README.md`, `CLAUDE.md`, `LICENSE`, `docs/` or `.github/workflows/` may go straight into `main` after all tests. It needs no version number and starts no release, because nothing in the app changes. Afterwards merge `main` into the current release branch. The list is in both workflows
 - Merge into `main` (`release.yml`): all tests again, then the web app to Cloudflare, then the release `v0.2` with APK, source code and update notes. If something fails, the rest does not follow

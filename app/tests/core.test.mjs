@@ -88,6 +88,7 @@ test('saving reports whether it worked and keeps everything', () => {
   store.setState({ ...state, hist: [] });
   assert.equal(store.state.hist.length, 0); // replacing everything reaches the other modules too
 });
+test('data without a stored language stays German', () => assert.equal(settings.lang, 'de'));
 test('reminds of the export after 5 workouts and 30 days', () => {
   const before = store.state.hist, days = L => { store.state.hist = L.map(n => ({ id: 'w' + n, d: daysAgo(n), dur: 1, items: [] })); };
   const n = () => backupReminder()?.n ?? null;
