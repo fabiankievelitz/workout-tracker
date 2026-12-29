@@ -2,14 +2,14 @@ import { PAGES } from '../ui/registry.js';
 import { GROUPS, MUSCLE_TREE } from '../data/muscles.js';
 import { GEAR, GEAR_NAMES } from '../data/equipment.js';
 import { EN, LOCALE } from '../core/language.js';
-import { parseDate, escapeHtml, formatDate, workoutCount } from '../core/format.js';
+import { parseDate, escapeHtml, formatDate, workoutCount, setCount } from '../core/format.js';
 import { MAX_NAME } from '../core/limits.js';
 import { state, save } from '../core/store.js';
 import { allExercises, visibleExercises, isOwn, exercise, baseId } from '../core/exercises.js';
 import { formatSet } from '../core/sets.js';
 import { lastSession } from '../core/stats.js';
 import { effort, datedItems } from '../core/muscle-load.js';
-import { weekWorkouts, suggestExercises, recommend, QUICK_SETS } from '../core/week.js';
+import { weekWorkouts, suggestExercises, recommend } from '../core/week.js';
 import { findPlan, planItems, findTemplate } from '../core/plans.js';
 import { addItem } from '../core/workout.js';
 import { foldText, matchExercise } from '../core/search.js';
@@ -42,23 +42,18 @@ const pickRow = (e, text, n) => {
   return `<div class="li">${thumbButton(e)}<button class="grow" data-a="tog:${e.id}${n ? ':' + n : ''}" aria-pressed="${on}"><b>${escapeHtml(e.n)}</b><br><span class="sm mut">${text}</span></button>${on ? `<span style="color:var(--ac)">${CHECK_ICON}</span>` : ''}</div>`;
 };
 const pickSection = (title, rows) => (rows.length ? `<h2 style="margin:14px 0 4px">${title}</h2>${rows.join('')}` : '');
-/* Suggestions at the top of the selection: in a workout the essentials it lacks and quick ones for the last 7 days, in a plan or template what it lacks */
+/* Suggestions at the top of the selection: in a workout what fits it and the last 7 days, in a plan or template what it lacks */
 export function suggestedPicks() {
   const p = view.stack.at(-1);
   if (!p || p.swap != null || (!p.tag && (!state.w || state.w.edit))) return '';
   const week = () => weekWorkouts().flatMap(datedItems);
   if (!p.tag) {
     if (!state.hist.length && !state.w.items.length) return '';
-    const { main, quick } = recommend(week(), state.w.items);
-    return (
-      pickSection(
-        'Das Wichtigste',
-        main.map(x => pickRow(x.e, `<span>${x.n}</span>`)),
-      ) +
-      pickSection(
-        `Kurz dazu, je ${QUICK_SETS} Sätze`,
-        quick.map(x => pickRow(x.e, muscleList(x.m), QUICK_SETS)),
-      )
+    return pickSection(
+      'Passt zu deiner Woche',
+      recommend(week(), state.w.items).map(x =>
+        pickRow(x.e, (x.n ? `<span>${setCount(x.n)}</span> · ` : '') + muscleList(x.m), x.n),
+      ),
     );
   }
   const vl = p.tag[0] == 'vl',

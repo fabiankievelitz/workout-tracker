@@ -14,7 +14,7 @@ const { exercise } = await core('exercises'), store = await core('store'), { sta
 const { oneRepMax, volumeOfSet, records } = await core('stats'), workout = await core('workout');
 const { platesFor } = await core('equipment'), { planImport } = await core('strong-import');
 const { planRestore, backupReminder } = await core('backup'), { matchExercise } = await core('search'), { effort } = await core('muscle-load');
-const { recommend } = await core('week'), { GEAR } = await import('../../prototype/js/data/equipment.js');
+const { recommend, exerciseSize } = await core('week');
 const { settings } = await core('settings'), { daysAgo } = await core('format');
 const bench = exercise('bank'), pullUp = exercise('klimm');
 const near = (a, b) => assert.ok(Math.abs(a - b) < 0.01, `${a} instead of ${b}`);
@@ -89,16 +89,19 @@ test('saving reports whether it worked and keeps everything', () => {
   store.setState({ ...state, hist: [] });
   assert.equal(store.state.hist.length, 0); // replacing everything reaches the other modules too
 });
-test('recommends the essentials a workout lacks, then quick extras', () => {
-  const ids = L => L.map(x => x.e.id), bench = [{ e: 'bank', sets: [set(80, 8)] }], covered = (e, m) => exercise(e).P.some(x => m.includes(x));
-  const start = recommend([], []), later = recommend([], bench);
-  assert.deepEqual(start.main.map(x => x.n).sort(), ['Beine', 'Drückübung', 'Rumpf', 'Zugübung']);
-  assert.deepEqual(start.quick, []);
-  assert.ok(!later.main.some(x => x.n == 'Drückübung') && later.main.length == 2 && later.quick.length == 2);
-  assert.ok(![...ids(later.main), ...ids(later.quick)].includes('bank'));
-  assert.ok(!later.quick.some(x => GEAR[x.e.id]?.includes('lh') || (later.main.some(y => y.n == 'Beine') && covered(x.e.id, ['rf', 'gm']))));
+test('size of an exercise: many and large muscles count more', () => {
+  const [squat, bench, pullUps, legExtension, curl] = ['knie', 'bank', 'klimm', 'strecker', 'curl'].map(id => exerciseSize(exercise(id)));
+  assert.ok(squat > bench && bench > pullUps && bench > legExtension && legExtension > curl);
 });
-test('a quick extra comes with two sets, otherwise as many as usual', () => {
+test('recommends large exercises at the start, small ones with 2 sets toward the end', () => {
+  const size = L => L.reduce((a, x) => a + exerciseSize(x.e), 0) / L.length, item = (e, n) => ({ e, sets: Array(n).fill(set(80, 8)) });
+  const start = recommend([], []), end = recommend([], [item('bank', 8), item('rudern', 8)]);
+  assert.deepEqual([start.length, end.length], [4, 4]);
+  assert.ok(size(start) > 1.5 * size(end));
+  assert.ok(start.every(x => !x.n) && end.every(x => x.n == 2));
+  assert.ok(!end.some(x => ['bank', 'rudern'].includes(x.e.id)));
+});
+test('adds an exercise with the given number of sets, otherwise as many as usual', () => {
   store.state.w = { t: Date.now(), items: [], act: 0 }; // an earlier test replaced the state
   workout.addItem('bank', 2); workout.addItem('bank');
   assert.deepEqual(store.state.w.items.map(i => i.sets.length), [2, 3]);

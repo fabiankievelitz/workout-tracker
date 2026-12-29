@@ -5,7 +5,7 @@ The top section is the version of the current code. The number is written only h
 ## 0.3
 
 - New installations start in the language of the phone: German on German phones, English on all others. If you already use the app, your language stays
-- Recommendations when adding an exercise: first the essentials your workout still lacks (push, pull, legs, core), then quick extras for gaps in your week, added with 2 sets
+- Better recommendations when adding an exercise: large exercises first, toward the end of the workout small ones for gaps in your week, with 2 sets
 
 ## 0.2
 

@@ -1,10 +1,11 @@
-import { SHARES, MUSCLE_TREE } from '../data/muscles.js';
+import { SHARES, MUSCLE_TREE, MUSCLE_VOLUME } from '../data/muscles.js';
 import { GEAR } from '../data/equipment.js';
 import { HARD_EXERCISES } from '../data/plans.js';
 import { daysAgo, parseDate, formatDate, clone } from './format.js';
 import { state } from './store.js';
 import { allExercises, exercise, hasLoad, baseId } from './exercises.js';
-import { effort, datedItems, weightedSets } from './muscle-load.js';
+import { BEST_DAYS, effort, datedItems, weightedSets } from './muscle-load.js';
+import { countSets } from './stats.js';
 import { doneItems } from './workout.js';
 
 /* state.pl = plans {id, n name, w workouts per week, t:[{id, n, items:[{e exercise, n sets}]}]}. state.vl = templates, single workouts in the same form as in a plan. findPlan('vl') wraps them so that editing and starting work the same for both. state.akt = plan on the training page.
@@ -141,59 +142,76 @@ export function suggestExercises(o, n = 3, except = []) {
   }
   return R;
 }
-/* What a workout should cover. An exercise covers what its main muscles belong to */
-export const ESSENTIALS = [
-  { n: 'Drückübung', m: ['bo', 'bm', 'bu', 'dv'] },
-  { n: 'Zugübung', m: ['lat', 'tmj', 'tm'] },
-  { n: 'Beine', m: ['rf', 'vl', 'vm', 'bf', 'se', 'gm', 'gd'] },
-  { n: 'Rumpf', m: ['ao', 'au', 'obl'] },
-];
-const covers = (e, x) => !!e.P?.some(m => x.m.includes(m));
-/* Quick to add: no barbell to load and no warming up */
-const isQuick = e => !(GEAR[baseId(e.id)] || [e.k]).includes('lh');
-export const QUICK_SETS = 2;
-/* Recommendations while adding to a workout: first one exercise for each essential it lacks, then quick ones for gaps of the last 7 days.
- past = sets of the week, items = exercises of this workout. Together at most four */
-export function recommend(past, items) {
-  const used = items.map(i => baseId(i.e)),
-    inWorkout = used.map(exercise).filter(Boolean),
+/* Weight of a muscle: cube root of its volume. With the volume itself the legs would always win, and one large muscle (leg extension)
+ would count more than several smaller ones (bench press). Parts share the weight of their muscle */
+const MUSCLE_WEIGHT = Object.fromEntries(
+  WEEK_MUSCLES.flatMap(x => {
+    const v = Math.cbrt(x.m.reduce((a, m) => a + MUSCLE_VOLUME[m], 0));
+    return x.m.map(m => [m, v / x.m.length]);
+  }),
+);
+const shares = e =>
+  [
+    [e.P, SHARES.p],
+    [e.Q, SHARES.q],
+    [e.T, SHARES.t],
+  ].flatMap(([l, f]) => (l || []).filter(m => MUSCLE_WEIGHT[m]).map(m => [m, f]));
+/* Size of an exercise: how much muscle works, each with its share. Many and large muscles make it high, so a squat is far above a curl */
+export const exerciseSize = e => shares(e).reduce((a, [m, f]) => a + f * MUSCLE_WEIGHT[m], 0);
+export const SHORT_SETS = 2;
+/* Recommendations while adding to a workout. past = sets of the week, items = exercises of this workout.
+ Score = what of the exercise is still open this week / size ^ late. late grows with the sets of this workout: at the start large exercises win,
+ toward the end small ones that fill a gap. Exercises you do often count up to double. From half a usual workout on only 2 sets are added */
+export function recommend(past, items, n = 4) {
+  const o = effort([...past, ...items]),
+    open = Object.fromEntries(
+      Object.keys(MUSCLE_WEIGHT).map(m => [m, Math.max(0, 1 - (o[m] ? weightedSets(o[m]) : 0) / WEEK_FULL)]),
+    ),
+    close = e => shares(e).forEach(([m, f]) => (open[m] *= 1 - f)),
+    used = new Set(items.map(i => baseId(i.e))),
     times = {},
-    from = daysAgo(90),
-    plan = [...past, ...items],
-    main = [],
-    quick = [];
-  state.hist.forEach(h => h.d >= from && h.items.forEach(i => (times[baseId(i.e)] = (times[baseId(i.e)] || 0) + 1)));
-  const known = e => times[e.id] > 0,
-    add = (e, n) => plan.push({ e: e.id, sets: Array(n).fill({ k: 'a' }) }),
-    amount = x => {
-      const o = effort(plan);
-      return x.m.reduce((a, m) => a + (o[m] ? weightedSets(o[m]) : 0), 0) / x.m.length;
-    };
-  ESSENTIALS.filter(x => !inWorkout.some(e => covers(e, x)))
-    .map(x => ({ x, v: amount(x) }))
-    .sort((a, b) => a.v - b.v)
-    .slice(0, items.length ? 2 : 4)
-    .forEach(({ x }) => {
-      if (main.some(y => covers(y.e, x))) return;
-      const L = suggestions(effort(plan), used).filter(y => covers(y.e, x)),
-        /* The usual ones first, among them what helps the week most */
-        best = L.map(y => ({ ...y, p: (0.5 + y.p) * (1 + Math.min(5, times[y.e.id] || 0)) })).sort(
-          (a, b) => b.p - a.p,
-        )[0];
-      if (!best) return;
-      main.push({ e: best.e, n: x.n });
-      add(best.e, 3);
-    });
-  /* What stands above as an essential is not repeated as a quick one */
-  const shown = ESSENTIALS.filter(x => main.some(y => covers(y.e, x)));
-  while (items.length && main.length + quick.length < 4) {
-    const L = suggestions(effort(plan), [...used, ...main.map(x => x.e.id), ...quick.map(x => x.e.id)]).filter(
-        y => y.p > 0.2 && isQuick(y.e) && !shown.some(x => covers(y.e, x)),
-      ),
-      best = L.find(y => known(y.e)) || L[0];
+    from = daysAgo(BEST_DAYS),
+    usual = state.hist
+      .slice(-10)
+      .map(countSets)
+      .sort((a, b) => a - b),
+    done = items.reduce((a, i) => a + i.sets.filter(s => s.k != 'w').length, 0) / (usual[usual.length >> 1] || 15),
+    late = 1.5 * Math.min(1, done),
+    R = [];
+  state.hist.forEach(h => {
+    if (h.d >= from) new Set(h.items.map(i => baseId(i.e))).forEach(id => (times[id] = (times[id] || 0) + 1));
+  });
+  items.forEach(i => close(exercise(i.e)));
+  const L = allExercises().filter(
+    e =>
+      !e.weg &&
+      hasLoad(e) &&
+      e.P?.length &&
+      !['Mobilität', 'Athletik', 'Cardio'].includes(e.g) &&
+      !used.has(e.id) &&
+      (times[e.id] || !HARD_EXERCISES.has(e.id)),
+  );
+  while (R.length < n) {
+    let best,
+      top = 0;
+    for (const e of L) {
+      const size = exerciseSize(e),
+        gain = shares(e).reduce((a, [m, f]) => a + f * MUSCLE_WEIGHT[m] * open[m], 0),
+        p = (gain / size ** late) * (1 + Math.min(5, times[e.id] || 0) / 5);
+      if (gain > 0.2 * size && p > top && !R.some(x => x.e == e)) [best, top] = [e, p];
+    }
     if (!best) break;
-    quick.push({ e: best.e, m: best.m() });
-    add(best.e, QUICK_SETS);
+    const gain = x => shares(best).reduce((a, [m, f]) => a + (x.m.includes(m) ? f * MUSCLE_WEIGHT[m] * open[m] : 0), 0);
+    R.push({
+      e: best,
+      m: WEEK_MUSCLES.map(x => ({ n: x.n, v: gain(x) }))
+        .filter(x => x.v > 0)
+        .sort((a, b) => b.v - a.v)
+        .slice(0, 3)
+        .map(x => x.n),
+      n: done < 0.5 ? 0 : SHORT_SETS,
+    });
+    close(best);
   }
-  return { main, quick };
+  return R;
 }
