@@ -1,7 +1,7 @@
 export const view = {
   tab: 'train',
   stack: [],
-  picked: new Set(),
+  picked: new Map() /* exercise: number of sets, 0 = as last time */,
   query: '',
   group: '',
   metric: {},

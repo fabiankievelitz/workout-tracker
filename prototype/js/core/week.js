@@ -1,9 +1,9 @@
 import { SHARES, MUSCLE_TREE } from '../data/muscles.js';
 import { GEAR } from '../data/equipment.js';
 import { HARD_EXERCISES } from '../data/plans.js';
-import { daysAgo, parseDate, formatDate } from './format.js';
+import { daysAgo, parseDate, formatDate, clone } from './format.js';
 import { state } from './store.js';
-import { allExercises, hasLoad, baseId } from './exercises.js';
+import { allExercises, exercise, hasLoad, baseId } from './exercises.js';
 import { effort, datedItems, weightedSets } from './muscle-load.js';
 import { doneItems } from './workout.js';
 
@@ -81,7 +81,8 @@ export const rangeLabel = x => {
     f = d => formatDate(d, { day: 'numeric', month: 'short', ...(j && { year: 'numeric' }) });
   return `${f(x.von)} bis ${f(x.bis)}`;
 };
-export function suggestExercises(o, n = 3, except = []) {
+/* Exercises by how much they fill the gaps in o, the best first. m() = the muscles it helps */
+function suggestions(o, except = []) {
   const W = new Set(state.hist.flatMap(h => h.items.map(i => baseId(i.e)))),
     gearOf = e => GEAR[e.id] || [e.k],
     G = new Set(
@@ -90,12 +91,12 @@ export function suggestExercises(o, n = 3, except = []) {
         .flatMap(gearOf),
     ),
     c = {},
-    z = {},
-    R = [];
+    z = {};
   for (const m in o) c[m] = weightedSets(o[m]);
   WEEK_MUSCLES.forEach(x => x.m.forEach(m => (z[m] = 1 / x.m.length)));
   const gap = m => (z[m] ? z[m] * Math.max(0, 1 - (c[m] || 0) / WEEK_SHORT) : 0);
-  const L = allExercises().filter(
+  return allExercises()
+    .filter(
       e =>
         !e.weg &&
         hasLoad(e) &&
@@ -103,34 +104,96 @@ export function suggestExercises(o, n = 3, except = []) {
         !['Mobilität', 'Athletik', 'Cardio'].includes(e.g) &&
         !except.includes(e.id) &&
         (W.has(e.id) || !HARD_EXERCISES.has(e.id)),
-    ),
-    st = e => [
-      [e.P, SHARES.p],
-      [e.Q, SHARES.q],
-      [e.T, SHARES.t],
-    ];
-  while (R.length < n) {
-    let b = null,
-      bp = 0.2;
-    for (const e of L) {
-      if (R.some(x => x.e == e)) continue;
+    )
+    .map(e => {
       let p = 0;
-      st(e).forEach(([l, f]) => (l || []).forEach(m => (p += f * gap(m))));
+      [
+        [e.P, SHARES.p],
+        [e.Q, SHARES.q],
+        [e.T, SHARES.t],
+      ].forEach(([l, f]) => (l || []).forEach(m => (p += f * gap(m))));
       p -= 0.3 * e.P.filter(m => c[m] > WEEK_FULL).length;
       p *= (W.has(e.id) ? 1.3 : 1) * (gearOf(e).some(k => G.has(k)) ? 1.15 : 1);
-      if (p > bp) {
-        b = e;
-        bp = p;
-      }
-    }
-    if (!b) break;
-    R.push({
-      e: b,
-      m: WEEK_MUSCLES.filter(x => x.m.some(m => [...b.P, ...(b.Q || [])].includes(m) && gap(m) > 0))
-        .slice(0, 3)
-        .map(x => x.n),
-    });
-    st(b).forEach(([l, f]) => (l || []).forEach(m => (c[m] = (c[m] || 0) + 3 * f)));
+      return {
+        e,
+        p,
+        m: () =>
+          WEEK_MUSCLES.filter(x => x.m.some(m => [...e.P, ...(e.Q || [])].includes(m) && gap(m) > 0))
+            .slice(0, 3)
+            .map(x => x.n),
+      };
+    })
+    .sort((a, b) => b.p - a.p);
+}
+/* n exercises for the gaps in o, each counted with 3 sets before the next is chosen */
+export function suggestExercises(o, n = 3, except = []) {
+  const R = [],
+    sum = clone(o);
+  while (R.length < n) {
+    const b = suggestions(sum, [...except, ...R.map(x => x.e.id)])[0];
+    if (!(b?.p > 0.2)) break;
+    R.push({ e: b.e, m: b.m() });
+    [
+      [b.e.P, 'p'],
+      [b.e.Q, 'q'],
+      [b.e.T, 't'],
+    ].forEach(([l, k]) => (l || []).forEach(m => ((sum[m] ??= { p: 0, q: 0, t: 0 })[k] += 3)));
   }
   return R;
+}
+/* What a workout should cover. An exercise covers what its main muscles belong to */
+export const ESSENTIALS = [
+  { n: 'Drückübung', m: ['bo', 'bm', 'bu', 'dv'] },
+  { n: 'Zugübung', m: ['lat', 'tmj', 'tm'] },
+  { n: 'Beine', m: ['rf', 'vl', 'vm', 'bf', 'se', 'gm', 'gd'] },
+  { n: 'Rumpf', m: ['ao', 'au', 'obl'] },
+];
+const covers = (e, x) => !!e.P?.some(m => x.m.includes(m));
+/* Quick to add: no barbell to load and no warming up */
+const isQuick = e => !(GEAR[baseId(e.id)] || [e.k]).includes('lh');
+export const QUICK_SETS = 2;
+/* Recommendations while adding to a workout: first one exercise for each essential it lacks, then quick ones for gaps of the last 7 days.
+ past = sets of the week, items = exercises of this workout. Together at most four */
+export function recommend(past, items) {
+  const used = items.map(i => baseId(i.e)),
+    inWorkout = used.map(exercise).filter(Boolean),
+    times = {},
+    from = daysAgo(90),
+    plan = [...past, ...items],
+    main = [],
+    quick = [];
+  state.hist.forEach(h => h.d >= from && h.items.forEach(i => (times[baseId(i.e)] = (times[baseId(i.e)] || 0) + 1)));
+  const known = e => times[e.id] > 0,
+    add = (e, n) => plan.push({ e: e.id, sets: Array(n).fill({ k: 'a' }) }),
+    amount = x => {
+      const o = effort(plan);
+      return x.m.reduce((a, m) => a + (o[m] ? weightedSets(o[m]) : 0), 0) / x.m.length;
+    };
+  ESSENTIALS.filter(x => !inWorkout.some(e => covers(e, x)))
+    .map(x => ({ x, v: amount(x) }))
+    .sort((a, b) => a.v - b.v)
+    .slice(0, items.length ? 2 : 4)
+    .forEach(({ x }) => {
+      if (main.some(y => covers(y.e, x))) return;
+      const L = suggestions(effort(plan), used).filter(y => covers(y.e, x)),
+        /* The usual ones first, among them what helps the week most */
+        best = L.map(y => ({ ...y, p: (0.5 + y.p) * (1 + Math.min(5, times[y.e.id] || 0)) })).sort(
+          (a, b) => b.p - a.p,
+        )[0];
+      if (!best) return;
+      main.push({ e: best.e, n: x.n });
+      add(best.e, 3);
+    });
+  /* What stands above as an essential is not repeated as a quick one */
+  const shown = ESSENTIALS.filter(x => main.some(y => covers(y.e, x)));
+  while (items.length && main.length + quick.length < 4) {
+    const L = suggestions(effort(plan), [...used, ...main.map(x => x.e.id), ...quick.map(x => x.e.id)]).filter(
+        y => y.p > 0.2 && isQuick(y.e) && !shown.some(x => covers(y.e, x)),
+      ),
+      best = L.find(y => known(y.e)) || L[0];
+    if (!best) break;
+    quick.push({ e: best.e, m: best.m() });
+    add(best.e, QUICK_SETS);
+  }
+  return { main, quick };
 }

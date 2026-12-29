@@ -234,7 +234,8 @@ Decided and **implemented in the prototype** on 2026-12-29 (branch `wochenplan`)
 - Every plan shows the muscles per week, what falls short and matching exercises that one tap adds to the shortest workout
 - Four ready-made plans to take over and adapt (`READY_PLANS`). Chosen so that no large muscle falls below 5 sets. Put together with AI, not reviewed by trainers
 - Stored workouts: "Repeat" starts it again with the last values, "As template" stores it as a template or adds it to a plan
-- Suggestions in the exercise picker as long as nothing is searched or filtered: up to three exercises for what is missing in the last 7 days including this workout. Known exercises and equipment first, hard body weight exercises (`HARD_EXERCISES`) only if you already do them
+- Suggestions in the exercise picker as long as nothing is searched or filtered. For templates and plans: up to three exercises for what is missing. Known exercises and equipment first, hard body weight exercises (`HARD_EXERCISES`) only if you already do them
+- In a running workout the suggestions have two parts (0.3, 2026-12-30), at most four rows together. "Essentials": one exercise for each of push, pull, legs and core that the workout lacks (`ESSENTIALS`), your usual ones first; all four in an empty workout, then two at a time. "Quick extras": for gaps of the last 7 days, no barbell, preferably known, nothing that already stands above, added with 2 sets (`QUICK_SETS`). Deliberately only in the picker: nothing about it appears on the workout screen
 - Plans and templates are part of export and import. "Delete everything" keeps them, like custom exercises
 
 ## Plates, notes, pounds

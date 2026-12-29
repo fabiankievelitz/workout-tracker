@@ -9,7 +9,7 @@ import { allExercises, visibleExercises, isOwn, exercise, baseId } from '../core
 import { formatSet } from '../core/sets.js';
 import { lastSession } from '../core/stats.js';
 import { effort, datedItems } from '../core/muscle-load.js';
-import { weekWorkouts, suggestExercises } from '../core/week.js';
+import { weekWorkouts, suggestExercises, recommend, QUICK_SETS } from '../core/week.js';
 import { findPlan, planItems, findTemplate } from '../core/plans.js';
 import { addItem } from '../core/workout.js';
 import { foldText, matchExercise } from '../core/search.js';
@@ -37,33 +37,42 @@ export const DONE_FILTERS = [
   ['nein', 'Noch nie'],
   ['own', 'Eigene Übungen'],
 ];
-/* Suggestions at the top of the selection: in a workout based on the last 7 days, in a plan on what it lacks */
+const pickRow = (e, text, n) => {
+  const on = view.picked.has(e.id);
+  return `<div class="li">${thumbButton(e)}<button class="grow" data-a="tog:${e.id}${n ? ':' + n : ''}" aria-pressed="${on}"><b>${escapeHtml(e.n)}</b><br><span class="sm mut">${text}</span></button>${on ? `<span style="color:var(--ac)">${CHECK_ICON}</span>` : ''}</div>`;
+};
+const pickSection = (title, rows) => (rows.length ? `<h2 style="margin:14px 0 4px">${title}</h2>${rows.join('')}` : '');
+/* Suggestions at the top of the selection: in a workout the essentials it lacks and quick ones for the last 7 days, in a plan or template what it lacks */
 export function suggestedPicks() {
   const p = view.stack.at(-1);
   if (!p || p.swap != null || (!p.tag && (!state.w || state.w.edit))) return '';
-  const vl = p.tag?.[0] == 'vl',
-    I =
-      p.tag && !vl
-        ? planItems(findPlan(p.tag[0]))
-        : weekWorkouts()
-            .flatMap(datedItems)
-            .concat(vl ? planItems({ w: 1, t: [findTemplate(...p.tag)] }) : state.w.items),
-    o = effort(I),
-    da = vl ? findTemplate(...p.tag).items : p.tag ? findPlan(p.tag[0]).t.flatMap(t => t.items) : state.w.items;
+  const week = () => weekWorkouts().flatMap(datedItems);
+  if (!p.tag) {
+    if (!state.hist.length && !state.w.items.length) return '';
+    const { main, quick } = recommend(week(), state.w.items);
+    return (
+      pickSection(
+        'Das Wichtigste',
+        main.map(x => pickRow(x.e, `<span>${x.n}</span>`)),
+      ) +
+      pickSection(
+        `Kurz dazu, je ${QUICK_SETS} Sätze`,
+        quick.map(x => pickRow(x.e, muscleList(x.m), QUICK_SETS)),
+      )
+    );
+  }
+  const vl = p.tag[0] == 'vl',
+    o = effort(vl ? week().concat(planItems({ w: 1, t: [findTemplate(...p.tag)] })) : planItems(findPlan(p.tag[0]))),
+    da = vl ? findTemplate(...p.tag).items : findPlan(p.tag[0]).t.flatMap(t => t.items);
   if (!Object.keys(o).length) return '';
-  const V = suggestExercises(
-    o,
-    3,
-    da.map(i => baseId(i.e)),
+  return pickSection(
+    vl ? 'Passt zu deiner Woche' : 'Fehlt in deinem Plan',
+    suggestExercises(
+      o,
+      3,
+      da.map(i => baseId(i.e)),
+    ).map(x => pickRow(x.e, muscleList(x.m))),
   );
-  return V.length
-    ? `<h2 style="margin:14px 0 4px">${p.tag && !vl ? 'Fehlt in deinem Plan' : 'Passt zu deiner Woche'}</h2>${V.map(
-        ({ e, m }) => {
-          const on = view.picked.has(e.id);
-          return `<div class="li">${thumbButton(e)}<button class="grow" data-a="tog:${e.id}" aria-pressed="${on}"><b>${escapeHtml(e.n)}</b><br><span class="sm mut">${muscleList(m)}</span></button>${on ? `<span style="color:var(--ac)">${CHECK_ICON}</span>` : ''}${button('info:' + e.id, 'Info', 'txt')}</div>`;
-        },
-      ).join('')}`
-    : '';
 }
 /* Chosen muscle of the group and its strands */
 export const muscleBranch = () =>
@@ -259,14 +268,14 @@ Object.assign(ACTIONS, {
     clearSearch();
     openDialog('pick');
   },
-  tog: id => {
+  tog: (id, n) => {
     const z = view.stack.at(-1)?.swap;
     if (z != null) {
       closeDialogs();
       swapEx(z, id);
       return;
     }
-    view.picked.has(id) ? view.picked.delete(id) : view.picked.add(id);
+    view.picked.has(id) ? view.picked.delete(id) : view.picked.set(id, +n || 0);
     const y = dialogEl.querySelector('.db').scrollTop;
     renderDialog();
     dialogEl.querySelector('.db').scrollTop = y;
@@ -274,14 +283,14 @@ Object.assign(ACTIONS, {
   addpick: () => {
     const z = view.stack.at(-1).tag;
     if (z) {
-      findTemplate(...z).items.push(...[...view.picked].map(e => ({ e, n: exercise(e).t == 'cardio' ? 1 : 3 })));
+      findTemplate(...z).items.push(...[...view.picked.keys()].map(e => ({ e, n: exercise(e).t == 'cardio' ? 1 : 3 })));
       view.picked.clear();
       view.stack.pop();
       refreshPlan();
       return;
     }
     const n = state.w.items.length;
-    view.picked.forEach(addItem);
+    view.picked.forEach((sets, id) => addItem(id, sets));
     view.picked.clear();
     if (state.w.edit && state.w.items.length > n) state.w.act = n;
     closeDialogs();

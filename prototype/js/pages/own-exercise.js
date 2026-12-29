@@ -96,7 +96,7 @@ Object.assign(ACTIONS, {
     state.own.push({ id, n, g: $('#ng').value, k: $('#nk').value, t, uni, z: z0, st: 2.5, tips: [], v: [] });
     clearSearch();
     const z = view.stack.at(-2)?.swap;
-    if (((state.w && view.tab == 'train') || view.stack.at(-2)?.tag) && z == null) view.picked.add(id);
+    if (((state.w && view.tab == 'train') || view.stack.at(-2)?.tag) && z == null) view.picked.set(id, 0);
     backDialog();
     if (z != null) ACTIONS.tog(id);
     else render();
