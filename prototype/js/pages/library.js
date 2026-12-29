@@ -39,7 +39,7 @@ export const DONE_FILTERS = [
 ];
 const pickRow = (e, text, n) => {
   const on = view.picked.has(e.id);
-  return `<div class="li">${thumbButton(e)}<button class="grow" data-a="tog:${e.id}${n ? ':' + n : ''}" aria-pressed="${on}"><b>${escapeHtml(e.n)}</b><br><span class="sm mut">${text}</span></button>${on ? `<span style="color:var(--ac)">${CHECK_ICON}</span>` : ''}</div>`;
+  return `<div class="li">${thumbButton(e)}<button class="grow" data-a="tog:${e.id}${n ? ':' + n : ''}" aria-pressed="${on}"><b>${escapeHtml(e.n)}</b><br><span class="sm mut">${text}</span></button>${on ? `<span style="color:var(--ac)">${CHECK_ICON}</span>` : ''}${button('info:' + e.id, 'Info', 'txt')}</div>`;
 };
 const pickSection = (title, rows) => (rows.length ? `<h2 style="margin:14px 0 4px">${title}</h2>${rows.join('')}` : '');
 /* Suggestions at the top of the selection: in a workout what fits it and the last 7 days, in a plan or template what it lacks */
