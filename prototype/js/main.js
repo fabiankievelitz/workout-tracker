@@ -1,31 +1,110 @@
-import { ENGLISH } from './data/english.js';
-import { ANTEIL, EX, ex0 } from './data/exercises.js';
+import './data/strong-names.js';
+import { ex0 } from './data/exercises.js';
 import { ANT, GR, MB, ST } from './data/muscles.js';
-import { GER, GRT, KBU, MBU } from './data/equipment.js';
-import { KIND, MESS, TYPES } from './data/labels.js';
-import { FERTIG, FV0, SCHWER } from './data/plans.js';
+import { GER, GRT } from './data/equipment.js';
+import { MESS, TYPES } from './data/labels.js';
+import { FERTIG, FV0 } from './data/plans.js';
 import { FAM, STEIG, STUFE } from './data/progressions.js';
-import { IMPN, IMPR, KURZ } from './data/strong-names.js';
 import { NEU, VERSION } from './data/release.js';
+import { ein } from './core/settings.js';
+import { DZ, EN, LOC, deutsch } from './core/language.js';
+import { ago, clone, day, esc, fd, iso, mmss, nS, nW, nachTag, neuId, num, prTxt } from './core/format.js';
+import { KG, LB, aus, kz, mu, mz, rein, sgn, signed, umSt } from './core/units.js';
+import { NMAX, NOTL, SMAX } from './core/limits.js';
+import { beiSpeichern, KEYD, S, defekt, rest, save, setDefekt, setRest, setS, zurueck } from './core/store.js';
+import { HALT, all, alle, anteil, benutzt, eigen, ex, kannHalten, load, mal, ohne } from './core/exercises.js';
+import {
+  artSatz,
+  brief,
+  bs,
+  columns,
+  eachKg,
+  exI,
+  fields,
+  fmt,
+  kannUni,
+  loadSig,
+  mit,
+  mitUni,
+  mkSet,
+  nextField,
+  pur,
+  seitenT,
+  seitenW,
+  setName,
+  whole,
+  zahlF,
+  zwei,
+} from './core/sets.js';
+import {
+  PER,
+  bestSet,
+  dMets,
+  dNum,
+  dTop,
+  last,
+  lastE,
+  mitteln,
+  ohneKg,
+  perL,
+  prZahl,
+  prs,
+  sess,
+  setsN,
+  vol,
+} from './core/stats.js';
+import { VOLL, effort, kgT, mitD, nachV, vBest, vT, wm } from './core/muscle-load.js';
+import { ART, PLATTEN, hab, hatSch, naechst, rundG, scheiben, stange, vorrat } from './core/equipment.js';
+import {
+  KURZW,
+  SPAN,
+  SPL,
+  VOLLW,
+  WM,
+  alter,
+  fehltM,
+  gruppen,
+  inWoche,
+  kurz,
+  raum,
+  tage,
+  vonBis,
+  vorschlag,
+  woche,
+  wochen,
+} from './core/week.js';
+import { dran, fvId, plan, planE, planItems, tagV, zahlW } from './core/plans.js';
+import {
+  addItem,
+  blocks,
+  canRir,
+  closed,
+  dauer,
+  doneItems,
+  doneN,
+  editItem,
+  editNeu,
+  editSets,
+  group,
+  haltS,
+  notizZu,
+  openS,
+  pause,
+  prev,
+  reorder,
+  restSec,
+  rirNeu,
+  spaet,
+  suggest,
+  tidy,
+  zuviel,
+} from './core/workout.js';
+import { IMPM, impOpt, impPlan, lange } from './core/strong-import.js';
+import { sichPlan } from './core/backup.js';
+import { falten, passt } from './core/search.js';
+import { IOS, LOSE, TIMER } from './core/platform.js';
 
-/* S.set, already read here because numbers and names depend on it. Missing values come from SET0 */
-const SET0 = { bel: 'v', lang: 'de', einheit: 'kg', theme: 'auto', pause: 180, wach: true, glocke: true, impuls: true };
-let ein = { ...SET0 };
-try {
-  Object.assign(ein, JSON.parse(localStorage.getItem('wt-proto-1'))?.set);
-} catch {}
-const EN =
-  ((ein.lang == 'auto' ? (navigator.language || 'de').slice(0, 2) != 'de' : ein.lang == 'en') && ENGLISH) || null;
-const LOC = EN ? 'en-GB' : 'de-DE';
-const DZ = EN ? '.' : ',';
 document.documentElement.lang = EN ? 'en' : 'de';
-if (EN) {
-  EX.forEach(e => {
-    const x = EN.ex[e.id];
-    if (x) Object.assign(e, { al: (e.al || '') + ' ' + e.n, n: x.n, tips: x.tips, v: x.v });
-  });
-  for (const k in ST) ST[k] = EN.t(ST[k]);
-}
 function thema() {
   const r = document.documentElement;
   if (ein.theme == 'auto') delete r.dataset.theme;
@@ -41,148 +120,9 @@ function thema() {
 thema();
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change', thema);
 const $ = s => document.querySelector(s);
-const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
-const num = v => (Math.round(v * 100) / 100).toLocaleString(LOC).replace('-', '−');
-const iso = d =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const day = s => {
-  const [a, b, c] = s.split('-');
-  return new Date(a, b - 1, c);
-};
-const ago = n => {
-  const d = new Date();
-  d.setDate(d.getDate() - n);
-  return iso(d);
-};
-const DF = {};
-const fd = (s, o = { weekday: 'short', day: 'numeric', month: 'short' }) =>
-  (DF[LOC + JSON.stringify(o)] ??= new Intl.DateTimeFormat(LOC, o)).format(day(s));
-const mmss = t => {
-  t = Math.max(0, Math.round(t));
-  return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
-};
-const rnd = (v, s) => Math.round(v / s) * s;
-/* Weights are always kept in kg in the state. aus = for display in the chosen unit, rein = input back to kg, mehr = one step st (in kg) further.
- Pound steps are double the number in lb: 2.5 kg becomes 5 lb. Quarter pounds stay even, also across old roundings to 0.01 kg */
-const LB = ein.einheit == 'lb';
-const KG = LB ? 'lb' : 'kg';
-const PFD = 0.45359237;
-const rein = v => (LB ? Math.round(v * PFD * 1e5) / 1e5 : v);
-const aus = k => {
-  if (!LB || k == null) return k;
-  const x = k / PFD,
-    q = Math.round(x * 4) / 4;
-  return Math.abs(x - q) < 0.0125 ? q : Math.round(x * 10) / 10;
-};
-const umSt = (k, st) => (LB ? rein(aus(k) + st * 2) : k + st);
-const rndK = (v, st) => (LB ? rein(rnd(aus(v), st * 2)) : rnd(v, st));
-const kz = v => num(aus(v));
-const mz = (v, u) => (u == 'kg' ? aus(v) : v);
-const mu = u => (u == 'kg' ? KG : u);
-const all = () => EX.concat(S.own);
-/* Every exercise with reps also exists with holds: id with the ending ~h, inherits everything but has its own history. h on the set = seconds of holding per rep */
-const HALT = new WeakMap();
-const ohne = id => id.replace(/~h$/, '');
-const ex = id => {
-  const b = id && all().find(e => e.id === ohne(id));
-  if (!b || b.id == id) return b;
-  if (!HALT.has(b))
-    HALT.set(
-      b,
-      Object.assign(Object.create(b), { id, n: b.n + ' mit Halten', kurz: b.n, bild: b.bild || b.id, halt: true }),
-    );
-  return HALT.get(b);
-};
-const kannHalten = e => ['wr', 'bw'].includes(e.t) && !e.teile;
-/* Hidden own exercises (weg) are only missing in the selection, workouts and history still know them */
-const benutzt = id =>
-  [...S.hist, S.w, S.w?.park, ...S.pl.flatMap(p => p.t), ...S.vl].some(h => h?.items.some(i => ohne(i.e) == id));
-const alle = () =>
-  all()
-    .filter(e => !e.weg)
-    .concat(
-      [...new Set(S.hist.flatMap(h => h.items.map(i => i.e)))]
-        .filter(id => id.endsWith('~h'))
-        .map(ex)
-        .filter(e => e && !e.weg),
-    );
-const clone = o => JSON.parse(JSON.stringify(o));
-const KEY = 'wt-proto-1';
-/* Do not overwrite unreadable data: the raw text moves to a key of its own and can be saved as a file.
- If even that fails, the old state stays untouched (gesperrt) and the warning about saving is at the top */
-const KEYD = KEY + '-defekt';
-let S;
-let defekt = null;
-let gesperrt = false;
-{
-  let roh = null;
-  try {
-    roh = localStorage.getItem(KEY);
-    S = JSON.parse(roh);
-    if (S && !Array.isArray(S.hist)) throw 0;
-  } catch {
-    S = null;
-    if (roh)
-      try {
-        const alt = localStorage.getItem(KEYD);
-        localStorage.removeItem(KEY);
-        localStorage.setItem(KEYD, alt ? alt + '\n\n' + roh : roh);
-      } catch {
-        gesperrt = true;
-        try {
-          localStorage.setItem(KEY, roh);
-        } catch {}
-      }
-  }
-  try {
-    defekt = localStorage.getItem(KEYD);
-  } catch {}
-}
-const neuS = () => ({ hist: [], own: [], bw: [], gr: [], pl: [], vl: [], rest: {}, w: null });
-S = { ...neuS(), ...S };
-/* Templates used to be plans with a single workout of the same name. Those become templates, H are the workouts that came from them */
-function trennen(o, H) {
-  const V = o.pl.filter(p => p.t.length == 1 && p.n == p.t[0].n);
-  if (!V.length) return o;
-  const ids = new Set(V.map(p => p.id));
-  o.pl = o.pl.filter(p => !ids.has(p.id));
-  o.vl = o.vl.concat(V.map(p => p.t[0]));
-  if (ids.has(o.akt)) o.akt = null;
-  H.forEach(h => {
-    if (h?.pl && ids.has(h.pl[0])) h.pl = ['vl', h.pl[1]];
-  });
-  return o;
-}
-trennen(S, [...S.hist, S.w, S.w?.park]);
-/* Own exercises from earlier know no stabilizing muscles: take them from the exercise they were made from */
-function stufe3(o) {
-  const b = !o.T && o.P?.length && ex0(o.bild);
-  if (b && o.P.join() == b.P.join()) Object.assign(o, { Q: b.Q, T: b.T });
-  return o;
-}
-S.own.forEach(stufe3);
-const nachTag = (a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
-/* Earlier versions brought invented sample data. Only that data had the IDs s…, m1 and c1, own workouts start with w. It is dropped at the start and when reading old exports.
- Its body weight was first stored without a mark (demo), then the value in its place counts */
-const istDemo = h => /^(s\d+|m1|c1)$/.test(h.id);
-if (S.hist.some(istDemo) || S.bw.some(x => x.demo)) {
-  const neu = S.bw.some(x => x.demo),
-    B = [80.6, 80.4, 80.7, 80.9, 81.1, 81, 81.4, 81.3, 81.6];
-  S = { ...S, hist: S.hist.filter(h => !istDemo(h)), bw: S.bw.filter((x, i) => (neu ? !x.demo : x.kg != B[i])) };
-  if (S.w?.edit && istDemo({ id: S.w.edit })) S.w = S.w.park || null;
-}
-const save = () => {
-  S.rst = rest;
-  S.set = ein;
-  let ok = !gesperrt;
-  if (ok)
-    try {
-      localStorage.setItem(KEY, JSON.stringify(S));
-    } catch {
-      ok = false;
-    }
+beiSpeichern(ok => {
   $('#voll').hidden = ok;
-};
+});
 let tab = 'train';
 let stack = [];
 let pick = new Set();
@@ -191,7 +131,6 @@ let grp = '';
 let met = {};
 let month = new Date();
 let sel = null;
-let rest = null;
 let sw = null;
 let pad = null;
 let lastSet = null;
@@ -199,15 +138,7 @@ let undo = null;
 let beeped = false;
 let ac = null;
 month.setDate(1);
-/* In the Android app the system takes over the rest alarm, in the browser the page itself beeps */
-const TIMER = window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins.RestTimer : null;
 let timerEnd = null;
-/* iPhone and iPad: the iPad reports itself as a Mac. LOSE = opened in the browser, not from the Home Screen */
-const IOS =
-  !TIMER &&
-  (/iPhone|iPad|iPod/.test(navigator.userAgent) ||
-    (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1));
-const LOSE = IOS && !navigator.standalone && !matchMedia('(display-mode:standalone)').matches;
 /* Web app: state of loading for use without a network, comes from web-app.mjs. In Safari itself it does not count, the Home Screen loads separately */
 const offl = fertig => {
   const o = window.OFFLINE;
@@ -228,8 +159,6 @@ addEventListener('offlinestand', () =>
     }
   }),
 );
-if (S.rst && S.rst.end > Date.now())
-  rest = S.rst; /* syncTimer sets the alarm again on opening, otherwise it is gone after a hard kill */
 function syncTimer() {
   const end = rest && rest.end > Date.now() ? rest.end : null;
   if (!TIMER || end === timerEnd || (!end && rest)) return;
@@ -257,360 +186,6 @@ async function alarm(frag) {
     }
   } catch {}
 }
-const anteil = e => (e.t == 'bw' && ANTEIL[ohne(e.id)]) || 0;
-/* Left and right separately or together applies per entry, because some machines allow both. Separate is an entry whose sets have values for the right side.
- e.uni is only the default for the next one. exI is the exercise the way this entry was logged */
-const zwei = sets => sets.some(s => s.rR != null || s.sR != null);
-const mitUni = (e, u) => (!!e.uni == !!u ? e : Object.create(e, { uni: { value: +u } }));
-const exI = it => {
-  const e = ex(it.e);
-  return e && it.sets.length ? mitUni(e, zwei(it.sets)) : e;
-};
-const kannUni = e => ['wr', 'bw', 'iso'].includes(e.t) && !e.teile;
-const gleich = s => (s.kgR ?? s.kg) === s.kg && (s.rR ?? s.r) === s.r && (s.sR ?? s.s) === s.s;
-/* Reinterpret an entry: the numbers stay as typed, when separate the right side gets the same ones */
-const seitenW = (e, sets, u) =>
-  sets.forEach(s =>
-    ['kg', e.t == 'iso' ? 's' : 'r'].forEach(f => {
-      if (u) s[f + 'R'] ??= s[f];
-      else delete s[f + 'R'];
-    }),
-  );
-const seitenT = (u, sets, f) =>
-  u
-    ? f
-      ? 'Getrennt, Gewicht halbiert'
-      : 'Links und rechts getrennt'
-    : !sets.every(gleich)
-      ? 'Zusammen geloggt, es gelten die linken Werte'
-      : f
-        ? 'Zusammen, Gewicht verdoppelt'
-        : 'Zusammen geloggt';
-/* Convert to compare entries of both kinds: 15 kg per side are 30 kg together. Not for dumbbells and kettlebells, there the weight of one is given, and not for exercises that are one-sided by nature */
-const UNI0 = new Set(EX.filter(e => e.uni).map(e => e.id));
-const mal = e => {
-  const i = ohne(e.id);
-  return e.t == 'wr' && !UNI0.has(i) && (GER[i] || [e.k || 'ma']).some(k => ['lh', 'ma', 'ka'].includes(k)) ? 2 : 1;
-};
-const artSatz = (e, { kgR, rR, sR, ...s }, u) => {
-  const f = mal(e),
-    k = s.kg;
-  return u
-    ? { ...s, ...(k != null && { kg: k / f, kgR: k / f }), ...(e.t == 'iso' ? { sR: s.s } : { rR: s.r }) }
-    : { ...s, ...(k != null && f > 1 && { kg: k + (kgR ?? k) }) };
-};
-const alsArt = (e, sets, u) => (zwei(sets) == !!u ? sets : sets.map(s => artSatz(e, s, u)));
-/* Body weight on a day: last entry up to then, before the first entry the first one, without entries 0 */
-const kgAm = d => (S.bw.findLast(x => x.d <= d) || S.bw[0])?.kg || 0;
-/* Volume of a set, both sides together. More help than body weight counts as 0 */
-const setVol = (e, s, d) => {
-  if (!load(e)) return 0;
-  const k = anteil(e) * kgAm(d),
-    v = (g, r) => Math.max(0, k + (g || 0)) * (r || 0);
-  return v(s.kg, (s.r || 0) + (s.rT || 0) + (s.rW || 0)) + v(s.kgR ?? s.kg, s.rR);
-};
-const ohneKg = items => !S.bw.length && items.some(i => anteil(ex(i.e)));
-/* Fields of a set. With uni, load, reps and hold time have a second field with the ending R for right, with teile the reps have two more with T and W */
-const bs = f => f.replace(/[RTW]$/, '');
-const mit = (s, f) => ['R', 'T', 'W'].map(x => bs(f) + x).filter(x => s[x] != null);
-const fields = e => {
-  const f = [],
-    add = (k, u, st, two) => {
-      f.push([k, u, st]);
-      if (e.uni && two) f.push([k + 'R', u, st]);
-    };
-  if (['wr', 'bw', 'iso'].includes(e.t)) add('kg', (e.t == 'wr' ? '' : '± ') + KG, e.st || 2.5, 1);
-  if (e.t == 'jump') add('cm', 'cm', 5);
-  if (e.t == 'cardio') {
-    add('min', 'Min.', 1);
-    add('km', 'km', 0.5);
-  }
-  if (e.teile) f.push(...['r', 'rT', 'rW'].map(k => [k, e.teile.join(' / '), 1]));
-  else if (['wr', 'bw', 'jump'].includes(e.t)) add('r', 'Wdh.', 1, 1);
-  if (e.t == 'iso') add('s', 'Sek.', 5, 1);
-  return f;
-};
-/* Columns of the table: left and right share one */
-const columns = e =>
-  fields(e).reduce((a, [f, u]) => {
-    f != bs(f) ? a.at(-1).k.push(f) : a.push({ u, k: [f] });
-    return a;
-  }, []);
-/* Next field in the number pad: stays on the same side, only hold times go from left to right */
-function nextField(e, f) {
-  if (f == 's' && e.uni) return 'sR';
-  if (e.teile && bs(f) == 'r') return { r: 'rT', rT: 'rW' }[f];
-  const F = fields(e).map(x => x[0]),
-    B = F.filter(x => x == bs(x)),
-    n = B[B.indexOf(bs(f)) + 1];
-  return n && f != bs(f) && n != 's' && F.includes(n + 'R') ? n + 'R' : n;
-}
-const duo = (a, b, f = num) => (b == null || a === b ? f(a) : f(a) + '/' + f(b));
-const reps = s => (s.rT != null ? [s.r, s.rT, s.rW].map(num).join('/') : duo(s.r, s.rR));
-const loadSig = s => s.kg + '|' + (s.kgR ?? s.kg);
-const eachKg = (s, fn) => {
-  for (const f of ['kg', 'kgR']) if (s[f] != null) s[f] = fn(s[f]);
-};
-const sgn = k => (k > 0 ? '+' : '') + kz(k) + ' ' + KG;
-const signed = v => (v > 0 ? '+' : '') + num(v);
-const kzs = v => signed(aus(v));
-function fmt(e, s) {
-  const R = reps(s),
-    k = duo(s.kg, s.kgR, e.t == 'wr' ? kz : kzs),
-    any = s.kg || s.kgR,
-    two = s.rR != null || s.sR != null,
-    x = two && gleich(s) ? ' je Seite' : '';
-  return (
-    {
-      wr: () => `${k} ${KG} × ${R}`,
-      bw: () => `${any ? k + ' ' + KG : 'Körpergewicht'} × ${R}`,
-      iso: () => duo(s.s, s.sR) + ' s' + (any ? ` mit ${k} ${KG}` : ''),
-      jump: () => `${s.cm} cm × ${R}`,
-      cardio: () => `${num(s.min)} min, ${num(s.km)} km`,
-    }[e.t]() +
-    x +
-    (s.h ? `, ${s.h} s halten` : '')
-  );
-}
-/* For exercises with three parts the sum counts for records */
-const best = s => (s.rT != null ? s.r + s.rT + s.rW : Math.max(s.r || 0, s.rR || 0));
-const low = s => Math.min(s.r, s.rR ?? s.r, s.rT ?? s.r, s.rW ?? s.r);
-const lowS = s => (s.sR != null ? Math.min(s.s, s.sR) : s.s);
-/* 1RM of the stronger side, for body weight exercises with the weight of day d. None without an entered weight */
-const e1 = (e, s, d) => {
-  const w = e.t == 'bw' ? kgAm(d) : 0;
-  if (e.t == 'bw' && !w) return null;
-  const v = [
-    [s.kg, s.r],
-    [s.kgR ?? s.kg, s.rR],
-  ]
-    .filter(([, r]) => r >= 1 && r <= 10)
-    .map(([g, r]) => {
-      const k = g + w;
-      return r == 1 ? k : k * (1 + r / 30);
-    });
-  return v.length ? Math.max(...v) : null;
-};
-const METRICS = {
-  wr: [
-    ['e1', 'Geschätztes 1RM', 'kg'],
-    ['kg', 'Gewicht', 'kg'],
-  ],
-  bw: [
-    ['r', 'Wiederholungen', 'Wdh.'],
-    ['kg', 'Zusatzlast', 'kg'],
-    ['e1', 'Geschätztes 1RM', 'kg'],
-  ],
-  iso: [
-    ['s', 'Haltezeit', 's'],
-    ['kg', 'Last', 'kg'],
-  ],
-  jump: [['cm', 'Höhe', 'cm']],
-  cardio: [
-    ['km', 'Strecke', 'km'],
-    ['min', 'Zeit', 'min'],
-  ],
-};
-const mets = e =>
-  METRICS[e.t]
-    .filter(([m]) => !(m == 'e1' && e.t == 'bw' && (e.part || e.id[0] == 'o')))
-    .map(x => (e.weit && x[0] == 'cm' ? ['cm', 'Weite', 'cm'] : x))
-    .concat(e.halt ? [['th', 'Haltezeit je Satz', 's']] : []);
-const val = (e, s, m, d) =>
-  m == 'th'
-    ? (s.r + (s.rR || 0)) * (s.h || 0)
-    : m == 'e1'
-      ? e1(e, s, d)
-      : m == 'r'
-        ? best(s)
-        : m == 's'
-          ? Math.max(s.s, s.sR || 0)
-          : m == 'kg'
-            ? Math.max(s.kg, s.kgR ?? s.kg)
-            : s[m];
-const work = it => it.sets.filter(s => s.k == 'a');
-const sess = (id, H = S.hist) =>
-  H.flatMap(h =>
-    h.items
-      .filter(i => i.e == id && work(i).length)
-      .map(i => ({ d: h.d, sets: i.sets, id: h.id, i: h.items.indexOf(i) })),
-  );
-/* When editing, only what came before this workout counts as "Previous". lastE converts if exercise e is logged differently now than back then */
-const last = id => {
-  const n = S.w?.edit ? S.hist.findIndex(h => h.id == S.w.edit) : -1;
-  return sess(id, n < 0 ? S.hist : S.hist.slice(0, n)).at(-1);
-};
-const lastE = e => {
-  const l = last(e.id);
-  return l && { ...l, sets: alsArt(e, l.sets, e.uni) };
-};
-/* u: weights converted to separate or together, without it as logged */
-const top = (e, sets, m, d, u) => {
-  const v = sets
-      .filter(s => s.k == 'a')
-      .map(s => val(e, s, m, d))
-      .filter(x => x != null),
-    z = zwei(sets),
-    f = u == null || z == !!u || !['kg', 'e1'].includes(m) ? 1 : z ? mal(e) : 1 / mal(e);
-  return v.length ? Math.max(...v) * f : null;
-};
-/* Progression only if the data is clear: same load in all working sets, all at the upper target, last set with RIR >= 1 */
-function suggest(e) {
-  const l = lastE(e);
-  if (!l || !e.z || !['wr', 'bw', 'iso'].includes(e.t)) return;
-  const a = l.sets.filter(s => s.k == 'a'),
-    k = a[0].kg;
-  if (a.length < 2 || a.some(s => s.kg != k || (s.kgR ?? k) != k)) return;
-  const kg = naechst(e, k, e.st, 1);
-  if (kg == null) return; /* heaviest own weight */
-  if (e.t == 'iso') {
-    if (a.every(s => lowS(s) >= e.z[1])) return { kg, why: `Letztes Mal alle Sätze mindestens ${e.z[1]} s gehalten.` };
-    return;
-  }
-  if (a.every(s => low(s) >= e.z[1]) && a.at(-1).rir >= 1)
-    return {
-      kg,
-      why: `Letztes Mal ${a.length} × ${e.z[1]} geschafft und im letzten Satz noch ${a.at(-1).rir == 4 ? '4+' : a.at(-1).rir} Wdh. in Reserve.`,
-    };
-}
-/* My equipment, separate lists per unit in ein (plkg, pllb, bakg ...). std is always available to choose, vor applies as long as nothing was changed.
- An empty list means: every weight is possible. Own sizes are only in the list, so deselecting removes them */
-const ART = {
-  pl: {
-    n: 'Scheiben',
-    ab: 1,
-    std: LB ? [45, 35, 25, 10, 5, 2.5, 1.25] : [25, 20, 15, 10, 5, 2.5, 1.25, 0.5, 0.25],
-    vor: LB ? 6 : 7,
-  },
-  ba: { n: 'Stangen', ab: 1, std: LB ? [55, 45, 35, 20] : [25, 20, 15, 10], vor: 4 },
-  kh: { n: 'Kurzhanteln', std: [], vor: 0 },
-  kb: {
-    n: 'Kettlebells',
-    std: LB
-      ? [10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 80]
-      : [4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 36, 40],
-    vor: 0,
-  },
-  mb: {
-    n: 'Medizinbälle',
-    std: LB ? [2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 25, 30] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15],
-    vor: 0,
-  },
-  bd: {
-    n: 'Widerstandsbänder',
-    std: LB ? [5, 10, 15, 20, 25, 30, 40, 50, 60, 80, 100] : [2.5, 5, 7.5, 10, 15, 20, 25, 30, 40, 50],
-    vor: 0,
-  },
-};
-const hab = a => ein[a + KG] || ART[a].std.slice(0, ART[a].vor);
-/* Weights available for an exercise, in the displayed unit and ascending, otherwise null. Goblet squat works with both. Holds and bands also work with 0. For pull-ups the band helps and therefore counts as negative */
-function vorrat(e) {
-  const i = ohne(e.id),
-    B = e.t == 'bw' ? hab('bd') : [],
-    L =
-      e.t == 'bw'
-        ? i == 'klimmband'
-          ? B.map(x => -x)
-          : i == 'rotband' || i == 'bandgang'
-            ? B
-            : []
-        : e.t != 'wr' && e.t != 'iso'
-          ? []
-          : KBU.includes(i)
-            ? hab('kb')
-            : MBU.includes(i)
-              ? hab('mb')
-              : i == 'goblet'
-                ? [...hab('kh'), ...hab('kb')]
-                : i == 'russian'
-                  ? [...hab('kh'), ...hab('kb'), ...hab('mb')]
-                  : GER[i]?.includes('kh') || e.k == 'kh'
-                    ? hab('kh')
-                    : [];
-  return L.length ? [...new Set(e.t == 'wr' ? L : [0, ...L])].sort((a, b) => a - b) : null;
-}
-/* Next weight up (st > 0) or down. Beyond the last own one it continues in normal steps, with nur null is returned then */
-function naechst(e, k, st, nur) {
-  const L = vorrat(e),
-    v = aus(k),
-    x = L && (st > 0 ? L.find(y => y > v) : L.findLast(y => y < v));
-  return x != null ? rein(x) : L && nur ? null : LB ? umSt(k, st) : Math.round((k + st) * 100) / 100;
-}
-/* Rounded to a weight that exists, with unter only to a lighter one */
-function rundG(e, k, st, unter) {
-  const L = vorrat(e),
-    K = L && (unter != null ? L.filter(y => y < aus(unter)) : L);
-  return K?.length ? rein(K.reduce((a, y) => (Math.abs(y - aus(k)) < Math.abs(a - aus(k)) ? y : a))) : rndK(k, st);
-}
-function blank(e) {
-  const z = e.z || [8, 12];
-  return {
-    wr: {
-      kg:
-        e.uni || (e.t == 'wr' && vorrat(e))
-          ? rundG(e, e.uni ? 8 : LB ? rein(45) : 20, e.st || 2.5)
-          : LB
-            ? rein(45)
-            : 20,
-      r: z[0],
-    },
-    bw: { kg: 0, r: z[0] },
-    iso: { kg: 0, s: z[0] },
-    jump: { cm: e.weit ? 180 : 50, r: 3 },
-    cardio: { min: 20, km: 3 },
-  }[e.t];
-}
-function mkSet(e, src, k = 'a') {
-  const s = { k };
-  for (const [f] of fields(e)) s[f] = src?.[f] ?? src?.[bs(f)] ?? blank(e)[bs(f)];
-  if (e.halt) s.h = src?.h ?? 3;
-  return s;
-}
-function addItem(id) {
-  const e = ex(id),
-    l = lastE(e),
-    a = l ? l.sets.filter(s => s.k == 'a') : [];
-  S.w.items.push({
-    e: id,
-    sets: a.length ? a.map(s => mkSet(e, s)) : Array.from({ length: e.t == 'cardio' ? 1 : 3 }, () => mkSet(e)),
-  });
-}
-const pause = e => S.rest[e.id] ?? S.rest[ohne(e.id)] ?? { iso: 60, cardio: 0 }[e.t] ?? ein.pause;
-const group = i => {
-  const g = S.w.items[i].g;
-  return g ? S.w.items.map((x, j) => (x.g == g ? j : -1)).filter(j => j >= 0) : [i];
-};
-/* Blocks: a superset is one block, every other exercise is one by itself */
-const blocks = () =>
-  S.w.items.reduce((a, x, i) => {
-    x.g && i && S.w.items[i - 1].g == x.g ? a.at(-1).push(i) : a.push([i]);
-    return a;
-  }, []);
-function reorder(bl) {
-  const w = S.w,
-    c = w.items[w.act];
-  w.items = bl.flat().map(i => w.items[i]);
-  w.act = w.items.indexOf(c);
-}
-/* Dissolve groups with only one exercise */
-const tidy = () =>
-  S.w.items.forEach(x => {
-    if (x.g && S.w.items.filter(y => y.g == x.g).length < 2) delete x.g;
-  });
-const doneN = it => it.sets.filter(s => s.done && s.k == 'a').length;
-const openS = it => it.sets.some(s => !s.done);
-/* Finished exercises collapse as soon as another one is touched */
-const closed = (it, i) => it.sets.length > 0 && !openS(it) && S.w.act !== i;
-const load = e => ['wr', 'bw'].includes(e.t);
-const vol = (items, d) =>
-  items.reduce((v, i) => v + i.sets.reduce((x, s) => x + (s.k != 'w' ? setVol(ex(i.e), s, d) : 0), 0), 0);
-const doneItems = () => S.w.items.map(i => ({ e: i.e, sets: i.sets.filter(s => s.done) }));
-/* Rest after set j: none before a drop, 15 s before rest-pause, at most 1 min after warming up */
-function restSec(it, j) {
-  const e = ex(it.e),
-    k = it.sets[j + 1]?.k;
-  return k == 'd' ? 0 : k == 'p' ? 15 : it.sets[j].k == 'w' ? Math.min(60, pause(e)) : pause(e);
-}
 function check(i, j) {
   const w = S.w,
     it = w.items[i],
@@ -622,7 +197,7 @@ function check(i, j) {
   if (s.done) {
     s.done = false;
     delete s.ask;
-    if (rest && rest.dt === s.dt) rest = null;
+    if (rest && rest.dt === s.dt) setRest(null);
     delete s.dt;
     return;
   }
@@ -659,28 +234,7 @@ function check(i, j) {
     }
   }
   if (sec) startRest(sec, s);
-  else rest = null;
-}
-/* Implausibly high weight, mostly a forgotten decimal separator. It is compared with the other workouts and with confirmed sets (ok) in this one.
- Nothing is blocked: a question stays below the set until it is answered or the value is changed. Answer: {v weight, b previous, n suggestion} */
-const maxKg = s => Math.max(s.kg ?? 0, s.kgR ?? s.kg ?? 0);
-function zuviel(it, s) {
-  const e = ex(it.e);
-  if (!s.done || s.ok || s.k == 'w' || !load(e) || !(maxKg(s) > 40)) return null;
-  const v = maxKg(s);
-  if (s.o && maxKg(s.o) == v) return null;
-  const V = S.hist
-      .filter(h => h.id != S.w?.edit)
-      .flatMap(h => h.items.filter(i => i.e == it.e).flatMap(i => alsArt(e, i.sets, zwei(it.sets))))
-      .concat(it.sets.filter(x => x != s && x.ok))
-      .filter(x => x.k != 'w')
-      .map(maxKg),
-    b = V.length ? Math.max(...V) : null,
-    bw = e.t == 'bw',
-    g = b == null ? (bw ? 150 : 500) : Math.max(2 * b, bw ? 100 : b + 20);
-  if (v <= g) return null;
-  const n = Math.round(v * 10) / 100;
-  return { v, b, n: n <= g && n >= (b || 0) * 0.3 ? n : null };
+  else setRest(null);
 }
 const zuFrage = (it, s, i, j) => {
   const z = zuviel(it, s);
@@ -708,7 +262,7 @@ function setKind(it, j, k) {
   if (k == 'p') for (const f of ['r', 'rR', 'rT', 'rW']) if (n[f] != null) n[f] = 3;
   Object.assign(s, n, { kg0: loadSig(n) });
   if (p && p == lastSet && p.done && !S.w.edit) {
-    if (k == 'd') rest = null;
+    if (k == 'd') setRest(null);
     if (k == 'p') startRest(15, p);
   }
 }
@@ -721,7 +275,7 @@ function delSet(it, s) {
   toast('Satz gelöscht', () => it.sets.splice(j, 0, s));
 }
 function startRest(s, set) {
-  rest = { end: Date.now() + s * 1000, len: s, dt: set.dt };
+  setRest({ end: Date.now() + s * 1000, len: s, dt: set.dt });
   beeped = false;
   alarm(1);
   ton();
@@ -780,225 +334,6 @@ function stopSw() {
   sw.s[sw.f] = Math.max(1, Math.round((Date.now() - sw.t) / 1000));
   sw = null;
 }
-function records(items, before, d) {
-  return items.flatMap(it => {
-    const e = ex(it.e),
-      old = before.flatMap(h => h.items.filter(x => x.e == it.e).map(x => [x.sets, h.d]));
-    if (!old.length) return [];
-    return mets(e)
-      .filter(([m]) => m != 'min')
-      .flatMap(([m, l, u]) => {
-        const a = top(e, it.sets, m, d),
-          v = old.map(([s, t]) => top(e, s, m, t, zwei(it.sets))).filter(x => x != null),
-          b = v.length ? Math.max(...v) : null;
-        return a != null && b != null && a > b + 0.01 ? [{ e, l, u, v: a, old: b }] : [];
-      });
-  });
-}
-function csv(t) {
-  const z = [];
-  let r = [''],
-    q = 0;
-  t = t.replace(/^\uFEFF/, '');
-  const tr = /^[^\n,;]*;/.test(t) ? ';' : ',';
-  for (let i = 0; i < t.length; i++) {
-    const c = t[i];
-    if (q) {
-      if (c != '"') r[r.length - 1] += c;
-      else if (t[i + 1] == '"') {
-        r[r.length - 1] += c;
-        i++;
-      } else q = 0;
-    } else if (c == '"') q = 1;
-    else if (c == tr) r.push('');
-    else if (c == '\n') {
-      z.push(r);
-      r = [''];
-    } else if (c != '\r') r[r.length - 1] += c;
-  }
-  if (r.length > 1) z.push(r);
-  return z;
-}
-/* Names of exercises: at most this long, also from files. Translation and search get slow with very long texts */
-const NMAX = 80;
-/* Reads a Strong export: one set per row. Returns workouts with the names from Strong */
-function strong(text) {
-  const [kopf = [], ...z] = csv(text),
-    sp = n => kopf.indexOf(n),
-    lb = sp('Weight (lbs)') >= 0,
-    K = {
-      d: sp('Date'),
-      dur: sp('Workout Duration (s)'),
-      e: sp('Exercise'),
-      k: sp('Set'),
-      kg: lb ? sp('Weight (lbs)') : sp('Weight (kg)'),
-      r: sp('Reps'),
-      rpe: sp('RPE'),
-      m: sp('Distance (m)'),
-      s: sp('Duration (s)'),
-      p: sp('Rest Timer (s)'),
-    };
-  if ([K.d, K.e, K.k, K.kg, K.r].some(i => i < 0)) throw Error('Das ist kein Strong-Export, den die App lesen kann.');
-  const W = new Map(),
-    rest = {};
-  let weg = 0;
-  for (const x of z.sort((a, b) => (a[K.d] < b[K.d] ? -1 : a[K.d] > b[K.d] ? 1 : 0))) {
-    const v = k => (K[k] < 0 ? 0 : +x[K[k]] || 0),
-      d = x[K.d] || '',
-      n0 = (x[K.e] || '').trim().slice(0, NMAX).trim(),
-      n = n0 in {} ? `„${n0}“` : n0 /* like __proto__: not usable as a key */,
-      kg = Math.round(v('kg') * (lb ? 0.45359237 : 1) * 100) / 100,
-      k = x[K.k];
-    if (!/^\d{4}-\d\d-\d\d \d\d:\d\d/.test(d) || !n || !/^(\d+|[WDF])$/.test(k) || !(v('r') || v('s') || v('m'))) {
-      weg++;
-      continue;
-    }
-    const id = 'strong-' + d.replace(/\D/g, '');
-    let w = W.get(id);
-    if (!w) W.set(id, (w = { id, d: d.slice(0, 10), dur: Math.max(1, Math.round(v('dur') / 60)), items: [] }));
-    if (w.items.at(-1)?.n != n) w.items.push({ n, sets: [] });
-    const rpe = v('rpe');
-    w.items
-      .at(-1)
-      .sets.push({
-        k: { W: 'w', D: 'd' }[k] || 'a',
-        kg,
-        r: v('r'),
-        s: v('s'),
-        km: v('m') / 1000,
-        ...(rpe >= 6 ? { rir: Math.min(4, Math.round(10 - rpe)) } : k == 'F' ? { rir: 0 } : {}),
-      });
-    if (v('p')) rest[n] = v('p');
-  }
-  return { w: [...W.values()], rest, weg };
-}
-/* Plan per name from the file: ziel = exercise here, '' = create an own one (roh), mod = conversion, weg = do not import.
- If something is ambiguous, frage and opt hold the options, and w stays open until one is chosen */
-const impPasst = (e, s) =>
-  e.t == 'iso' ? s.every(x => x.s) : e.t == 'cardio' ? s.every(x => x.s || x.km) : e.t != 'jump' && s.every(x => x.r);
-const IMPM = {
-  s1: x => ({ ...x, s: x.r }),
-  s10: x => ({ ...x, s: x.r * 10 }),
-  plus: x => ({ ...x, kg: Math.abs(x.kg) }),
-};
-function impPlan(text) {
-  const f = strong(text),
-    alt = new Set(S.hist.map(h => h.id)),
-    neu = f.w.filter(w => !alt.has(w.id)),
-    L = {};
-  neu.forEach(w => w.items.forEach(i => (L[i.n] ??= []).push(...i.sets)));
-  const N = Object.entries(L).map(([n, s]) => {
-    const e = ex0(IMPN[n.toLowerCase()]),
-      own = S.own.find(o => o.n.toLowerCase() == n.toLowerCase()),
-      v = ex0(IMPR.find(x => x[0].test(n))?.[1]),
-      max = Math.max(...s.map(x => x.kg)),
-      min = Math.min(...s.map(x => x.kg)),
-      b = e || v,
-      t = s.some(x => x.km) ? 'cardio' : s.some(x => x.s) && !s.some(x => x.r) ? 'iso' : max > 0 ? 'wr' : 'bw',
-      roh = {
-        n: e ? e.n + ' (Wiederholungen)' : n,
-        g: b?.g || 'Athletik',
-        P: b?.P || [],
-        Q: b?.Q || [],
-        T: b?.T || [],
-        t,
-        uni: 0,
-        z: t == 'iso' ? [30, 60] : [8, 12],
-        st: 2.5,
-        tips: [],
-        v: [],
-        ...(b && { bild: b.id }),
-      },
-      x = {
-        n,
-        s: s.length,
-        roh,
-        geht: all()
-          .filter(e => impPasst(e, s))
-          .map(e => e.id),
-        ziel: '',
-        mod: '',
-      },
-      r = s.map(x => x.r),
-      wdh = Math.min(...r) == Math.max(...r) ? r[0] : Math.min(...r) + ' bis ' + Math.max(...r),
-      da = S.impz?.[n];
-    if (e?.t == 'iso' && !impPasst(e, s)) {
-      x.frage = `In Strong steht nur eine Zahl (${wdh}), keine Zeit. Was bedeutet sie?`;
-      x.opt = [
-        { l: 'Sekunden', ziel: e.id, mod: 's1' },
-        { l: 'Mal 10 Sekunden', ziel: e.id, mod: 's10' },
-        { l: 'Wiederholungen', ziel: own?.id || '' },
-      ];
-    } else if (e?.id == 'dip' && max > 60) {
-      x.frage = `Bis ${kz(max)} ${KG}: Maschine oder Zusatzgewicht am Körper?`;
-      x.opt = [
-        { l: 'Dips an der Maschine', ziel: 'dipm' },
-        { l: 'Dips mit Zusatzgewicht', ziel: 'dip' },
-      ];
-    } else if (e?.t == 'bw' && min < 0) {
-      x.frage = `In Strong steht ${kz(min)} ${KG}. War das Hilfe oder Zusatzgewicht?`;
-      x.opt = [
-        { l: 'Hilfe, macht es leichter', ziel: e.id },
-        { l: 'Zusatzgewicht', ziel: e.id, mod: 'plus' },
-      ];
-    } else if (e && impPasst(e, s)) x.ziel = e.id;
-    else if (own && impPasst(own, s)) x.ziel = own.id;
-    else if (v?.teile && neu.every(w => w.items.every(i => i.n != n || i.sets.length % 3 == 0))) {
-      x.frage = `Hat in Strong ${nS(s.length)} (${r.join(', ')} Wdh.). Hier hat ein Satz drei Zahlen, für ${v.teile.join(', ')}. Wie sind deine gemeint?`;
-      x.opt = [
-        { l: 'Drei Zeilen sind ein Satz', ziel: v.id, mod: 'teile' },
-        { l: 'Jede Zeile ist ein Satz', ziel: v.id },
-        { l: 'Als eigene Übung anlegen', ziel: '' },
-      ];
-    } else {
-      const p = v && impPasst(v, s);
-      x.frage = p ? 'Selbst benannte Übung. Ist das diese hier?' : 'Diese Übung kennt die App nicht.';
-      if (!p) {
-        roh.bild = undefined;
-        roh.P = [];
-        roh.Q = [];
-        roh.T = [];
-      }
-      x.opt = [...(p ? [{ l: v.n, ziel: v.id }] : []), { l: 'Als eigene Übung anlegen', ziel: '' }];
-    }
-    x.opt?.push({ l: 'Nicht übernehmen', weg: 1 });
-    if (da && (da.weg || da.z === '' || ex(da.z))) {
-      const k = x.opt?.findIndex(o => (o.weg ? da.weg : o.ziel == da.z && (o.mod || '') == da.m)) ?? -1;
-      if (k >= 0) impOpt(x, k);
-      else {
-        if (x.opt) x.w = -1;
-        x.ziel = da.z;
-        x.mod = da.m;
-        x.weg = da.weg;
-      }
-    }
-    return x;
-  });
-  return { ...f, neu, ...impDauer(neu), N: N.sort((a, b) => !!b.opt - !!a.opt || b.s - a.s) };
-}
-/* Forgot to finish: workouts longer than double the usual duration (median). mittel = average of all others, dw = chosen option */
-function impDauer(neu) {
-  const da = S.hist.map(h => h.dur),
-    D = neu
-      .map(w => w.dur)
-      .concat(da)
-      .sort((a, b) => a - b),
-    grenze = 2 * D[D.length >> 1],
-    ok = D.filter(d => d <= grenze);
-  return {
-    lang: D.length < 4 ? [] : neu.filter(w => w.dur > grenze).map(w => ({ w, alt: w.dur })),
-    mittel: Math.round(ok.reduce((a, b) => a + b, 0) / ok.length),
-  };
-}
-const lange = m =>
-  m >= 2880 ? Math.round(m / 1440) + ' Tage' : m >= 300 ? Math.round(m / 60) + ' Stunden' : m + ' min';
-function impOpt(x, k) {
-  const o = x.opt[k];
-  x.w = k;
-  x.ziel = o.ziel || '';
-  x.mod = o.mod || '';
-  x.weg = o.weg;
-}
 /* Create own exercises and import the workouts */
 function impDo(p) {
   const alt = S,
@@ -1046,146 +381,12 @@ function impDo(p) {
         })),
     }))
     .filter(w => w.items.length);
-  S = { ...b, hist: b.hist.concat(dazu).sort(nachTag), own, rest, impz };
+  setS({ ...b, hist: b.hist.concat(dazu).sort(nachTag), own, rest, impz });
   render();
   toast(nW(dazu.length) + ' übernommen', zurueck(alt));
 }
-const nW = n => (n == 1 ? '1 Workout' : n + ' Workouts');
 /* Everything from the file is checked and rebuilt, because IDs and numbers later appear unescaped in the page */
 let sich = null;
-function sichPlan(text) {
-  let x;
-  try {
-    x = JSON.parse(text);
-  } catch {}
-  if (!x || !Array.isArray(x.hist)) throw Error('Das ist kein Export, den die App lesen kann.');
-  const L = v => (Array.isArray(v) ? v.filter(y => y && typeof y == 'object') : []),
-    O = v => Object.entries(v && typeof v == 'object' ? v : {}),
-    z = v => typeof v == 'number' && isFinite(v),
-    id = v => typeof v == 'string' && /^[\w~-]{1,60}$/.test(v) && !(v in {}),
-    tag = v => typeof v == 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && iso(day(v)) == v,
-    str = v => (Array.isArray(v) ? v.filter(m => Object.hasOwn(ST, m)) : []);
-  const b = S,
-    da = new Set(b.own.map(o => o.id)),
-    own = L(x.own)
-      .filter(o => id(o.id) && typeof o.n == 'string' && o.n.trim() && Object.hasOwn(TYPES, o.t) && !ex0(o.id))
-      .map(o => ({
-        id: o.id,
-        n: o.n.trim().slice(0, NMAX),
-        g: GR.includes(o.g) ? o.g : 'Athletik',
-        k: Object.hasOwn(GRT, o.k) ? o.k : '',
-        t: o.t,
-        uni: o.uni ? 1 : 0,
-        z: Array.isArray(o.z) && o.z.length == 2 && o.z.every(z) ? o.z : o.t == 'iso' ? [30, 60] : [8, 12],
-        st: z(o.st) && o.st > 0 ? o.st : 2.5,
-        tips: [],
-        v: [],
-        P: str(o.P),
-        Q: str(o.Q),
-        ...(o.T && { T: str(o.T) }),
-        ...(o.weg && { weg: 1 }),
-        ...(ex0(o.bild) && { bild: o.bild }),
-      }))
-      .map(stufe3);
-  const E = i => ex0(ohne(i)) || b.own.concat(own).find(o => o.id == ohne(i)),
-    satz = (e, s) => {
-      const n = { k: ['w', 'd', 'p'].includes(s.k) ? s.k : 'a' };
-      for (const f of ['kg', 'kgR', 'r', 'rR', 'rT', 'rW', 's', 'sR', 'cm', 'min', 'km', 'rir', 'h'])
-        if (z(s[f])) n[f] = s[f];
-      for (const [f] of fields(e)) if (f == bs(f)) n[f] ??= 0;
-      return n;
-    };
-  let weg = 0;
-  const W = L(x.hist)
-    .filter(h => !istDemo(h))
-    .flatMap(h => {
-      const items = L(h.items).filter(i => id(i.e) && L(i.sets).length);
-      if (!id(h.id) || !tag(h.d) || !items.length) {
-        weg++;
-        return [];
-      }
-      if (items.some(i => !E(i.e)))
-        throw Error('Die Datei enthält Übungen, die diese Version nicht kennt. Bitte zuerst die App aktualisieren.');
-      return [
-        {
-          id: h.id,
-          d: h.d,
-          dur: z(h.dur) ? Math.max(1, Math.round(h.dur)) : 1,
-          items: items.map(i => ({ e: i.e, sets: L(i.sets).map(s => satz(E(i.e), s)) })),
-          ...(Array.isArray(h.pl) && h.pl.length == 2 && h.pl.every(id) && { pl: h.pl.slice() }),
-          ...(typeof h.note == 'string' && h.note.trim() && { note: h.note.trim().slice(0, NOTL) }),
-        },
-      ];
-    });
-  const hat = new Set(b.hist.map(h => h.id)),
-    neu = [...new Map(W.filter(h => !hat.has(h.id)).map(h => [h.id, h])).values()].sort(nachTag),
-    mess = k => {
-      const { f, min, max } = MESS[k],
-        tage = new Set((b[k] || []).map(y => y.d));
-      return [
-        ...new Map(
-          L(x[k])
-            .filter(y => !y.demo && tag(y.d) && !tage.has(y.d) && y[f] >= min && y[f] <= max && z(y[f]))
-            .map(y => [y.d, { d: y.d, [f]: y[f] }]),
-        ).values(),
-      ];
-    };
-  const zahl = (v, a, b) => (z(v) ? Math.max(a, Math.min(b, Math.round(v))) : a),
-    name = v => (typeof v == 'string' && v.trim().slice(0, NMAX)) || 'Plan',
-    PL = new Set(['vl', 'fv', ...b.pl.map(p => p.id)]),
-    VL = new Set(b.vl.map(v => v.id)),
-    tag1 = t => ({
-      id: t.id,
-      n: name(t.n),
-      items: L(t.items)
-        .filter(i => id(i.e) && E(i.e))
-        .map(i => ({ e: i.e, n: zahl(i.n, 1, SMAX) })),
-    }),
-    pl = L(x.pl)
-      .filter(p => id(p.id) && !PL.has(p.id) && PL.add(p.id))
-      .map(p => ({
-        id: p.id,
-        n: name(p.n),
-        w: zahl(p.w, 1, 14),
-        t: L(p.t)
-          .filter((t, i, a) => id(t.id) && a.findIndex(y => y.id == t.id) == i)
-          .slice(0, 14)
-          .map(tag1),
-      }))
-      .filter(p => p.t.length);
-  return {
-    ...trennen(
-      {
-        pl,
-        akt: pl.some(p => p.id == x.akt) ? x.akt : null,
-        vl: L(x.vl)
-          .filter(v => id(v.id) && !VL.has(v.id) && VL.add(v.id))
-          .map(tag1),
-      },
-      neu,
-    ),
-    neu,
-    da: W.length - new Set(neu.map(h => h.id)).size,
-    weg,
-    own: own.filter(o => !da.has(o.id)),
-    bw: mess('bw'),
-    gr: mess('gr'),
-    rest: Object.fromEntries(O(x.rest).filter(([k, v]) => id(k) && z(v) && v >= 0)),
-    uni: Object.fromEntries(
-      O(x.uni)
-        .filter(([k]) => ex0(k))
-        .map(([k, v]) => [k, v ? 1 : 0]),
-    ),
-    impz: Object.fromEntries(
-      O(x.impz)
-        .filter(([, v]) => v && (v.z === '' || (id(v.z) && E(v.z))))
-        .map(([k, v]) => [
-          k,
-          { z: v.z, m: Object.hasOwn(IMPM, v.m) ? v.m : v.m == 'teile' ? v.m : '', weg: v.weg ? 1 : undefined },
-        ]),
-    ),
-  };
-}
 /* What is already here wins. Rest times and left/right are also only added where nothing is set yet */
 function sichDo(p) {
   const alt = S,
@@ -1193,7 +394,7 @@ function sichDo(p) {
     U = Object.entries(p.uni)
       .filter(([k]) => !(k in (b.uni || {})))
       .map(([k, v]) => [ex0(k), ex0(k).uni, v]);
-  S = {
+  setS({
     ...b,
     hist: b.hist.concat(p.neu).sort(nachTag),
     pl: b.pl.concat(p.pl),
@@ -1205,7 +406,7 @@ function sichDo(p) {
     impz: { ...p.impz, ...b.impz },
     bw: (b.bw || []).concat(p.bw).sort(nachTag),
     gr: (b.gr || []).concat(p.gr).sort(nachTag),
-  };
+  });
   U.forEach(([e, , v]) => (e.uni = v));
   render();
   toast(p.neu.length ? nW(p.neu.length) + ' übernommen' : 'Export übernommen', () => {
@@ -1512,107 +713,6 @@ function muscles(e) {
     `<p id="mn" class="sm mut" style="text-align:center" aria-live="polite">Muskel antippen, um den Namen zu sehen</p>${g(A, 'Hauptmuskeln', 'm1') || '<p class="mut">Keine Muskeln angegeben</p>'}${g(B, 'Unterstützend', 'm2')}${g(C, 'Stabilisierend', 'm3')}`
   );
 }
-/* How much a set counts, 0 to 1. Easy sets (pull-ups spread over the day) are not full sets. Weight and reps count together: from the best performance of the last TAGEB days
-   (load times 1 + reps/30, as for the estimated 1RM) follows how many reps would be possible with the load of this set. From HART of that on it is a full set, because later sets get shorter through fatigue, below that it counts proportionally.
-   Without a known load (band, no body weight entered, holds) the best value with at least this weight applies. Drop sets, rest-pause and 0 to 3 in reserve are always full sets */
-const HART = 0.6;
-const TAGEB = 90;
-let bestw = null;
-const seiten = (e, s) =>
-  (e.t == 'iso'
-    ? [
-        [s.kg, s.s],
-        [s.kgR ?? s.kg, s.sR],
-      ]
-    : [
-        [s.kg, s.rT != null ? best(s) : s.r],
-        [s.kgR ?? s.kg, s.rR],
-      ]
-  )
-    .filter(x => x[1] > 0)
-    .map(([g, v]) => [(g || 0) * (zwei([s]) ? mal(e) : 1), v]);
-const lastAm = (e, g, d) => {
-  const k = anteil(e) * kgAm(d),
-    L = e.t == 'iso' || (e.t == 'bw' && !k) ? 0 : k + g;
-  return L > 0 ? L : 0;
-};
-/* All working sets per exercise with day. Only valid for the current pass, after that the workouts may have changed */
-function bestwerte() {
-  if (bestw) return bestw;
-  const m = new Map(),
-    add = (I, d) =>
-      I.forEach(i => {
-        const e = ex(i.e);
-        if (!e || !['wr', 'bw', 'iso'].includes(e.t)) return;
-        let l = m.get(i.e);
-        if (!l) m.set(i.e, (l = []));
-        i.sets.forEach(s => {
-          if (s.k != 'w')
-            seiten(e, s).forEach(([g, v]) => {
-              const L = lastAm(e, g, d);
-              l.push({ d, g, v, m: L * (1 + v / 30) });
-            });
-        });
-      }),
-    w = S.w;
-  S.hist.forEach(h => {
-    if (h.id != w?.edit) add(h.items, h.d);
-  });
-  if (w) add(doneItems(), w.edit ? w.d : ago(0));
-  queueMicrotask(() => (bestw = null));
-  return (bestw = { m, t: new Map() });
-}
-function satzW(id, e, s, d) {
-  if (['d', 'p'].includes(s.k) || (s.rir != null && s.rir <= 3) || !['wr', 'bw', 'iso'].includes(e.t)) return 1;
-  const P = seiten(e, s);
-  if (!P.length) return 1;
-  const B = bestwerte(),
-    k = id + '|' + d;
-  let T = B.t.get(k);
-  if (!T) {
-    const x = day(d);
-    x.setDate(x.getDate() - TAGEB);
-    const von = iso(x),
-      l = (B.m.get(id) || []).filter(y => y.d >= von && y.d <= d);
-    B.t.set(k, (T = { l, m: Math.max(0, ...l.map(y => y.m)) }));
-  }
-  return Math.max(
-    ...P.map(([g, v]) => {
-      const L = lastAm(e, g, d),
-        max = L ? 30 * (T.m / L - 1) : Math.max(0, ...T.l.filter(y => y.g >= g).map(y => y.v));
-      return Math.min(1, v / Math.max(v, max) / HART);
-    }),
-  );
-}
-function effort(items = doneItems()) {
-  const o = {};
-  items.forEach(it => {
-    const e = ex(it.e),
-      A = it.sets.filter(s => s.k != 'w'),
-      c = A.length * (it.f || 1),
-      d = it.d || (S.w?.edit ? S.w.d : ago(0));
-    if (!c) return;
-    const n = A.reduce((a, s) => a + satzW(it.e, e, s, d), 0) * (it.f || 1);
-    const v = load(e) ? A.reduce((a, s) => a + setVol(e, s, d), 0) * (it.f || 1) : 0;
-    for (const [l, f] of [
-      [e.P, 'p'],
-      [e.Q, 'q'],
-      [e.T, 't'],
-    ])
-      (l || []).forEach(m => {
-        const x = (o[m] ??= { p: 0, q: 0, t: 0, v: 0, by: [] });
-        x[f] += n;
-        x.v += v * ANT[f];
-        x.by.push([e.n, n, f, v, c]);
-      });
-  });
-  return o;
-}
-/* Exercises with the day of the workout, so that the body weight and the best values of that time count */
-const mitD = h => h.items.map(i => ({ ...i, d: h.d }));
-/* Color and bars follow the sets: from almost white through light orange and orange to dark red at VOLL sets. Little work is only a hint of color, so that a lot of work clearly stands out */
-const VOLL = 8;
-const wm = x => Math.round(10 * (x.p * ANT.p + x.q * ANT.q + x.t * ANT.t)) / 10;
 const HEAT = [
   [0, '--m0'],
   [0.25, '--m3'],
@@ -1630,30 +730,6 @@ const heat =
   (o, voll = VOLL) =>
   m =>
     o[m] ? farbe(wm(o[m]) / voll) : '';
-/* Volume per muscle: load times reps, with the same shares as the sets. Kilos of different muscles are not comparable, legs always move more. So every muscle is measured against its own highest value so far,
- per week (from Monday) or per workout. R = these best values, vT = share of them, the current period counts too */
-const vBest = je => {
-  const G = new Map(),
-    R = {};
-  S.hist.forEach(h => {
-    let k = h.id;
-    if (je == 'w') {
-      const x = day(h.d);
-      x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
-      k = iso(x);
-    }
-    G.set(k, [...(G.get(k) || []), ...mitD(h)]);
-  });
-  G.forEach(I => {
-    const o = effort(I);
-    for (const m in o) R[m] = Math.max(R[m] || 0, o[m].v);
-  });
-  return R;
-};
-const vT = (o, R, m) => (o[m]?.v > 0 ? o[m].v / Math.max(R[m] || 0, o[m].v) : 0);
-const kgT = v => num(Math.round(aus(v))) + ' ' + KG;
-const nachV = () => ein.bel == 'v';
-const nS = n => (n == 1 ? '1 Satz' : num(n) + ' Sätze');
 /* Switch between sets and volume. Plans and templates have no weights and therefore only sets */
 const massW = () =>
   `<div class="seg" role="group" aria-label="Belastung messen in" style="margin:4px 0 10px">${[
@@ -1724,30 +800,6 @@ function mKarte(
       ? `<div class="mg"><span class="lab">Nur mitgearbeitet, umgerechnete Sätze</span><div>${A2.map(([m, x]) => `<button class="${x.q ? 'm2' : 'm3'}" data-a="mwahl:${m}" data-m="${m}">${ST[m]} · ${num(wm(x))}</button>`).join('')}</div></div>`
       : '')
   );
-}
-/* Period of the charts: every point is the average of the entries in it, applies to all charts (S.per). e = without an average */
-const PER = [
-  ['e', 'Einzeln'],
-  ['w', 'Woche'],
-  ['m', 'Monat'],
-];
-const perL = (d, p) =>
-  p == 'w'
-    ? 'Woche ab ' + fd(d, { day: 'numeric', month: 'short' })
-    : p == 'm'
-      ? fd(d, { month: 'long', year: 'numeric' })
-      : 'am ' + fd(d);
-function mitteln(pts, p) {
-  if (p == 'e') return pts;
-  const g = new Map();
-  pts.forEach(({ d, v }) => {
-    const x = day(d);
-    if (p == 'm') x.setDate(1);
-    else x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
-    const k = iso(x);
-    g.set(k, [...(g.get(k) || []), v]);
-  });
-  return [...g].map(([d, l]) => ({ d, v: l.reduce((a, b) => a + b, 0) / l.length }));
 }
 /* w = what the average stands for, empty for single entries */
 const wert = (v, u, l, w) =>
@@ -1820,10 +872,6 @@ const M = $('#main');
 const btn = (a, t, c = 'sec', x = '') => `<button class="${c}" data-a="${a}" ${x}>${t}</button>`;
 const OK =
   '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-label="erledigt"><path d="M4 10.5l4 4 8-9"/></svg>';
-const setsN = h => h.items.reduce((n, i) => n + i.sets.filter(s => s.k != 'w').length, 0);
-/* Note on the workout: without an ID on the running one. Saved while typing so that nothing gets lost. translate=no: own text is never translated */
-const NOTL = 1000;
-const notizZu = id => (id ? S.hist.find(h => h.id == id) : S.w);
 const notizTxt = h =>
   h.note?.trim()
     ? `<p translate="no" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(h.note.trim())}</p>`
@@ -1845,44 +893,10 @@ function wName(h) {
       .join(' & ') || 'Workout'
   );
 }
-const bestSet = (e, sets) => {
-  const m = mets(e)[0][0],
-    a = sets.filter(s => s.k == 'a');
-  return a.reduce((x, s) => (!x || (val(e, s, m) ?? 0) > (val(e, x, m) ?? 0) ? s : x), null) || sets[0];
-};
-/* Number of records per workout, same rule as records(), but for the whole list in one pass */
-function prZahl() {
-  const Z = new Map(),
-    B = new Map();
-  for (const h of S.hist) {
-    let n = 0;
-    const neu = [];
-    for (const it of h.items) {
-      const e = ex(it.e),
-        b = B.get(it.e);
-      for (const [m] of mets(e)) {
-        if (m == 'min') continue;
-        const a = top(e, it.sets, m, h.d, 0);
-        if (a == null) continue;
-        if (b && b[m] != null && a > b[m] + 0.01) n++;
-        neu.push([it.e, m, a]);
-      }
-    }
-    for (const [e, m, a] of neu) {
-      const b = B.get(e) || {};
-      b[m] = Math.max(b[m] ?? -Infinity, a);
-      B.set(e, b);
-    }
-    Z.set(h, n);
-  }
-  return Z;
-}
-const prs = h => records(h.items, S.hist.slice(0, S.hist.indexOf(h)), h.d);
 const kpis = h => {
   const v = Math.round(vol(h.items, h.d));
   return `<span class="kpi"><span><small>Dauer</small><b>${h.dur} <i>min</i></b></span>${v ? `<span><small>Volumen</small><b>${num(Math.round(aus(v)))} <i>${KG}</i></b></span>` : ''}<span><small>Sätze</small><b>${setsN(h)}</b></span></span>`;
 };
-const prTxt = n => (n == 1 ? '1 Rekord' : n + ' Rekorde');
 const wCard = (h, p) => {
   return `<button class="card" data-a="wo:${h.id}"><span class="row" style="align-items:flex-start"><span class="grow"><span class="ct">${wName(h)}</span><span class="cd">${fd(h.d, { weekday: 'long', day: 'numeric', month: 'long' })}</span>${p ? `<span class="prb">${IC.cup}${prTxt(p)}</span>` : ''}</span><span class="mini">${bodyMap(heat(effort(mitD(h))), '', '', true)}</span></span>${kpis(h)}
  <span class="xl">${h.items
@@ -2030,58 +1044,8 @@ const pop = s => {
   });
 };
 const pzTxt = e => (pause(e) ? mmss(pause(e)) : 'Aus');
-/* Short form for the "Previous" column */
-function brief(e, s) {
-  const R = reps(s),
-    T = duo(s.s, s.sR) + ' s',
-    k = duo(s.kg || 0, s.kgR, e.t == 'wr' ? kz : kzs);
-  return {
-    wr: () => `${k} × ${R}`,
-    bw: () => (s.rT != null && !s.kg ? R : `${k} × ${R}`),
-    iso: () => (s.kg || s.kgR ? `${k} × ${T}` : T),
-    jump: () => `${s.cm} × ${R}`,
-    cardio: () => `${num(s.min)} / ${num(s.km)}`,
-  }[e.t]();
-}
-/* Matching set from last time: the n-th set of the same kind */
-function prev(it, j, l) {
-  const k = it.sets[j].k,
-    n = it.sets.slice(0, j).filter(s => s.k == k).length;
-  return l?.sets.filter(s => s.k == k)[n];
-}
-const setName = (it, j) =>
-  it.sets[j].k == 'a' ? 'Satz ' + it.sets.slice(0, j + 1).filter(s => s.k == 'a').length : KIND[it.sets[j].k];
-const zahlF = (s, f) => plain(bs(f) == 'kg' ? aus(s[f]) : s[f]);
-const plain = v => num(v).replace(EN ? /,/g : /\./g, '');
-/* RIR is only explained the first time */
-const rirNeu = () => !ein.rir && !S.hist.some(h => h.items.some(i => i.sets.some(s => s.rir != null)));
 const rirRow = (s, a) =>
   `<div class="rir" data-fk="r${kid(s)}" role="group" aria-label="Wiederholungen in Reserve"><span class="sm mut">RIR</span>${[0, 1, 2, 3, 4].map(r => `<button data-a="${a}:${r}" aria-pressed="${s.rir === r}">${r == 4 ? '4+' : r}</button>`).join('')}</div>`;
-/* Tapping a finished set first opens the RIR bar, with the bar open it changes the values */
-/* Editing a saved workout: runs in the same screen as training. S.w.edit = id in the history, S.w.park = workout running meanwhile.
- For every set o keeps the original and o1 what it looks like filled up: untouched sets are written back unchanged */
-const pur = ({ done, kg0, ask, dt, ok, o, o1, ...s }) => s;
-function editItem(i) {
-  const e = exI(i);
-  return {
-    e: i.e,
-    sets: i.sets.map(s => {
-      const n = clone(s);
-      fields(e).forEach(([f]) => (n[f] ??= n[bs(f)]));
-      return { ...n, done: true, o: clone(s), o1: JSON.stringify(n) };
-    }),
-  };
-}
-function editSets(i) {
-  const e = exI(i),
-    F = fields(e).map(x => x[0]);
-  return i.sets.map(s => {
-    const n = pur(s);
-    if (s.o && JSON.stringify(n) == s.o1) return s.o;
-    for (const k in n) if (!['k', 'rir', e.halt && 'h'].includes(k) && !F.includes(k)) delete n[k];
-    return n;
-  });
-}
 /* Replace an exercise: the same kind keeps all values, otherwise only the reps, because the weights mean something different */
 function swapEx(i, id, txt) {
   const w = S.w,
@@ -2112,18 +1076,6 @@ function swapEx(i, id, txt) {
     it.sets = b.sets;
   });
 }
-/* Is anything about the workout being edited different from what is saved? */
-function editNeu() {
-  const w = S.w,
-    h = S.hist.find(x => x.id == w.edit);
-  return (
-    !h ||
-    w.d != h.d ||
-    w.dur != h.dur ||
-    JSON.stringify(w.items.map(i => ({ e: i.e, sets: editSets(i) }))) !=
-      JSON.stringify(h.items.map(i => ({ e: i.e, sets: i.sets })))
-  );
-}
 function editEnd(w) {
   pick.clear();
   tab = w.von?.tab || 'hist';
@@ -2133,7 +1085,6 @@ function editEnd(w) {
   sheet();
   if (w.von && D.open) D.querySelector('.db').scrollTop = w.von.y;
 }
-const haltS = it => (it.sets.find(s => !s.done) || it.sets.at(-1))?.h;
 /* Seconds for all open sets, without open ones for all. 0 turns holds off */
 function setHalt(i, h) {
   const it = S.w.items[i],
@@ -2148,13 +1099,6 @@ function setHalt(i, h) {
   S.w.act = i;
   render();
 }
-/* Time of the last set if it is more than 30 min ago: then finishing was probably forgotten */
-const spaet = () => {
-  const l = Math.max(0, ...S.w.items.flatMap(i => i.sets.filter(s => s.done && s.dt).map(s => s.dt)));
-  return l && Date.now() - l > 18e5 ? l : 0;
-};
-const dauer = bis => Math.max(1, Math.round((bis - S.w.t) / 6e4));
-const canRir = (s, e) => s.done && s.k != 'w' && load(e);
 const askFirst = (i, j) => {
   if (S.w.edit) return false;
   const it = S.w.items[i],
@@ -2211,18 +1155,6 @@ function vLive() {
  <div class="live"><div><span class="sm mut">Volumen</span><b>${num(Math.round(aus(vol(D, w.edit ? w.d : ago(0)))))} ${KG}</b></div><div><span class="sm mut">Sätze</span><b>${D.reduce((n, i) => n + i.sets.filter(s => s.k != 'w').length, 0)}</b></div><button data-a="body" aria-label="Trainierte Muskeln ansehen">${bodyMap(heat(effort()), '', '', true)}</button></div>
  <div id="live">${bl.map((b, n) => `${n && !(closed(w.items[b[0]], b[0]) && closed(w.items[b[0] - 1], b[0] - 1)) ? lkBtn(b[0], false) : ''}<div class="blk ${b.length > 1 ? 'ss' : ''}">${b.map((i, k) => (k ? lkBtn(i, true) : '') + vItem(w.items[i], i)).join('')}</div>`).join('') || '<p class="mut" style="padding:24px 0">Noch leer. Wähl die erste Übung aus, deine letzten Werte sind dann schon eingetragen.</p>'}</div><div data-fk="end" style="margin-top:16px">${btn('pick', 'Übung hinzufügen', w.items.length ? 'sec' : 'pri', 'style="width:100%"')}${w.edit ? '' : `<div style="margin-top:18px">${notizTxt(w)}${btn('notiz', w.note?.trim() ? 'Notiz ändern' : 'Notiz hinzufügen', 'txt', 'style="padding:0"')}</div>`}${w.edit ? btn('wdel', 'Workout löschen', 'txt', 'style="width:100%;margin-top:14px;color:var(--del)"') : ''}</div>`;
 }
-/* Plate calculator for the barbell, everything in the displayed unit. ein.stgkg and stglb = chosen bar per exercise, 0 = without. ein.stange used to hold the position in STANGEN.
- T-bar and landmine are loaded at one end only and do not have it */
-const STANGEN = LB ? [55, 45, 35, 20, 0] : [25, 20, 15, 10, 0];
-const PLATTEN = ART.pl.std;
-const hatSch = e => e.t == 'wr' && GER[ohne(e.id)]?.includes('lh') && !['tbar', 'rotwurf'].includes(ohne(e.id));
-function stange(e) {
-  const i = ohne(e.id),
-    B = hab('ba'),
-    w = ein['stg' + KG]?.[i] ?? STANGEN[ein.stange?.[i]],
-    v = /^(sz|ob)curl$|^skull$|^scottsz$/.test(i) ? (LB ? 20 : 10) : LB ? 45 : 20;
-  return w === 0 || B.includes(w) ? w : B.length ? B.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a)) : 0;
-}
 /* Selection of a list. Dumbbells can be entered as a series, from, to, step */
 const geraetW = a => {
   const L = hab(a),
@@ -2244,38 +1176,6 @@ const gSetz = (a, n) => {
   sheet();
   D.querySelector('.db').scrollTop = y;
 };
-/* As few plates per side as possible. If it does not work out, the next weights below and above. Calculated in quarters so that nothing gets uneven */
-function scheiben(ziel, bar, P) {
-  const Q = P.map(p => Math.round(p * 4)),
-    z = (ziel - bar) * 2,
-    max = Math.floor(z) + Math.max(0, ...Q),
-    von = Array(max + 1).fill(-1),
-    n = Array(max + 1).fill(1e9);
-  n[0] = 0;
-  for (let i = 1; i <= max; i++)
-    for (const q of Q)
-      if (q <= i && n[i - q] + 1 < n[i]) {
-        n[i] = n[i - q] + 1;
-        von[i] = q;
-      }
-  const L = i => {
-      const a = [];
-      while (i > 0) {
-        a.push(von[i] / 4);
-        i -= von[i];
-      }
-      return a.sort((x, y) => y - x);
-    },
-    g = i => bar + i / 2;
-  if (z < 0) return { unter: null, ueber: bar };
-  let u = Math.floor(z + 1e-6);
-  const da = Math.abs(z - Math.round(z)) < 1e-6 && n[Math.round(z)] < 1e9;
-  if (da) return { L: L(Math.round(z)) };
-  while (n[u] >= 1e9) u--;
-  let o = Math.floor(z) + 1;
-  while (o <= max && n[o] >= 1e9) o++;
-  return { unter: g(u), ueber: o <= max ? g(o) : null };
-}
 const SFARBE = LB
   ? { 45: '#2f6fc4', 35: '#e0b21c', 25: '#3a9a56', 10: '#e8e8e6' }
   : { 25: '#cf3a34', 20: '#2f6fc4', 15: '#e0b21c', 10: '#3a9a56', 5: '#e8e8e6' };
@@ -2290,8 +1190,6 @@ function schBild(L) {
   }).join('');
   return `<svg viewBox="0 0 ${Math.max(300, x + 40)} 130" style="width:100%;max-height:150px;display:block;margin:6px 0 2px" aria-hidden="true"><rect y="61" width="56" height="8" fill="#9aa1a5"/><rect x="52" y="52" width="9" height="26" rx="2" fill="#9aa1a5"/><rect x="60" y="58" width="${x - 28}" height="14" rx="3" fill="#b9bfc2"/>${t}</svg>`;
 }
-/* Number pad */
-const whole = f => !['kg', 'min', 'km'].includes(bs(f));
 /* link: as long as both sides are equal, the right side follows while typing on the left */
 const openPad = (it, s, f) => {
   pad = {
@@ -2378,7 +1276,7 @@ function key(k) {
     else {
       stopSw();
       sw = { s, f, t: Date.now() };
-      rest = null;
+      setRest(null);
     }
     pad.link = false;
     pad.buf = null;
@@ -2542,32 +1440,6 @@ const leer = () => {
   q = grp = '';
   FI = {};
 };
-/* S.pl = plans {id, n name, w workouts per week, t:[{id, n, items:[{e exercise, n sets}]}]}. S.vl = templates, single workouts in the same form as in a plan. plan('vl') wraps them so that editing and starting work the same for both. S.akt = plan on the training page.
- Workouts from a plan remember pl:[plan, workout], which tells what is next.
- VOLLW = sets per week for dark red, below KURZW a muscle falls short. Both are guide values */
-const VOLLW = 12;
-const KURZW = 5;
-const SMAX = 10;
-/* Muscles that matter for coverage, parts combined. Small and mostly holding muscles are missing, otherwise something would always fall short */
-const WM = Object.entries(MB).flatMap(([g, L]) =>
-  L.filter(x => !['ti', 'sa', 'bra', 'rota', '_ua', '_hf'].includes(x[0])).map(([k, n, t]) => ({
-    g,
-    n,
-    m: t ? t.map(y => y[0]) : [k],
-  })),
-);
-const wmW = o =>
-  WM.map(x => ({ ...x, v: Math.round((10 * x.m.reduce((a, m) => a + (o[m] ? wm(o[m]) : 0), 0)) / x.m.length) / 10 }));
-const kurz = o =>
-  wmW(o)
-    .filter(x => x.v < KURZW)
-    .sort((a, b) => a.v - b.v);
-/* The same muscles averaged per group, as bars with a line at the guide value. z = with numbers */
-const gruppen = o =>
-  Object.keys(MB).map(g => {
-    const L = wmW(o).filter(x => x.g == g);
-    return { g, v: Math.round((10 * L.reduce((a, x) => a + x.v, 0)) / L.length) / 10 };
-  });
 const gBalken = (o, z) =>
   `<span class="gs${z ? ' gz' : ''}" style="--z:${(100 * KURZW) / VOLLW}%"${z ? '' : ' aria-hidden="true"'}>${gruppen(o)
     .map(
@@ -2577,51 +1449,6 @@ const gBalken = (o, z) =>
     .join(
       '',
     )}<span class="gb gm"><i style="visibility:hidden;height:0"></i><span style="margin:0;transform:none;display:block"><span>${nS(KURZW)}</span></span></span></span>`;
-/* Muscles that matter and do not occur at all: only an outline on the large figure */
-const fehltM = o => new Set(WM.filter(x => !x.m.some(m => o[m])).flatMap(x => x.m));
-const inWoche = () => S.hist.filter(h => h.d >= ago(6) && h.d <= ago(0));
-const woche = () =>
-  effort(
-    inWoche()
-      .flatMap(mitD)
-      .concat(S.w && !S.w.edit ? doneItems() : []),
-  );
-/* Muscles over time. Periods are whole weeks, counted back from today: 1, 4, 13 or 52, a = everything. n = how many periods back.
- Always counted as an average per week, so that VOLLW and KURZW apply everywhere. Breaks count too, the time before the first workout does not */
-const SPAN = { w: 1, m: 4, q: 13, j: 52 };
-const SPL = [
-  ['w', 'Woche'],
-  ['m', 'Monat'],
-  ['q', 'Quartal'],
-  ['j', 'Jahr'],
-  ['a', 'Alles'],
-];
-const tage = (a, b) => Math.round((day(b) - day(a)) / 864e5);
-const alter = () => (S.hist.length ? Math.max(1, Math.floor(tage(S.hist[0].d, ago(0)) / 7) + 1) : 1);
-const wochen = z => SPAN[z] || alter();
-function raum(W, n) {
-  const von = ago(7 * W * (n + 1) - 1),
-    bis = ago(7 * W * n),
-    L = S.hist.filter(h => h.d >= von && h.d <= bis),
-    ab = S.hist[0]?.d > von ? S.hist[0].d : von,
-    w = Math.min(W, Math.max(1, (tage(ab, bis) + 1) / 7));
-  return {
-    von: ab,
-    bis,
-    n: L.length,
-    kurz: ab > von && W > 1,
-    o: effort(
-      L.flatMap(mitD)
-        .concat(!n && S.w && !S.w.edit ? doneItems() : [])
-        .map(i => ({ ...i, f: 1 / w })),
-    ),
-  };
-}
-const vonBis = x => {
-  const j = x.von.slice(0, 4) != ago(0).slice(0, 4),
-    f = d => fd(d, { day: 'numeric', month: 'short', ...(j && { year: 'numeric' }) });
-  return `${f(x.von)} bis ${f(x.bis)}`;
-};
 /* Table: one row per muscle, one column per week or block, oldest on the left. Tapping opens that period. Everything is divided so coarsely that at most 16 columns remain */
 function mVerlauf(z, n) {
   const A = alter(),
@@ -2652,78 +1479,6 @@ function mVerlauf(z, n) {
   ).join(
     '',
   )}</div><div class="row sp sm mut" style="margin-top:6px"><span>${kurzD(R[0].von)}</span><span>${kurzD(R.at(-1).bis)}</span></div>`;
-}
-/* plan('fv') = ready-made templates: every workout of the ready-made plans by itself, only to view, start and copy */
-const fvId = (p, t) => p.k + '_' + t.id;
-const plan = id =>
-  id == 'vl'
-    ? { id, n: '', w: 1, t: S.vl }
-    : id == 'fv'
-      ? { id, n: '', w: 1, t: FERTIG.flatMap(p => p.t.map(t => ({ id: fvId(p, t), n: deutsch(t.n), items: t.items }))) }
-      : S.pl.find(p => p.id == id);
-const tagV = (p, t) => plan(p)?.t.find(x => x.id == t);
-const planItems = p =>
-  p.t.flatMap(t =>
-    t.items.filter(i => ex(i.e)).map(i => ({ e: i.e, sets: Array(i.n).fill({ k: 'a' }), f: p.w / p.t.length })),
-  );
-const planE = p => effort(planItems(p));
-/* After the workout of the plan done last comes the next one, at the end it starts over */
-const dran = p => {
-  const h = S.hist.findLast(h => h.pl?.[0] == p.id && p.t.some(t => t.id == h.pl[1]));
-  return p.t[h ? (p.t.findIndex(t => t.id == h.pl[1]) + 1) % p.t.length : 0];
-};
-function vorschlag(o, n = 3, nicht = []) {
-  const W = new Set(S.hist.flatMap(h => h.items.map(i => ohne(i.e)))),
-    ger = e => GER[e.id] || [e.k],
-    G = new Set(
-      all()
-        .filter(e => W.has(e.id))
-        .flatMap(ger),
-    ),
-    c = {},
-    z = {},
-    R = [];
-  for (const m in o) c[m] = wm(o[m]);
-  WM.forEach(x => x.m.forEach(m => (z[m] = 1 / x.m.length)));
-  const fehlt = m => (z[m] ? z[m] * Math.max(0, 1 - (c[m] || 0) / KURZW) : 0);
-  const L = all().filter(
-      e =>
-        !e.weg &&
-        load(e) &&
-        e.P?.length &&
-        !['Mobilität', 'Athletik', 'Cardio'].includes(e.g) &&
-        !nicht.includes(e.id) &&
-        (W.has(e.id) || !SCHWER.has(e.id)),
-    ),
-    st = e => [
-      [e.P, ANT.p],
-      [e.Q, ANT.q],
-      [e.T, ANT.t],
-    ];
-  while (R.length < n) {
-    let b = null,
-      bp = 0.2;
-    for (const e of L) {
-      if (R.some(x => x.e == e)) continue;
-      let p = 0;
-      st(e).forEach(([l, f]) => (l || []).forEach(m => (p += f * fehlt(m))));
-      p -= 0.3 * e.P.filter(m => c[m] > VOLLW).length;
-      p *= (W.has(e.id) ? 1.3 : 1) * (ger(e).some(k => G.has(k)) ? 1.15 : 1);
-      if (p > bp) {
-        b = e;
-        bp = p;
-      }
-    }
-    if (!b) break;
-    R.push({
-      e: b,
-      m: WM.filter(x => x.m.some(m => [...b.P, ...(b.Q || [])].includes(m) && fehlt(m) > 0))
-        .slice(0, 3)
-        .map(x => x.n),
-    });
-    st(b).forEach(([l, f]) => (l || []).forEach(m => (c[m] = (c[m] || 0) + 3 * f)));
-  }
-  return R;
 }
 const mListe = L => L.map(n => `<span>${n}</span>`).join(', ');
 /* What falls short and which exercises fit. a(id) = button behind the suggestion, without a no suggestions */
@@ -2835,11 +1590,6 @@ function mitUeb(L, pl) {
   render();
   M.scrollTop = 0;
 }
-const zahlW = (h, c) =>
-  h.items
-    .filter(i => ex(i.e))
-    .map(i => ({ e: i.e, n: Math.min(SMAX, i.sets.filter(s => (c ? s.k != 'w' : s.k == 'a')).length || 1) }));
-const neuId = k => k + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 function planNeu() {
   const y = D.querySelector('.db')?.scrollTop || 0;
   render();
@@ -2847,7 +1597,6 @@ function planNeu() {
   const b = D.querySelector('.db');
   if (b) b.scrollTop = y;
 }
-const deutsch = n => (EN ? EN.t(n) : n);
 /* Number with minus and plus */
 const stell = (a, v, min, max) =>
   `<span class="stell">${btn(a + ':-1', '−', '', `aria-label="Weniger" ${v <= min ? 'disabled' : ''}`)}<b>${v}</b>${btn(a + ':1', '+', '', `aria-label="Mehr" ${v >= max ? 'disabled' : ''}`)}</span>`;
@@ -2886,59 +1635,6 @@ const mIds = () => {
   return a?.[0] == FI.mus && a[2] ? a[2].map(y => y[0]) : [FI.mus];
 };
 const FNAM = { ger: v => GRT[v], wo: v => WO.find(x => x[0] == v)[1] };
-const eigen = e => !EX.some(x => x.id == ohne(e.id));
-/* Filtered and sorted exercises with number of workouts n, last day d and frequency f (older ones count less). k = section */
-/* Every word of the input has to occur, in any order. The search covers the name, other names (English, from Strong, abbreviations), then group, equipment, variations and muscles.
- If there are few exact matches, similar ones are added (typos) */
-const falten = s => {
-  let n = '';
-  const o = [];
-  s.split('').forEach((c, i) => {
-    const l = c.toLowerCase(),
-      x = { ä: 'ae', ö: 'oe', ü: 'ue', ß: 'ss' }[l] ?? l.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    for (const y of x) {
-      n += y;
-      o.push(i);
-    }
-  });
-  return { s, n, o };
-};
-const NAMEN = {};
-Object.entries(IMPN).forEach(([n, id]) => (NAMEN[id] ??= []).push(n.replace(/(^|[ (-])[a-z]/g, c => c.toUpperCase())));
-const anfang = (n, i) => !i || !/[a-z0-9]/.test(n[i - 1]);
-/* Exact match [from, to, start of word], starts of words first. One or two letters only count there */
-function fund(w, n) {
-  let x = -1;
-  for (let i = n.indexOf(w); i >= 0; i = n.indexOf(w, i + 1)) {
-    if (anfang(n, i)) return [i, i + w.length, 1];
-    if (x < 0) x = i;
-  }
-  return x < 0 || w.length < 3 ? null : [x, x + w.length, 0];
-}
-/* Similar match [from, to, errors]: one error from 4 letters on, two from 8. Swapped neighbors count as one. Short words only at the start of a word and with the same first letter */
-function nah(w, n) {
-  const m = w.length,
-    k = m < 4 ? 0 : m < 8 ? 1 : 2;
-  let b = null;
-  if (!k) return null;
-  for (let i = 0; i <= n.length - m + k; i++) {
-    if ((m < 8 && (!anfang(n, i) || n[i] != w[0])) || n[i] == ' ') continue;
-    let v,
-      p = Array.from({ length: m + 1 }, (_, x) => x);
-    for (let j = 1; j <= m + k && i + j <= n.length; j++) {
-      const c = [j];
-      for (let x = 1; x <= m; x++) {
-        c[x] = Math.min(p[x] + 1, c[x - 1] + 1, p[x - 1] + (w[x - 1] != n[i + j - 1]));
-        if (v && x > 1 && w[x - 1] == n[i + j - 2] && w[x - 2] == n[i + j - 1]) c[x] = Math.min(c[x], v[x - 2] + 1);
-      }
-      v = p;
-      p = c;
-      const d = c[m];
-      if (d <= k && (!b || d < b[2] || (d == b[2] && i == b[0] && /[a-z0-9]/.test(n[i + j - 1])))) b = [i, i + j, d];
-    }
-  }
-  return b;
-}
 const woerter = () => [
   ...new Set(
     falten(q)
@@ -2946,60 +1642,6 @@ const woerter = () => [
       .filter(Boolean),
   ),
 ];
-/* Rate an exercise. grob 0 = only exact matches, 1 = also similar ones, 2 = also if only some of the words occur. r = matches in the name, x = other texts in which the rest was found, p = points, f = sum of the errors */
-function passt(e, W, grob = 0) {
-  const id = ohne(e.id),
-    B = [EN ? EN.t(e.n) : e.n],
-    A = [...(!EN && ENGLISH?.ex[id] ? [EN_(id)] : []), ...(NAMEN[id] || []), KURZ[id], e.al].filter(Boolean),
-    C = grob
-      ? []
-      : [
-          EN ? EN.t(e.g) : e.g,
-          ...(GER[id] || [e.k]).map(k => GRT[k]).filter(Boolean),
-          ...(e.v || []),
-          ...(e.P || []).map(m => ST[m]),
-        ],
-    T = [...B.map(s => [s, 0]), ...A.map(s => [s, 1]), ...C.map(s => [s, 2])].map(([s, a]) => ({ ...falten(s), a }));
-  let p = 0,
-    f = 0,
-    offen = W;
-  const x = [],
-    r = [],
-    such = (w, y) => {
-      const g = fund(w, y.n);
-      if (g) return [g[0], g[1], [g[2] ? 4 : 3, 2, 1][y.a], 0];
-      const u = grob && nah(w, y.n);
-      return u && [u[0], u[1], [2, 1][y.a] - u[2] / 2, u[2]];
-    };
-  const nimm = (y, ziel) => {
-    offen = offen.filter(w => {
-      const g = such(w, y);
-      if (!g) return 1;
-      ziel.push([y.o[g[0]], y.o[g[1] - 1] + 1]);
-      p += g[2];
-      f += g[3];
-    });
-  };
-  nimm(T[0], r);
-  while (offen.length) {
-    const best = T.slice(1)
-      .map(y => {
-        const g = offen.map(w => such(w, y)).filter(Boolean);
-        return { y, v: g.length * 100 + g.reduce((a, z) => a + z[2], 0) };
-      })
-      .reduce((a, b) => (b.v > a.v ? b : a), { v: 0 });
-    if (!best.v) {
-      if (grob < 2 || offen.length == W.length) return null;
-      f += 3 * offen.length;
-      break;
-    }
-    const R = [];
-    nimm(best.y, R);
-    x.push([best.y.s, R]);
-  }
-  return { r, x, p: p + (r.some(z => !z[0]) ? 0.5 : 0), f };
-}
-const EN_ = id => ENGLISH.ex[id].n;
 /* Text with highlighted matches. translate=no so that the translation leaves the fragments alone */
 function hell(s, R) {
   let i = 0,
@@ -3122,21 +1764,6 @@ const filt = () => {
 };
 const vLib = () => `${kopf('Übungen', 'style="margin-bottom:14px"')}${filt()}<div id="lib">${lib()}</div>`;
 const KGFEHLT = 'Trag dein Körpergewicht unter Verlauf, Körper ein, bis dahin zählt nur die Last.';
-/* Key figures of the detail page: additionally volume per set and per session */
-const dMets = e =>
-  load(e)
-    ? mets(e).concat([
-        ['sv', 'Volumen je Satz', 'kg'],
-        ['ev', 'Volumen je Einheit', 'kg'],
-      ])
-    : mets(e);
-const dTop = (e, sets, m, d, u) =>
-  m == 'ev'
-    ? vol([{ e: e.id, sets }], d) || null
-    : m == 'sv'
-      ? Math.max(...sets.filter(s => s.k == 'a').map(s => setVol(e, s, d))) || null
-      : top(e, sets, m, d, u);
-const dNum = v => num(Math.round(v * 10) / 10);
 const TABS = [
   ['sum', 'Übersicht'],
   ['log', 'Verlauf'],
@@ -3946,7 +2573,7 @@ function restTick() {
     beep();
   }
   if (ges) return; /* Redrawing would break off a running gesture */
-  rest = null;
+  setRest(null);
   timerEnd = null;
   if (stack.at(-1)?.t == 'timer') back();
   render();
@@ -4022,10 +2649,6 @@ function toast(t, u) {
     undo = null;
   }, tu - n);
 }
-/* Bring back the whole state, a workout started meanwhile stays */
-const zurueck = b => () => {
-  S = { ...b, w: S.w || b.w };
-};
 const back = () => {
   if (stack.pop()?.tag) pick.clear();
   sheet();
@@ -4676,7 +3299,7 @@ const A = {
       rest.len = Math.max(rest.len + d, left());
       if (auf) sheet();
     } else {
-      rest = null;
+      setRest(null);
       if (auf) back();
     }
     vRest();
@@ -4969,7 +3592,7 @@ const A = {
       A.discard();
       return;
     }
-    rest = null;
+    setRest(null);
     S.w = null;
     const h = {
       id: 'w' + w.t,
@@ -4989,7 +3612,7 @@ const A = {
     const b = S.w;
     stopSw();
     S.w = null;
-    rest = null;
+    setRest(null);
     shut();
     render();
     toast('Workout verworfen', () => (S.w = b));
@@ -5043,11 +3666,11 @@ const A = {
   defweg: () => {
     const b = defekt;
     localStorage.removeItem(KEYD);
-    defekt = null;
+    setDefekt(null);
     render();
     toast('Kopie gelöscht', () => {
       localStorage.setItem(KEYD, b);
-      defekt = b;
+      setDefekt(b);
     });
   },
   leeren: () => open('leeren'),
@@ -5075,7 +3698,7 @@ const A = {
   empty: () => {
     ein.fertig = true;
     const b = S;
-    S = {
+    setS({
       hist: [],
       own: S.own,
       bw: [],
@@ -5087,8 +3710,8 @@ const A = {
       akt: S.akt,
       vl: S.vl,
       w: null,
-    };
-    rest = null;
+    });
+    setRest(null);
     sel = null;
     shut();
     render();
@@ -5444,10 +4067,6 @@ const hover = e => {
 };
 document.addEventListener('pointermove', hover);
 document.addEventListener('pointerdown', hover);
-Object.entries(S.uni || {}).forEach(([k, v]) => {
-  const e = ex(k);
-  if (e) e.uni = v;
-});
 setInterval(() => {
   if (S.w && $('#clock')) $('#clock').textContent = mmss((Date.now() - S.w.t) / 1000);
   if (sw && $('#swt')) $('#swt').textContent = mmss((Date.now() - sw.t) / 1000);

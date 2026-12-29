@@ -5,6 +5,7 @@
     "sync": "node scripts/copy-web.mjs && cap sync android",
     "web": "node scripts/copy-web.mjs web && node scripts/web-app.mjs",
     "check": "node scripts/version.mjs check",
+    "test:core": "node --test \"tests/*.test.mjs\"",
     "web:test": "node scripts/web-test.mjs",
     "android:test": "node scripts/android-test.mjs",
     "cloudflare:login": "wrangler login --use-keyring --scopes account:read user:read workers_scripts:write",

@@ -1,0 +1,89 @@
+// Calculations without a page. Expected values are worked out by hand. Usage: npm run test:core
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { core, fill, set } from './storage.mjs';
+
+fill({
+  hist: [{ id: 'w1', d: '2026-05-01', dur: 50, items: [
+    { e: 'bank', sets: [set(80, 8, { rir: 2 }), set(80, 8, { rir: 2 }), set(80, 8, { rir: 1 })] },
+    { e: 'klimm', sets: [set(0, 8)] },
+  ] }],
+  bw: [{ d: '2026-04-01', kg: 80 }], own: [], w: null, set: {},
+});
+const { ex } = await core('exercises'), store = await core('store'), { S, save, beiSpeichern } = store;
+const { e1, setVol, records } = await core('stats'), workout = await core('workout');
+const { scheiben } = await core('equipment'), { impPlan } = await core('strong-import');
+const { sichPlan } = await core('backup'), { passt } = await core('search'), { effort } = await core('muscle-load');
+const bench = ex('bank'), pullUp = ex('klimm');
+const near = (a, b) => assert.ok(Math.abs(a - b) < 0.01, `${a} instead of ${b}`);
+
+test('estimated one-rep max: weight times 1 + reps / 30, only up to 10 reps', () => {
+  near(e1(bench, set(100, 5)), 116.67);
+  assert.equal(e1(bench, set(100, 11)), null);
+});
+test('volume: weight times reps, body weight counts by its share', () => {
+  assert.equal(setVol(bench, set(80, 8), '2026-05-01'), 640);
+  assert.equal(setVol(pullUp, set(10, 10), '2026-05-01'), 900);
+  assert.equal(setVol(ex('liege'), set(0, 10), '2026-05-01'), 512); // push-up: 64 % of 80 kg
+});
+test('records name the new and the old value', () => {
+  const [oneRep, weight, ...more] = records([{ e: 'bank', sets: [set(85, 8)] }], S.hist, '2026-05-08');
+  near(oneRep.v, 107.67); near(oneRep.old, 101.33);
+  assert.deepEqual([weight.v, weight.old, more.length], [85, 80, 0]);
+  assert.deepEqual(records([{ e: 'bank', sets: [set(80, 8)] }], S.hist, '2026-05-08'), []);
+});
+test('suggests more weight only after all sets at the top with reps in reserve', () => {
+  assert.equal(workout.suggest(bench).kg, 82.5);
+  assert.equal(workout.suggest(pullUp), undefined);
+});
+test('plates: fewest per side, otherwise the nearest possible weights', () => {
+  const plates = [25, 20, 15, 10, 5, 2.5, 1.25];
+  assert.deepEqual(scheiben(100, 20, plates), { L: [25, 15] });
+  assert.deepEqual(scheiben(101, 20, plates), { unter: 100, ueber: 102.5 });
+});
+test('muscles: main 1 set, assisting and stabilizing apart', () => {
+  const o = effort([{ e: 'bank', d: '2026-05-01', sets: [set(80, 8, { rir: 1 })] }]);
+  assert.deepEqual([o.bm.p, o.ts.q, o.rota.t, o.lat], [1, 1, 1, undefined]);
+});
+test('rest: superset, drop and warm-up set', () => {
+  S.w = { t: 0, act: 0, items: [
+    { e: 'bank', g: 'g1', sets: [set(1, 1), { ...set(1, 1), k: 'd' }] },
+    { e: 'klimm', g: 'g1', sets: [{ ...set(0, 1), k: 'w' }, set(0, 1)] },
+    { e: 'curl', sets: [set(1, 1)] },
+  ] };
+  assert.deepEqual(workout.blocks(), [[0, 1], [2]]);
+  assert.deepEqual(S.w.items.map(it => workout.restSec(it, 0)), [0, 60, 180]);
+  S.w = null;
+});
+test('asks about a forgotten decimal separator', () => {
+  assert.deepEqual(workout.zuviel({ e: 'bank', sets: [] }, set(825, 8, { done: true })), { v: 825, b: 80, n: 82.5 });
+  assert.equal(workout.zuviel({ e: 'bank', sets: [] }, set(85, 8, { done: true })), null);
+});
+test('import from Strong: known names mapped, effort converted, unknown ones asked', () => {
+  const p = impPlan(`Date,Workout Duration (s),Exercise,Set,Weight (kg),Reps,RPE,Distance (m),Duration (s),Rest Timer (s)
+2026-05-04 18:00:00,3720,Bench Press (Barbell),1,80,8,8,,,120
+2026-05-04 18:00:00,3720,Made-up Exercise,1,20,12,,,,
+`);
+  assert.deepEqual([p.neu.length, p.neu[0].d, p.neu[0].dur, p.neu[0].items[0].sets[0].rir], [1, '2026-05-04', 62, 2]);
+  assert.ok(p.N.some(x => x.n == 'Made-up Exercise'));
+});
+test('export: refuses other files, skips what is there, drops what is not a number', () => {
+  assert.throws(() => sichPlan('{}'));
+  assert.throws(() => sichPlan('no json'));
+  const w = (id, d, kg) => ({ id, d, dur: 5, items: [{ e: 'bank', sets: [set(kg, 3)] }] });
+  const p = sichPlan(JSON.stringify({ hist: [w('w1', '2026-05-01', 1), w('w2', '2026-05-02', '<b>'), w('bad id!', '2026-05-03', 1)] }));
+  assert.deepEqual([p.neu.map(h => h.id), p.neu[0].items[0].sets[0].kg, p.da, p.weg], [['w2'], 0, 1, 1]);
+});
+test('search forgives one or two typos', () => {
+  const finds = q => !!passt(bench, [q], 1);
+  assert.deepEqual(['bankdr', 'bankdrukcen', 'xyz'].map(finds), [true, true, false]);
+});
+test('saving reports whether it worked and keeps everything', () => {
+  let ok; beiSpeichern(x => { ok = x; }); save();
+  assert.equal(ok, true);
+  assert.equal(JSON.parse(localStorage.getItem('wt-proto-1')).hist.length, 1);
+  const real = localStorage.setItem; localStorage.setItem = () => { throw new Error('full'); }; save(); localStorage.setItem = real;
+  assert.equal(ok, false);
+  store.setS({ ...S, hist: [] });
+  assert.equal(store.S.hist.length, 0); // replacing everything reaches the other modules too
+});
