@@ -11,6 +11,7 @@ import { baseId } from './exercises.js';
 import { baseField, fields } from './sets.js';
 import { IMPORT_MODES } from './strong-import.js';
 
+/* What an export would add. Everything from the file is checked and rebuilt, because IDs and numbers later appear unescaped in the page */
 export function planRestore(text) {
   let x;
   try {

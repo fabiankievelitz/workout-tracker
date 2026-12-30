@@ -12,7 +12,7 @@ export const view = {
   lastSet: null,
   undo: null,
   beeped: false,
-  /* Everything from the file is checked and rebuilt, because IDs and numbers later appear unescaped in the page */
+  /* Files that were read and wait for a confirmation: our own export, one from Strong */
   backup: null,
   imported: null,
   historyView: 'wo',

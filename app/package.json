@@ -8,6 +8,7 @@
     "test:core": "node --test \"tests/*.test.mjs\"",
     "web:test": "node scripts/web-test.mjs",
     "menu:test": "node scripts/menu-test.mjs",
+    "readme:images": "npm run web && node scripts/readme-images.mjs",
     "android:test": "node scripts/android-test.mjs",
     "cloudflare:login": "wrangler login --use-keyring --scopes account:read user:read workers_scripts:write",
     "deploy": "node scripts/deploy.mjs",

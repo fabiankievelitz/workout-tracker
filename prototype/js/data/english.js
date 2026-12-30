@@ -1170,7 +1170,7 @@ Muskelkarte: {} = Muscle map: {}
       ]);
   });
   const LANG = 600;
-  /* Deutsch nach Englisch: erst ganze Texte, dann Muster in der Reihenfolge oben. Unbekanntes bleibt stehen */
+  /* German to English: whole texts first, then the patterns in the order above. Unknown text stays as it is */
   function t(s) {
     if (!/[A-Za-zÄÖÜäöü]/.test(s)) return s;
     let r = memo.get(s);
@@ -1179,7 +1179,7 @@ Muskelkarte: {} = Muscle map: {}
       k = m[2];
     r = words.get(k);
     if (r == null && k.length > LANG)
-      return s; /* länger als jeder eigene Text: von außen, und die Muster würden sehr langsam */
+      return s; /* longer than any text of ours: it comes from outside, and the patterns would get very slow */
     if (r == null && /^\d\. ./.test(k)) r = k.slice(0, 3) + t(k.slice(3));
     if (r == null)
       for (const [p, b] of patterns) {
@@ -1195,7 +1195,7 @@ Muskelkarte: {} = Muscle map: {}
     memo.set(s, r);
     return r;
   }
-  /* Übersetzt alles, was auf die Seite kommt, noch bevor es gezeichnet wird */
+  /* Translates everything that reaches the page, before it is drawn */
   function an() {
     const zu = new WeakMap(),
       AT = ['aria-label', 'placeholder', 'alt'];

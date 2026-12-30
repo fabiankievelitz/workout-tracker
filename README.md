@@ -12,11 +12,14 @@ An app for strength training, mobility and athletics: log sets, time your rests,
 |---|---|
 | **Logging** | Last values and suggested progressions right in the set, own number pad, plate calculator, effort as RIR, supersets, warm-up and drop sets, holds with a stopwatch, left and right separately or together |
 | **Rests** | Timer in a fixed bar with −10, +10 and Skip, a boxing bell and vibration at the end, on Android also while the phone is locked. Music only gets quieter |
-| **Exercises** | 225 exercises with images, cues, variants, progressions and the muscles they train, plus your own exercises |
+| **Exercises** | 225 exercises with images, cues, variants, progressions from easy to hard and the muscles they train, plus your own exercises. The muscles are [compared with studies](docs/exercise-sources.md) |
+| **Suggestions** | When you add an exercise, the best fit is at the top: what your week still lacks, what you do often and what has recovered. Your goal, your split and the muscles you focus on steer it |
+| **More than strength** | Stretches by time, cardio with speed, meters climbed, incline or level, jumps by height |
 | **Muscles** | Every workout and every week colors a body figure, for 39 muscles and muscle parts. The app says what falls short and suggests exercises for it |
 | **Progress** | Records, charts per exercise, calendar, body weight |
 | **Plans** | Four ready-made plans and their 13 workouts as templates, or your own |
-| **Your data** | Import from Strong, export and restore as a file. Works offline |
+| **Language and units** | German or English, exercise and muscle names separately if you like. Kilograms or pounds |
+| **Your data** | Import from Strong, export and restore as a file. No account, works offline |
 
 ## Examples
 
@@ -34,6 +37,12 @@ The training page sums up the last 7 days and says what is due. Tapping it opens
 
 <picture><img src="docs/images/muscle-load.webp" alt="Last 7 days, muscle figure for a month, table over time"></picture>
 
+### Get suggestions that fit
+
+"Best fit" sorts the exercises whenever you add one to a workout, a plan or a template. Under "My goals" in the settings you choose what matters to you, for example strength or a split. Nothing is locked, you can always pick any exercise. Progressions show the next harder version.
+
+<picture><img src="docs/images/suggestions.webp" alt="Exercises sorted by best fit, goals in the settings, progression of the push-up"></picture>
+
 ### Follow your progress
 
 Volume, sets or duration per week, the estimated one-rep max and every past workout per exercise, and a calendar of your training days.
@@ -42,7 +51,7 @@ Volume, sets or duration per week, the estimated one-rep max and every past work
 
 ### Look up an exercise
 
-Search or filter by muscle and equipment. Every exercise shows your records, the muscles it trains and how to do it.
+Search, or filter by muscle, equipment and kind, for example stretching or cardio. Every exercise shows your records, the muscles it trains and how to do it.
 
 <picture><img src="docs/images/exercises.webp" alt="Exercise list, records and muscles of the bench press, how-to with images"></picture>
 
@@ -98,7 +107,7 @@ flowchart LR
 | `app/` | Android app with [Capacitor](https://capacitorjs.com), web app, scripts for building, testing and publishing |
 | `app/android/` | Android project with our own Java code for rest timer, bell and export |
 | `model/` | 3D figure from which exercise images and muscle map are drawn |
-| `docs/` | [Decisions](docs/decisions.md), research and design reviews (partly still in German) |
+| `docs/` | [Decisions](docs/decisions.md), [sources per exercise](docs/exercise-sources.md), research and design reviews |
 
 The code in `prototype/js/` has four layers. Each one only uses itself and the ones above it in this table, a test makes sure of that:
 
@@ -116,6 +125,7 @@ The code in `prototype/js/` has four layers. Each one only uses itself and the o
 - The texts in the code are German. Every new one needs a line in `prototype/js/data/english.js`, otherwise it stays German in the English app
 - Read [docs/decisions.md](docs/decisions.md) before changing the user interface or behavior, and add new decisions there
 - Rebuilding code without changing the app: `node app/scripts/compare.mjs` taps through `main` and the working copy in the same random way and reports the first difference in page, saved data, styles or picture
+- After visible changes: `npm run readme:images` in `app/` takes the pictures of this page again
 - Redraw exercise images: `node model/images.mjs <exercise>`, needs Edge or Chrome (path in the environment variable `BROWSER`)
 
 ## Build
@@ -162,7 +172,7 @@ For your own version on Cloudflare, change the name in `app/wrangler.jsonc` and 
 flowchart LR
   I[Issue] --> B[Branch] -->|pull request<br>all tests| R["release/0.3"]
   R -->|pull request<br>all tests| M[main]
-  M --> T["All tests"] --> W["Web app online"] --> G["Release 0.2<br>APK, source, notes"]
+  M --> T["All tests"] --> W["Web app online"] --> G["Release 0.3<br>APK, source, notes"]
 ```
 
 1. Open an issue

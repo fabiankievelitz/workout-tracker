@@ -8,6 +8,7 @@ import { button, dialogHead } from '../ui/parts.js';
 import { backDialog, openDialog } from '../ui/dialog.js';
 import { render } from '../ui/page.js';
 
+/* Note of a workout: without an ID of the running one. Saved while typing so that nothing gets lost. translate=no: own text is never translated */
 Object.assign(DIALOGS, {
   notiz: ({ id }) =>
     dialogHead('Notiz') +

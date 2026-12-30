@@ -5,7 +5,6 @@ import { STRONG_NAMES, SHORT_NAMES } from '../data/strong-names.js';
 import { EN, EXERCISES_EN, groupName } from './language.js';
 import { baseId } from './exercises.js';
 
-/* Filtered and sorted exercises with number of workouts n, last day d and frequency f (older ones count less). k = section */
 /* Every word of the input has to occur, in any order. The search covers the name, other names (English, from Strong, abbreviations), then group, equipment, variations and muscles.
  If there are few exact matches, similar ones are added (typos) */
 export const foldText = s => {
