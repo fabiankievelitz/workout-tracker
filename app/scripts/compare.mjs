@@ -121,7 +121,7 @@ async function walk(folder, lang, dark) {
     // Files: our own export and one from Strong
     await js(`(()=>{const D=document.querySelector('#dlg');for(let i=0;i<9&&D.open;i++){const b=D.querySelector('[data-a=back],[data-a=shut]');if(!b)break;b.click()}})()`); await note('close dialogs');
     for (const [name, text] of [['strong.csv', strong], ['export.json', JSON.stringify({ hist: [{ id: 'x1', d: '2026-02-03', dur: 40, items: [{ e: 'bank', sets: [{ k: 'a', kg: 60, r: 8 }] }] }], own: [{ id: 'o7', n: 'Test <b>', t: 'wr', g: 'Brust' }], bw: [{ d: '2026-02-03', kg: 81 }] })]]) {
-      await js(`(()=>{const d=new DataTransfer;d.items.add(new File([${JSON.stringify(text)}],'${name}'));let i=document.querySelector('#impf');if(!i){const b=document.createElement('button');b.dataset.a='opt';document.body.append(b);b.click();b.remove();i=document.querySelector('#impf')}i.files=d.files;i.dispatchEvent(new Event('change',{bubbles:true}))})()`);
+      await js(`(()=>{const d=new DataTransfer;d.items.add(new File([${JSON.stringify(text)}],'${name}'));let i=document.querySelector('#impf');for(const a of ['opt','daten']){if(i)break;const b=document.createElement('button'),D=document.querySelector('#dlg');b.dataset.a=a;(D.open?D:document.body).append(b);b.click();b.remove();i=document.querySelector('#impf')}i.files=d.files;i.dispatchEvent(new Event('change',{bubbles:true}))})()`);
       await wait(400); await note('open ' + name);
       await js(`document.querySelector('[data-a=impdo],[data-a=sichdo]')?.click()`); await note('save ' + name);
     }
