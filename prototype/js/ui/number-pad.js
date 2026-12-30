@@ -84,10 +84,10 @@ export function renderNumberPad() {
 export function showField() {
   document.querySelector('.f.on')?.closest('.sw').scrollIntoView({ block: 'nearest' });
 }
-export const lowestValue = (e, f) => (baseField(f) == 'kg' && e.t != 'wr' ? -300 : 0);
+export const lowestValue = (e, f) => (f == 'h' ? 1 : baseField(f) == 'kg' && e.t != 'wr' ? -300 : 0);
 /* Value one step up (n = 1) or down (n = -1) */
 export function stepValue(e, v, f, n) {
-  const st = n * fields(e).find(x => x[0] == f)[2];
+  const st = n * (fields(e).find(x => x[0] == f)?.[2] ?? 1);
   return Math.max(lowestValue(e, f), baseField(f) == 'kg' ? nextLoad(e, v, st) : Math.round((v + st) * 100) / 100);
 }
 export function pressKey(k) {

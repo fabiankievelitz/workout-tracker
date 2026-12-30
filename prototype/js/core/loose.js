@@ -1,17 +1,18 @@
 import { daysAgo, byDate } from './format.js';
 import { state } from './store.js';
 import { fields, convertSet, formatSet, isPerSide, itemExercise, makeSet, workingSets } from './sets.js';
-import { lastFor, sessionsOf } from './stats.js';
+import { lastFor, lastVariant, sessionsOf } from './stats.js';
 
 /* Single sets without a workout, spread over the day. All of a day are one entry in state.hist with lose: 1 and without a duration.
  They count for muscles, recovery and records, but not as a workout: not for averages per workout, the usual size of a workout or the values from last time */
 export const looseToday = () => state.hist.find(h => h.lose && h.d == daysAgo(0));
+const looseSets = () => state.hist.filter(h => h.lose);
+/* With or without holds like the last single set, otherwise like in the last workout */
+export const looseVariant = id =>
+  [id, id + '~h'].some(x => sessionsOf(x, looseSets()).length) ? lastVariant(id, looseSets()) : lastVariant(id);
 /* First values for a single set: the last single one, otherwise the first working set of the last workout */
 export function looseStart(e) {
-  const l = sessionsOf(
-    e.id,
-    state.hist.filter(h => h.lose),
-  ).at(-1);
+  const l = sessionsOf(e.id, looseSets()).at(-1);
   if (!l)
     return makeSet(
       e,
@@ -46,23 +47,26 @@ export function repeatLoose(i) {
   const { rir, ...s } = workingSets(it).at(-1) || it.sets.at(-1);
   return addLoose(it.e, s);
 }
-/* Short text of all sets as parts: "8, 8, 7 Wdh.", the load only where it changes: "12 kg × 10, 10", "14 kg × 8" */
+/* Short text of all sets as parts: "8, 8, 7 Wdh.", load and hold only where they change: "12 kg × 10, 10", "14 kg × 8", "3 s halten" */
 export function looseText(it) {
   const e = itemExercise(it),
     R = [];
   it.sets.forEach(s => {
-    const t = formatSet(e, s),
+    const [, t, side = '', hold = ''] = formatSet(e, s).match(/^(.*?)( je Seite)?(?:, (\d+ s halten))?$/),
       at = t.lastIndexOf(' × '),
-      side = t.endsWith(' je Seite') ? ' je Seite' : '',
       load = at < 0 ? '' : t.slice(0, at),
-      v = t.slice(at < 0 ? 0 : at + 3, t.length - side.length),
+      v = t.slice(at < 0 ? 0 : at + 3),
       l = R.at(-1);
-    if (l && l.load == load && l.side == side) l.v.push(v);
-    else R.push({ load, side, v: [v] });
+    if (l && l.load == load && l.side == side && l.hold == hold) l.v.push(v);
+    else R.push({ load, side, hold, v: [v] });
   });
-  return R.map(({ load, side, v }) =>
+  return R.flatMap(({ load, side, hold, v }, i) => [
     load == 'Körpergewicht' ? `${v.join(', ')} Wdh.${side}` : (load && load + ' × ') + v.join(', ') + side,
-  );
+    ...(hold && hold != R[i + 1]?.hold ? [hold] : []),
+  ]);
 }
 /* Fields for one set: left and right share one, three-part exercises have three */
-export const looseFields = e => fields(e).filter(([f]) => !f.endsWith('R'));
+export const looseFields = e =>
+  fields(e)
+    .filter(([f]) => !f.endsWith('R'))
+    .concat(e.halt ? [['h', 'Halten je Wiederholung in Sekunden', 1]] : []);

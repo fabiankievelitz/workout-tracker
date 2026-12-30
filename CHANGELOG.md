@@ -5,6 +5,7 @@ The top section is the version of the current code. The number is written only h
 ## 0.4
 
 - Log single sets without starting a workout, for example pull-ups spread over the day. The start page lists them under "Today", + logs the same set again. They count for your muscles, recovery and records, but not as a workout
+- The exercise list shows every exercise once. An exercise with a hold is no longer a second entry, it comes the way you did it last time. Previous values and records with and without a hold stay apart
 - Plate calculator: change the weight right there with minus and plus. It takes up less of the screen, and your bars and plates are edited in the settings, one tap away
 
 ## 0.3

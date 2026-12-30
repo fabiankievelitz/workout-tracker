@@ -1,7 +1,8 @@
 import { daysAgo, escapeHtml } from '../core/format.js';
 import { KG, toKg } from '../core/units.js';
-import { exercise } from '../core/exercises.js';
-import { baseField, fieldText, isWhole } from '../core/sets.js';
+import { baseId, canHold, exercise } from '../core/exercises.js';
+import { baseField, fieldText, isWhole, makeSet } from '../core/sets.js';
+import { sessionsOf } from '../core/stats.js';
 import { addLoose, looseFields, looseStart, looseText, looseToday, repeatLoose } from '../core/loose.js';
 import { ACTIONS, DIALOGS } from '../ui/registry.js';
 import { clearSearch, view } from '../ui/view.js';
@@ -38,7 +39,7 @@ const labelOf = (e, [f, u]) =>
     ? e.teile[['r', 'rT', 'rW'].indexOf(f)]
     : f == 'kg'
       ? `${e.t == 'wr' ? 'Gewicht' : 'Zusatzgewicht'} in ${KG}`
-      : (f == 'r' ? 'Wiederholungen' : f == 's' ? 'Haltezeit in Sekunden' : u) + (e.uni ? ' je Seite' : '');
+      : (f == 'r' ? 'Wiederholungen' : f == 's' ? 'Haltezeit in Sekunden' : u) + (e.uni && f != 'h' ? ' je Seite' : '');
 /* A new value, the right side follows the left one */
 const setValue = (s, f, v) => {
   s[f] = v;
@@ -56,7 +57,9 @@ Object.assign(DIALOGS, {
             f = x[0];
           return `<span class="lab">${l}</span><div class="row">${button(`satzp:${f}:-1`, '−', 'sec', 'aria-label="verringern"')}<input class="in" inputmode="decimal" autocomplete="off" maxlength="7" data-satz="${f}" aria-label="${l}" value="${fieldText(s, f)}">${button(`satzp:${f}:1`, '+', 'sec', 'aria-label="erhöhen"')}</div>`;
         })
-        .join('')}</div><div class="df">${button('satzok', 'Satz speichern', 'pri')}</div>`
+        .join(
+          '',
+        )}${canHold(e) ? button('satzh', e.halt ? 'Ohne Halten' : 'Mit Halten (Iso)', 'txt', 'style="padding:0"') : ''}</div><div class="df">${button('satzok', 'Satz speichern', 'pri')}</div>`
     );
   },
 });
@@ -75,6 +78,14 @@ Object.assign(ACTIONS, {
   satzp: (f, n) => {
     const { id, s } = view.stack.at(-1);
     setValue(s, f, stepValue(exercise(id), s[f], f, +n));
+    renderDialog();
+  },
+  /* With and without holds have their own last values */
+  satzh: () => {
+    const t = view.stack.at(-1),
+      e = exercise(t.id.endsWith('~h') ? baseId(t.id) : t.id + '~h');
+    t.s = sessionsOf(e.id).length ? looseStart(e) : makeSet(e, t.s);
+    t.id = e.id;
     renderDialog();
   },
   satzok: () => {

@@ -174,7 +174,7 @@ Implemented on 2026-12-29. The basis with studies, role models and before/after 
 ## Hold (iso) and push-ups on handles
 
 - Every exercise with reps also exists with a hold: ⋮ menu, "Hold (iso)", then 1 to 10 seconds or more. It means holding every rep at the hardest point
-- With a hold it has its own last values, history and records (plus "Hold time per set" = reps × seconds), because fewer reps would otherwise look like a setback. Once used, it is an entry of its own in the exercise list. Technically: id with the suffix `~h`, seconds as `h` on the set
+- With a hold it has its own last values, history and records (plus "Hold time per set" = reps × seconds), because fewer reps would otherwise look like a setback. The exercise list shows every exercise once (0.4, 2026-12-31, previously a used hold was a second entry): adding it takes it with or without a hold like last time, ⋮ switches. Technically: id with the suffix `~h`, seconds as `h` on the set
 - Not for Y-T-W, pure holds, jumps and cardio
 - "Push-up" is on the floor, the push-up on handles is an exercise of its own because you go deeper
 

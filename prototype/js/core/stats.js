@@ -82,6 +82,11 @@ export const sessionsOf = (id, H = state.hist) =>
       .filter(i => i.e == id && workingSets(i).length)
       .map(i => ({ d: h.d, sets: i.sets, id: h.id, i: h.items.indexOf(i) })),
   );
+/* With or without holds, the way the exercise was done last. The list has every exercise once, values and records stay apart */
+export function lastVariant(id, H = state.hist) {
+  const [a, b] = [id, id + '~h'].map(x => sessionsOf(x, H).at(-1));
+  return b && !(a?.d >= b.d) ? id + '~h' : id;
+}
 /* Single sets without a workout do not count as last time. When editing, only what came before this workout counts as "Previous". lastFor converts if exercise e is logged differently now than back then */
 export const lastSession = id => {
   const n = state.w?.edit ? state.hist.findIndex(h => h.id == state.w.edit) : -1;
