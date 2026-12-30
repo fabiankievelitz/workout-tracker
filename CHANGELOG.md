@@ -13,6 +13,7 @@ The top section is the version of the current code. The number is written only h
 - The small preview images show the exercise at its most telling point, a lunge in the lunge instead of standing
 - Rows, pulldowns, external rotation and other exercises are shown from the side or front, so that you see the movement. The figure stands in the middle above the caption
 - Leg curls: the pad is on the correct side of the leg
+- Drag an open exercise or any other dialog down to close it
 - Doorway chest stretch: the forearm is behind the frame, with three images from the start into the stretch
 - In German, "Fliegende" is now called "Butterfly". The search still finds the old name
 

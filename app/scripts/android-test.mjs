@@ -158,7 +158,21 @@ async function test() {
   await tap('[data-a="info:bank"]');
   check('Exercise shows its four images', await until(() => js(`(() => { const i = [...document.querySelectorAll('dialog .streif img')]; return i.length == 4 && i.every(x => x.naturalWidth); })()`)));
   shot('2-exercise');
-  await back();
+  // Dragging the dialog down closes it, a short drag does not. Real touches, from the head and from the content
+  const opened = () => js(`document.querySelector('#dlg').open`);
+  const drag = async (y, by, ms) => { const p = v => Math.round(v * scale), x = await js('innerWidth / 2'); shell(`input swipe ${p(x)} ${p(y + top)} ${p(x)} ${p(y + by + top)} ${ms}`); await wait(700); };
+  const headY = await js(`(() => { const r = document.querySelector('#dlg .dh').getBoundingClientRect(); return r.top + 14; })()`);
+  await drag(headY, 60, 900);
+  check('A short drag leaves the dialog open', await opened() && await js(`!document.querySelector('#dlg').style.transform`));
+  await drag(headY + 200, 400, 500);
+  check('Dragging the content down closes the dialog', !await opened() && await title() == 'Übungen');
+  await tap('[data-a="info:bank"]');
+  await drag(headY + 500, -300, 400);
+  const inside = await js(`document.querySelector('#dlg .db').scrollTop`);
+  await drag(headY + 200, 150, 400);
+  check('Scrolled content scrolls instead of closing', inside > 0 && await opened() && await js(`document.querySelector('#dlg .db').scrollTop`) < inside);
+  await drag(headY, 400, 500);
+  check('Dragging the head closes the dialog', !await opened());
 
   // Workout
   await tap('nav button', 'Training');
