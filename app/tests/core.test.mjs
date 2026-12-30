@@ -14,7 +14,7 @@ const { exercise } = await core('exercises'), store = await core('store'), { sta
 const { oneRepMax, volumeOfSet, records } = await core('stats'), workout = await core('workout');
 const { platesFor } = await core('equipment'), { planImport } = await core('strong-import');
 const { planRestore, backupReminder } = await core('backup'), { matchExercise } = await core('search'), { effort } = await core('muscle-load');
-const { recommend, exerciseSize, similarity, tiredMuscles, freshness } = await core('week'), { allExercises } = await core('exercises');
+const { recommend, suggestExercises, exerciseSize, similarity, tiredMuscles, freshness } = await core('week'), { allExercises } = await core('exercises');
 const { settings } = await core('settings'), { daysAgo } = await core('format');
 const bench = exercise('bank'), pullUp = exercise('klimm');
 const near = (a, b) => assert.ok(Math.abs(a - b) < 0.01, `${a} instead of ${b}`);
@@ -123,6 +123,15 @@ test('recommends the usual exercise instead of a similar one', () => {
   const ids = recommend([], []).map(x => x.id);
   assert.ok(ids.includes(twin.id) && !ids.includes(first.id));
   store.state.hist = before;
+});
+test('recommends own exercises only if they are in use', () => {
+  const { own, hist } = store.state, d = new Date(Date.now() - 10 * 864e5).toISOString().slice(0, 10), top = recommend([], [])[0];
+  store.state.own = [{ ...top, id: 'o77', n: 'Mine' }];
+  const has = () => [recommend([], []), suggestExercises({}, 8).map(x => x.e)].map(L => L.some(x => x.id == 'o77'));
+  assert.deepEqual(has(), [false, false]);
+  store.state.hist = [1, 2, 3].map(id => ({ id, d, dur: 60, items: [{ e: 'o77', sets: [set(20, 8)] }] }));
+  assert.equal(has()[0], true);
+  Object.assign(store.state, { own, hist });
 });
 test('data without a stored language stays German', () => assert.equal(settings.lang, 'de'));
 test('reminds of the export after 5 workouts and 30 days', () => {
