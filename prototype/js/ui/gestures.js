@@ -174,7 +174,8 @@ dialogEl.addEventListener(
       dialogEl.style.transition = 'none';
     }
     e.preventDefault();
-    sheet.v = (d - sheet.d) / Math.max(1, e.timeStamp - sheet.at);
+    /* Smoothed, a single jerky movement is not a flick */
+    sheet.v = 0.6 * sheet.v + (0.4 * (d - sheet.d)) / Math.max(1, e.timeStamp - sheet.at);
     sheet.at = e.timeStamp;
     sheet.d = Math.max(0, d);
     dialogEl.style.transform = `translateY(${sheet.d}px)`;
@@ -186,9 +187,10 @@ const endSheet = e => {
   sheet = null;
   if (!s?.on) return;
   dialogEl.style.transition = '';
-  /* A quarter of the height or a quick flick */
-  const fast = s.v > 0.5 && s.d > 30 && e.timeStamp - s.at < 80;
-  if (e.type != 'touchend' || (!fast && s.d < dialogEl.offsetHeight / 4)) {
+  /* A third of the height, at least 120 px. A quick flick needs half of that, so that a small pull never closes by accident */
+  const far = Math.max(120, dialogEl.offsetHeight / 3),
+    fast = s.v > 0.6 && e.timeStamp - s.at < 80;
+  if (e.type != 'touchend' || s.d < (fast ? far / 2 : far)) {
     dialogEl.style.transform = '';
     return;
   }

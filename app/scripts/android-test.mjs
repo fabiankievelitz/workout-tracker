@@ -164,6 +164,8 @@ async function test() {
   const headY = await js(`(() => { const r = document.querySelector('#dlg .dh').getBoundingClientRect(); return r.top + 14; })()`);
   await drag(headY, 60, 900);
   check('A short drag leaves the dialog open', await opened() && await js(`!document.querySelector('#dlg').style.transform`));
+  await drag(headY, 90, 60);
+  check('A short quick flick leaves the dialog open', await opened() && await js(`!document.querySelector('#dlg').style.transform`));
   await drag(headY + 200, 400, 500);
   check('Dragging the content down closes the dialog', !await opened() && await title() == 'Übungen');
   await tap('[data-a="info:bank"]');
