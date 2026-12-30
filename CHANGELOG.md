@@ -15,6 +15,8 @@ The top section is the version of the current code. The number is written only h
 - Drag an exercise or dialog down to close it
 - Clearer exercise images, with corrections for leg curls, the doorway chest stretch and the kettlebell halo
 - In German, "Fliegende" is now called "Butterfly"
+- The muscles of all exercises were compared with studies that measured muscle growth. 98 exercises now count differently, also in past workouts: squats hardly train the straight head of the quadriceps, the leg press fully trains the glutes
+- Exercise cues checked against further studies: for example land quietly after jumps, do not grip very wide in pull-ups, focus on the biceps in curls
 
 ## 0.2
 
