@@ -11,6 +11,8 @@ The top section is the version of the current code. The number is written only h
 - The kettlebell halo has four images that show the way around the head
 - Band external rotation and banded side walk say "Band" instead of "Bodyweight", and the rotation explains one and two arms
 - The small preview images show the exercise at its most telling point, a lunge in the lunge instead of standing
+- Rows, pulldowns, external rotation and other exercises are shown from the side or front, so that you see the movement. The figure stands in the middle above the caption
+- Leg curls: the pad is on the correct side of the leg
 - In German, "Fliegende" is now called "Butterfly". The search still finds the old name
 
 ## 0.2

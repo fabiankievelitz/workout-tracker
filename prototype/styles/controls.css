@@ -136,18 +136,18 @@ main > .seg {
   padding: 0;
 }
 .stf .li {
-  align-items: flex-start;
+  align-items: center;
 }
 .stf .nr {
   flex: none;
-  width: 24px;
-  height: 24px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   background: var(--soft);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--f1);
+  font-size: var(--f3);
   font-weight: 600;
 }
 .stf [aria-current] .nr {
