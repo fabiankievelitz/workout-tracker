@@ -12,7 +12,7 @@ Three levels, so that nobody reads more into it than there is:
   seit kabelseit beugersi beugerli ruderg jerk cleanh pushp tibwand pike pikehoch hspu liegering hueft taube taubrueck sissy unterarm unterob wickler zottman beinheb revcrunch ytw negbank weit vert
 - **C, carried over**: the remaining 150 exercises. The cue follows from a related exercise of level A or B, from anatomy or from common coaching practice. No separate source was read for these.
 
-The words in the lists are the exercise IDs in `prototype/js/data/exercises.js`.
+The words in the lists are the exercise IDs in `prototype/js/data/exercises.js`. One row per exercise, with name and sources: [exercise-sources.md](exercise-sources.md).
 
 Even level A mostly means small groups, muscle activity (EMG) or model calculations. Muscle activity predicts muscle growth only to a limited degree. That a certain technique prevents injuries is shown directly almost nowhere.
 
