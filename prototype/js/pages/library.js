@@ -212,7 +212,8 @@ export function keepScroll() {
   const w = () => (view.stack.length ? dialogEl : mainEl),
     P = [...w().querySelectorAll('[data-roll]')].map(x => x.scrollLeft),
     n = P.length;
-  view.stack.length ? renderDialog() : render();
+  if (view.stack.length) renderDialog();
+  if (view.tab == 'lib' || !view.stack.length) render();
   w()
     .querySelectorAll('[data-roll]')
     .forEach((x, i) => {
@@ -245,7 +246,7 @@ Object.assign(DIALOGS, {
     const n = findExercises().length;
     return (
       dialogHead('Filter') +
-      `<div class="db"><span class="lab">Gerät</span>${chipChoice('fs:ger:', Object.entries(GEAR_NAMES), view.filters.ger)}<span class="lab">Trainiert</span>${chipChoice('fs:wo:', DONE_FILTERS, view.filters.wo)}<label class="sortrow">Sortieren<select data-sort>${sortNames()
+      `<div class="db"><span class="lab">Muskelgruppe</span>${muscleChips()}<span class="lab">Gerät</span>${chipChoice('fs:ger:', Object.entries(GEAR_NAMES), view.filters.ger)}<span class="lab">Trainiert</span>${chipChoice('fs:wo:', DONE_FILTERS, view.filters.wo)}<label class="sortrow">Sortieren<select data-sort>${sortNames()
         .map(([k, l]) => `<option value="${k}" ${k == currentSort() ? 'selected' : ''}>${l}</option>`)
         .join(
           '',
@@ -263,7 +264,8 @@ Object.assign(ACTIONS, {
     refreshFilter();
   },
   fs0: () => {
-    view.filters = { mus: view.filters.mus };
+    view.filters = {};
+    view.group = '';
     state[sortKey()] = defaultSort();
     save();
     refreshFilter();

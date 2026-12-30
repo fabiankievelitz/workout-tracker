@@ -46,7 +46,7 @@ export function availableLoads(e) {
             : []
         : e.t != 'wr' && e.t != 'iso'
           ? []
-          : KETTLEBELL.includes(i)
+          : KETTLEBELL.includes(i) || e.k == 'kb'
             ? ownedWeights('kb')
             : MEDICINE_BALL.includes(i)
               ? ownedWeights('mb')

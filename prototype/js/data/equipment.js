@@ -7,7 +7,10 @@ export const GEAR_NAMES = {
   ma: 'Maschine',
   ka: 'Kabelzug',
   ko: 'Ohne Gerät',
-  so: 'Kettlebell, Band, Ball',
+  kb: 'Kettlebell',
+  bd: 'Band',
+  mb: 'Ball',
+  so: 'Sonstiges',
 };
 export const GEAR = {};
 `lh bank knie kreuz rdl press rudern schraeg tbar shrug front thrust sumo trapbar aufrud lhcurl scottsz skull engbank jeff clean pushp negbank rudunter pendlay goodm presssitz szcurl obcurl unterhr cleanh jerk
@@ -15,7 +18,10 @@ kh khbank khschraeg schraegfly khr brustrud seit frontheb revfly khpress curl ha
 ma brustm butterfly schraegm brustiso dipm latm ruderm hack presse strecker beugersi beugerli wadesi addukt abdukt pressm crunchm rad ruderg cross tbarbrust revbutter scottm presse1 beugerst wadem wadepr
 ka kabelfly latzug latein kabelrud latdr kabelseit facepull aussen triz trizk kabelcurl hammerk kabelcr pallof kabelflyu kabelflyo latzugeng kabelrudw kabelrud1 fronthebk revkabel innenrot aufrudk bayes trizseil triz1 abduktk adduktk kniehebk holzh
 ko klimm chin klimmband invrow dip liege liegegr pike hyper bridge nordic pistol cossack knieheb wandsitz hocke ytw beinheb crunch crossc situp negcrunch plank seitst hollow lsit hang hang1 hueft vorbeuge taube couch frosch pancake spagat brustd bruecke waded box weit vert lauf gehen schwimm liegehoch liegefuss liegeeng dipbank klimmneu aktivhang superman pikehoch hspu scappush wallslide sissy thrust1 bridge1 seitbein clam kneiau slraussen fersezug wandwad tibwand tibsitz fersengang kniehang toesbar bicycle revcrunch copen hollowrock vorbsitz taubrueck wadedso boxsitz box1
-so klimmband rotband halo swing slam abwheel liegering dipring ruderring wickler bandgang crunchball russian swing1 swingus slams rotwurf`
+kb halo swing swing1 swingus goblet russian
+bd klimmband rotband bandgang
+mb slam slams rotwurf crunchball russian
+so abwheel liegering dipring ruderring wickler`
   .split('\n')
   .forEach(l => {
     const [k, ...I] = l.split(' ');
