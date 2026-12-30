@@ -25,11 +25,11 @@ export const EXERCISES = [
     st: 2.5,
     tips: [
       'Vor dem Absenken tief einatmen und Rumpf anspannen',
-      'Ganzer Fuß bleibt am Boden, Knie folgen der Richtung der Zehen',
+      'Ganzer Fuß bleibt am Boden, Zehen etwas nach außen, Knie folgen ihnen',
       'Knie dürfen über die Zehen hinaus nach vorn',
       'So tief, wie du die Position stabil halten kannst',
     ],
-    v: ['Pausenkniebeuge'],
+    v: ['Pausenkniebeuge', 'Fersen erhöht'],
   },
   {
     id: 'kreuz',
@@ -130,7 +130,7 @@ export const EXERCISES = [
     z: [5, 8],
     st: 2.5,
     tips: [
-      'Etwas weiter als schulterbreit greifen, aus dem kontrollierten Hang starten',
+      'Etwas weiter als schulterbreit greifen, nicht sehr breit, aus dem kontrollierten Hang starten',
       'Erst Schulterblätter nach unten, dann ziehen',
       'Kinn über die Stange, ohne zu schwingen, dann langsam ganz ablassen',
       'Unterstützung als Minus-Gewicht eintragen',
@@ -282,7 +282,7 @@ export const EXERCISES = [
       'Ellbogen unter den Schultern, Körper in einer Linie',
       'Becken leicht nach hinten kippen, Gesäß und Bauch fest anspannen',
       'Weiteratmen, beenden, wenn die Hüfte absinkt',
-      'Mehr Spannung zählt mehr als längeres Halten',
+      'Mehr Spannung zählt mehr als längeres Halten, schwerer: Ellbogen weiter vorn',
     ],
     v: ['Mit Zusatzgewicht'],
   },
@@ -295,7 +295,7 @@ export const EXERCISES = [
     st: 5,
     tips: [
       'Arme zurückschwingen, dann explosiv abspringen',
-      'Mit ganzem Fuß weich landen, Knie und Hüfte gebeugt',
+      'Mit ganzem Fuß leise und weich landen, Knie und Hüfte gebeugt',
       'Knie fallen bei der Landung nicht nach innen',
       'Heruntersteigen, volle Pausen, die Box muss nicht hoch sein',
     ],
@@ -517,7 +517,7 @@ EXTRA(
   2.5,
   {},
   [
-    'Schulterbreit greifen, Handflächen zu dir',
+    'Schulterbreit greifen, Handflächen zu dir, bei Schulterschmerz lieber neutral greifen',
     'Aus dem kontrollierten Hang Schulterblätter zuerst nach unten ziehen',
     'Kinn über die Stange, dann langsam ganz ablassen',
     'Unterstützung als Minus-Gewicht eintragen',
@@ -1101,7 +1101,7 @@ EXTRA(
   { uni: 1 },
   [
     'Rolle auf Ellbogenhöhe, Ellbogen 90 Grad gebeugt',
-    'Gerolltes Handtuch zwischen Ellbogen und Körper hilft',
+    'Ein gerolltes Handtuch zwischen Ellbogen und Körper ist oft angenehmer, aber kein Muss',
     'Unterarm langsam nach außen drehen, Rumpf dreht nicht mit',
     'Leichtes Gewicht',
   ],
@@ -1230,6 +1230,7 @@ EXTRA(
     'Etwa schulterbreit greifen, Ellbogen neben dem Körper',
     'Oberkörper bleibt ruhig',
     'Langsam ablassen, unten Arme ganz strecken',
+    'Aufs Anspannen des Bizeps achten, nicht nur aufs Gewicht',
   ],
   ['Enger Griff'],
 );
@@ -1276,6 +1277,7 @@ EXTRA(
     'Rolle unten, einen kleinen Schritt Abstand nehmen',
     'Ellbogen bleiben am Körper',
     'Unten Arme ganz strecken, das Kabel bleibt gespannt',
+    'Aufs Anspannen des Bizeps achten, nicht nur aufs Gewicht',
   ],
   ['Beidarmig', 'Mit Seil'],
 );
@@ -1754,7 +1756,7 @@ EXTRA(
   [
     'Hüftbreit stehen, mit den Armen Schwung holen',
     'Mit beiden Beinen abspringen, Hüfte ganz strecken',
-    'Weich mit gebeugten Knien landen, Knie fallen nicht nach innen',
+    'Leise und weich mit gebeugten Knien landen, Knie fallen nicht nach innen',
     'Weite bis zur hinteren Ferse messen',
   ],
   ['Aus dem Lauf', 'Einbeinig'],
@@ -1769,7 +1771,7 @@ EXTRA(
   {},
   [
     'Kurz in die Knie, mit den Armen Schwung holen, explosiv abspringen',
-    'Weich mit gebeugten Knien und Hüften landen',
+    'Leise und weich mit gebeugten Knien und Hüften landen',
     'Immer gleich messen, sonst sind Werte nicht vergleichbar',
   ],
   ['Ohne Armschwung', 'Einbeinig'],
@@ -2410,7 +2412,7 @@ EXTRA(
   2.5,
   { part: 1 },
   [
-    'Liegestützposition, Ellbogen bleiben gestreckt',
+    'Liegestützposition, Hände schulterbreit, Ellbogen bleiben gestreckt',
     'Brust zwischen die Schultern sinken lassen',
     'Dann den Boden so weit wie möglich wegdrücken, kurz halten',
     'Leichter: auf den Knien',
@@ -2509,6 +2511,7 @@ EXTRA(
     'Der gewinkelte Griff ist oft angenehmer für die Handgelenke',
     'Ellbogen bleiben am Körper, Oberkörper ruhig',
     'Unten Arme ganz strecken',
+    'Aufs Anspannen des Bizeps achten, nicht nur aufs Gewicht',
   ],
   [],
 );
@@ -3345,7 +3348,7 @@ EXTRA(
   [
     'Ruhig sitzen, Füße stehen fest',
     'Ohne Schwung aus dem Sitz explosiv abspringen',
-    'Weich landen, Knie und Hüfte gebeugt, Knie fallen nicht nach innen',
+    'Leise und weich landen, Knie und Hüfte gebeugt, Knie fallen nicht nach innen',
     'Heruntersteigen',
   ],
   [],
@@ -3360,7 +3363,7 @@ EXTRA(
   { uni: 1 },
   [
     'Erst den beidbeinigen Box Jump sicher beherrschen',
-    'Mit einem Bein abspringen, auf beiden weich landen',
+    'Mit einem Bein abspringen, auf beiden leise und weich landen',
     'Mit niedriger Box anfangen',
     'Knie fällt nicht nach innen, heruntersteigen',
   ],
@@ -3461,30 +3464,30 @@ EXTRA(
   [],
 );
 /* Exercise: main strands | assisting | stabilizing (only hold, e.g. grip, core, shoulder blade). What they count is in SHARES */
-export const ASSISTING = `bank bm bu|bo dv ts td|rota sa;schraeg bo dv|bm ts td|rota sa;khbank bm bu|bo dv ts|rota sa;khschraeg bo dv|bm ts|rota sa;brustm bm|bo bu dv ts|sa;kabelfly bm|bo bu dv|sa rota bk ao;butterfly bm|bo bu dv|sa bk;liege bm bu ts|bo dv td|ao au sa rota;liegegr bm bu ts|bo dv td|ao au sa rota;dip bu ts td|bm dv tl|sa tu rota
-kreuz gm uruecken bf se|vl vm to|lat tm fb ao obl;rdl bf se gm|uruecken|fb lat ao;knie vl vm gm|rf adduktoren uruecken|ao gd so;front vl vm|rf gm uruecken|ao tm so;goblet vl vm gm|rf adduktoren|ao uruecken fb bl;hack vl vm|rf gm|adduktoren ga;presse vl vm|rf gm|adduktoren;strecker rf vl vm|;ausfall vl vm gm|rf gd adduktoren|bf so ao;bss vl vm gm|rf gd adduktoren|bf so ao;stepup vl vm gm|rf gd|ga so ao;pistol vl vm gm|rf gd|au ao so;wandsitz vl vm|rf gm|adduktoren
-beugersi bf se|ga;beugerli bf se|ga;nordic bf se|ga|gm uruecken ao;thrust gm|bf se|gd vl vm ao;bridge gm|bf se|gd uruecken ao;wadest ga|so;wadesi so|ga;addukt adduktoren|;abdukt gd|gm;sumo gm adduktoren|vl vm uruecken bf|to fb lat tm ao;trapbar gm vl vm|bf uruecken|to fb lat tm ao;hyper uruecken gm|bf se
-press dv|ds ts td bo|to sa rota ao uruecken;khpress dv|ds ts td|to sa rota ao;seit ds|to|dv rota sa;kabelseit ds|to|dv rota sa;frontheb dv|bo ds|to sa ao;revfly dh|tm rota|to ds uruecken;facepull dh tm|rota tu|ds bl bk;aussen rota|dh|tm;aufrud ds to|dv bl bk|bra fb;pike dv ts|ds bo td|to sa ao rota
-rudern lat tm|dh tu bl bk uruecken|fb bf gm;khr lat|tmj tm dh bl bk|fb obl;klimm lat tmj|tu bl bk bra|fb rota ao;chin lat bl bk|tmj bra|fb tu ao;latzug lat tmj|tu tm bl bk bra|fb;invrow tm lat|dh bl bk|fb ao gm;kabelrud lat tm|tmj tu dh bl bk|fb uruecken;tbar lat tm|dh bl bk uruecken|fb bf gm;brustrud tm lat|dh bl bk|fb;latdr lat tmj|tl|ao fb dh;shrug to||fb tm
-curl bl bk|bra brr|fb dv;hammer bra brr|bl bk|fb dv;lhcurl bl bk|bra|fb dv;scott bk bra|bl|brr fb;scottsz bk bra|bl|brr fb;kabelcurl bl bk|bra|brr fb;triz ts td|tl|ao fb;skull tl ts|td|fb;ueberkopf tl|ts td|ao fb;engbank ts td|bm dv tl|sa rota;unterarm fb|brr
-plank ao au|obl|dv sa gm rf;beinheb au hueftb|ao obl|fb lat rf;crunch ao|au|obl;kabelcr ao|au obl|hueftb lat;seitst obl|gd|ds au adduktoren;hollow au ao|hueftb rf obl|dv;abwheel ao au|obl lat|sa tl dv gm;pallof obl|au|dv ts gd;lsit au hueftb|rf ts ao|lat sa vl;farmer fb to|obl gd|tm uruecken ao ga
-hang fb lat|tu|dv ao;hang1 fb lat|tu|obl rota;hocke gm vl vm|so adduktoren|uruecken ao ti;hueft hueftb|rf sar|gm ao;vorbeuge bf se|ga uruecken;jeff uruecken bf se||fb lat;taube gm gd|hueftb;couch rf hueftb||gm;frosch adduktoren|;pancake adduktoren se|bf;spagat bf se hueftb|rf adduktoren;brustd bm|bo bl dv;bruecke gm uruecken|dv bf|ts to;waded ga|so
+export const ASSISTING = `bank bm bu|bo dv ts td|rota sa;schraeg bo dv|bm ts td|rota sa;khbank bm bu|bo dv ts td|rota sa;khschraeg bo dv|bm ts td|rota sa;brustm bm|bo bu dv ts td|sa;kabelfly bm|bo bu dv|sa rota bk ao;butterfly bm|bo bu dv|sa bk;liege bm bu|bo dv td ts|ao au sa rota;liegegr bm bu|bo dv td ts|ao au sa rota;dip bu ts td|bm dv tl|sa tu rota
+kreuz gm uruecken bf se|vl vm to adduktoren|lat tm fb ao obl;rdl bf se gm|uruecken|fb lat ao;knie vl vm gm|adduktoren uruecken|ao gd so rf;front vl vm gm|uruecken adduktoren|ao tm so rf;goblet vl vm gm|adduktoren|ao uruecken fb bl rf;hack vl vm gm|adduktoren|ga rf;presse vl vm gm|adduktoren|rf;strecker rf vl vm|;ausfall vl vm gm|gd adduktoren|bf so ao rf;bss vl vm gm|gd adduktoren|bf so ao rf;stepup vl vm gm|gd adduktoren|ga so ao rf;pistol vl vm gm|gd adduktoren|au ao so rf;wandsitz vl vm|gm|adduktoren rf
+beugersi bf se|ga sar;beugerli bf se|ga sar;nordic bf se|ga sar|gm uruecken ao;thrust gm||gd vl vm ao bf se;bridge gm|bf se|gd uruecken ao;wadest ga|so;wadesi so||ga;addukt adduktoren|;abdukt gd|gm;sumo gm adduktoren|vl vm uruecken bf|to fb lat tm ao;trapbar gm vl vm|bf uruecken adduktoren|to fb lat tm ao;hyper uruecken gm bf se|
+press dv|ds ts td bo|to sa rota ao uruecken;khpress dv|ds ts td|to sa rota;seit ds|to|dv rota sa dh;kabelseit ds|to|dv rota sa dh;frontheb dv|bo ds|to sa ao;revfly dh|tm rota|to ds uruecken;facepull dh tm|rota tu to|ds bl bk;aussen rota|dh|tm;aufrud ds to|dv bl bk|bra fb;pike dv ts|ds bo td|to sa ao rota
+rudern lat tm|dh tu bl bk uruecken bra|fb bf gm;khr lat|tmj tm dh bl bk bra|fb obl;klimm lat tmj|tu bl bk bra tm dh rota|fb ao;chin lat|tmj bra bl bk dh rota|fb tu ao tm;latzug lat tmj|tu tm bl bk bra dh|fb rota;invrow tm lat|dh bl bk bra tu|fb ao gm;kabelrud lat tm|tmj tu dh bl bk bra|fb uruecken;tbar lat tm|dh bl bk uruecken bra|fb bf gm;brustrud tm lat|dh bl bk bra|fb;latdr lat tmj|tl|ao fb dh;shrug to||fb tm
+curl bl bk bra|brr|fb dv;hammer bra brr|bl bk|fb dv;lhcurl bl bk bra|brr|fb dv;scott bk bra bl brr||fb;scottsz bk bra bl brr||fb;kabelcurl bl bk bra|brr|fb;triz ts td tl||ao fb;skull tl|td ts|fb;ueberkopf tl ts td||ao fb;engbank ts td|bm dv tl|sa rota;unterarm fb|brr
+plank ao au|obl|dv sa gm rf;beinheb au hueftb|ao obl sar|fb lat rf;crunch ao|au|obl;kabelcr ao|au obl|hueftb lat;seitst obl|gd|ds au adduktoren;hollow au ao|hueftb rf obl|dv;abwheel ao au|obl lat|sa tl dv gm;pallof obl|au|dv ts gd;lsit au hueftb|rf ts ao|lat sa vl;farmer fb to|obl gd|tm uruecken ao ga tu
+hang fb lat|tu|dv ao;hang1 fb lat|tu|obl rota;hocke gm vl vm|so adduktoren|uruecken ao ti;hueft hueftb|rf sar|gm ao;vorbeuge bf se|ga uruecken;jeff uruecken bf se|gm|fb lat;taube gm gd|hueftb;couch rf hueftb||gm;frosch adduktoren|;pancake adduktoren se|bf;spagat bf se hueftb|rf adduktoren;brustd bm|bo bl dv;bruecke gm uruecken|dv bf|ts to;waded ga|so
 box gm vl vm|rf ga so|bf ao;weit gm vl vm|rf ga bf|so ao uruecken;vert gm vl vm|rf ga so|bf ao;swing gm bf se|uruecken|fb lat ao vl;clean gm vl vm to|bf uruecken ga|fb dv ao tm;pushp dv vl vm|ds ts td|gm ga to sa ao;slam ao lat|au obl tl|dv gm
-lauf vl vm ga|gm bf se so hueftb|ti sar gd ao;rad rf vl vm|gm ga|so hueftb bf;ruderg vl vm lat|gm tm bl bk|uruecken bf dh fb ao;cross vl vm gm|bf|ga lat dv;gehen ga so|gm|vl ti gd;schwimm lat dv|tl bo|ao gm dh rota
-schraegm bo dv|bm ts|sa;brustiso bm|bo bu dv ts|sa;schraegfly bo|bm dv|sa rota bk;dipm bu ts td|bm dv tl|tu;klimmband lat tmj|tu bl bk bra|fb;latm lat tmj|tu tm bl bk bra|fb;latein lat tmj|tu bl bk bra|fb obl;ruderm lat tm|tmj tu dh bl bk|fb;cossack vl vm gm adduktoren|rf gd|se so ao;knieheb hueftb|rf au|gd
-rotband rota|dh|tm;ytw tu tm dh|rota ds|to uruecken;pressm dv|ds ts td|to sa;halo dv ds|rota to|ts ao fb;hammerk bra brr|bl bk|fb;trizk tl|ts td;crossc obl ao|au hueftb;negcrunch ao|au hueftb;situp hueftb|rf ao au obl;crunchm ao|au obl
-negbank bu bm|dv ts td|rota sa;flachfly bm|bo bu dv|rota sa bk;kabelflyu bo dv|bm|sa bk;kabelflyo bu|bm dv|sa bk;liegehoch bu bm|ts dv td|ao sa rota;liegefuss bo dv ts|bm td|ao sa rota;liegeeng ts td|bm bu dv|ao sa;liegering bm bu ts|bo dv td|ao sa rota obl
-dipring bu ts td|bm dv tl|sa rota tu bk;dipbank ts td|tl dv bu|sa tu;rudunter lat bl bk|tm tmj dh uruecken|fb bf gm;pendlay tm lat|dh tu bl bk uruecken|fb bf gm;klimmneu lat tmj bra|tu bl bk brr|fb ao;aktivhang tu lat|tm|fb ao;latzugeng lat tmj|bra bl bk tm|fb;ruderring tm lat|dh bl bk bra|fb ao gm
-kabelrudw tm dh|lat tu bl bk|fb uruecken;kabelrud1 lat tm|tmj dh bl bk|fb obl;tbarbrust tm lat|dh tu bl bk|fb;shrugkh to||fb tm;goodm uruecken bf se|gm|ao adduktoren;superman uruecken gm|tu dh|bf;yheb tu ds|tm dh|rota to;presssitz dv|ds ts td|to sa rota
-khpressst dv|ds ts td|ao uruecken to sa rota;arnold dv ds|ts td|to sa rota bo;fronthebk dv|bo ds|to sa ao;revbutter dh|tm rota|to;revkabel dh|tm rota|to;aussenl rota|dh;innenrot rota|bm lat|dv;aufrudk ds to|dv bl bk|bra fb
-pikehoch dv ts|ds bo td|to sa ao rota;hspu dv ts|ds to td|sa rota ao;scappush sa|bm dv|ao;punch sa|dv bm;wallslide sa tu|ds|rota dv;schraegcurl bl|bk bra|brr fb;szcurl bl bk|bra|brr fb dv;konz bk bra|bl|brr
-spider bk bra|bl|brr fb;hammerx bra brr|bl bk|fb;scottm bk bra|bl|brr;bayes bl|bk bra|brr fb;obcurl brr fs|bra bl bk|fb dv;zottman brr bl bk|bra fs fb|dv;unterob fs|brr;unterhr fb|
-wickler fs fb|brr|dv;skullkh tl ts|td|fb;trizseil ts td|tl|ao fb;triz1 ts td|tl|ao fb;kickback tl ts|td|dh uruecken;rdlkh bf se gm|uruecken|fb lat ao;rdl1 bf se gm|gd uruecken|fb obl ga;presse1 vl vm gm|rf|gd adduktoren
-sissy rf vl vm||ao;ausfallr vl vm gm|rf gd adduktoren|bf so ao;ausfallg vl vm gm|rf gd adduktoren|bf so ao;ausfalls vl vm gm adduktoren|gd rf|so ao;beugerst bf se|ga;thrust1 gm|gd bf se|vl vm ao obl;bridge1 gm|gd bf se|uruecken ao obl;seitbein gd|gm|obl
+lauf vl vm ga|gm bf se so hueftb|ti sar gd ao;rad vl vm|gm sar hueftb se|so bf rf ga;ruderg vl vm lat|gm tm bl bk|uruecken bf dh fb ao rf;cross vl vm gm|bf|ga lat dv;gehen ga so|gm vl vm bf se|ti gd;schwimm lat dv|tl bo|ao gm dh rota
+schraegm bo dv|bm ts td|sa;brustiso bm|bo bu dv ts td|sa;schraegfly bo|bm dv|sa rota bk;dipm bu ts td|bm dv tl|tu;klimmband lat tmj|tu bl bk bra tm dh rota|fb;latm lat tmj|tu tm bl bk bra dh|fb rota;latein lat tmj|tu bl bk bra dh|fb obl rota;ruderm lat tm|tmj tu dh bl bk bra|fb;cossack vl vm gm adduktoren|gd|se so ao rf;knieheb hueftb|rf au sar|gd
+rotband rota|dh|tm;ytw tu tm dh|rota ds|to uruecken;pressm dv|ds ts td|to sa;halo dv ds|rota to|ts ao fb;hammerk bra brr|bl bk|fb;trizk tl ts td|;crossc obl ao|au|hueftb;negcrunch ao|au hueftb;situp hueftb|rf ao au obl;crunchm ao|au obl rf
+negbank bu bm|dv ts td|rota sa;flachfly bm|bo bu dv|rota sa bk;kabelflyu bo dv|bm|sa bk;kabelflyo bu|bm dv|sa bk;liegehoch bu bm|ts dv td|ao sa rota;liegefuss bo dv|bm td ts|ao sa rota;liegeeng ts td bm bu|dv|ao sa;liegering bm bu|bo dv td ts ao obl|sa rota
+dipring bu ts td|bm dv tl|sa rota tu bk;dipbank ts td|tl dv bu|sa tu;rudunter lat|tm tmj dh uruecken bl bk bra|fb bf gm;pendlay tm lat|dh tu bl bk uruecken bra|fb bf gm;klimmneu lat tmj|tu bl bk brr bra dh rota|fb ao tm;aktivhang tu lat|tm|fb ao;latzugeng lat tmj|bra bl bk tm dh|fb rota;ruderring tm lat|dh bl bk bra tu|fb ao gm
+kabelrudw tm dh|lat tu bl bk bra|fb uruecken;kabelrud1 lat tm|tmj dh bl bk bra|fb obl;tbarbrust tm lat|dh tu bl bk bra|fb;shrugkh to||fb tm;goodm uruecken bf se|gm|ao adduktoren;superman uruecken gm|tu dh|bf;yheb tu ds|tm dh|rota to;presssitz dv|ds ts td|to sa rota
+khpressst dv|ds ts td|ao uruecken to sa rota obl;arnold dv ds|ts td|to sa rota bo;fronthebk dv|bo ds|to sa ao;revbutter dh|tm rota|to ds;revkabel dh|tm rota|to ds;aussenl rota|dh;innenrot rota|bm lat|dv;aufrudk ds to|dv bl bk|bra fb
+pikehoch dv ts|ds bo td|to sa ao rota;hspu dv ts|ds to td|sa rota ao;scappush sa|bm dv|ao;punch sa|dv bm;wallslide sa||rota dv tu ds;schraegcurl bl bk bra|brr|fb;szcurl bl bk bra|brr|fb dv;konz bk bra bl|brr
+spider bk bra bl|brr|fb;hammerx bra brr|bl bk|fb;scottm bk bra bl brr|;bayes bl bk bra|brr|fb;obcurl brr fs|bra bl bk|fb dv;zottman brr bl bk|bra fs fb|dv;unterob fs|brr;unterhr fb|
+wickler fs fb|brr|dv;skullkh tl|td ts|fb;trizseil ts td tl||ao fb;triz1 ts td tl||ao fb;kickback tl ts|td|dh uruecken;rdlkh bf se gm|uruecken|fb lat ao;rdl1 bf se gm|gd uruecken|fb obl ga;presse1 vl vm gm|adduktoren|gd rf
+sissy rf vl vm||ao;ausfallr vl vm gm|gd adduktoren|bf so ao rf;ausfallg vl vm gm|gd adduktoren|bf so ao rf;ausfalls vl vm gm adduktoren|gd|so ao rf;beugerst bf se|ga sar;thrust1 gm|gd|vl vm ao obl bf se;bridge1 gm|gd bf se|uruecken ao obl;seitbein gd|gm|obl
 clam gd|gm;bandgang gd|gm|vl vm;abduktk gd|gm|obl ao;adduktk adduktoren|sar|gd ao;kniehebk hueftb|rf sar|au gd;kneiau sar hueftb|gd|rf au;slraussen sar rf|hueftb vm|au;fersezug sar|hueftb adduktoren|gd
-wadeein ga|so|gd;wadem ga|so;wadepr ga|so;wadekn so|ga|vl vm;wandwad so|vl vm ga|rf;tibwand ti|;tibsitz ti|;fersengang ti|
-kniehang au hueftb|ao|fb lat rf;toesbar au ao hueftb|lat rf|fb;crunchball ao|au obl;bicycle obl ao|au hueftb|rf;revcrunch au|ao hueftb;copen adduktoren obl|gd|ds ao;hollowrock au ao|hueftb rf obl|dv;russian obl|ao au hueftb|uruecken
-holzh obl|ao lat|dv gm;koffer obl fb|gd to|uruecken ao ga;vorbsitz bf se|ga uruecken;taubrueck gm gd|;wadedso so|ga;boxsitz gm vl vm|rf ga so|bf ao;box1 gm vl vm|rf ga gd so|bf ao;swing1 gm bf se|obl uruecken|fb lat ao
+wadeein ga|so|gd;wadem ga|so;wadepr ga|so;wadekn so||vl vm ga;wandwad so|vl vm|rf ga;tibwand ti|;tibsitz ti|;fersengang ti|
+kniehang au hueftb|ao sar obl|fb lat rf;toesbar au ao hueftb|lat rf sar obl|fb;crunchball ao|au obl;bicycle obl ao|au hueftb|rf;revcrunch au|ao hueftb obl|rf;copen adduktoren|gd obl|ds ao;hollowrock au ao|hueftb rf obl|dv;russian obl|ao au hueftb|uruecken
+holzh obl|ao lat|dv gm;koffer obl fb|gd to|uruecken ao ga tu;vorbsitz bf se|ga uruecken;taubrueck gm gd|;wadedso so|ga;boxsitz gm vl vm|rf ga so|bf ao;box1 gm vl vm|rf ga gd so|bf ao;swing1 gm bf se|obl uruecken|fb lat ao
 swingus gm bf se dv|uruecken ds|fb lat ao;cleanh gm vl vm to|bf uruecken ga|fb dv ao tm;jerk dv vl vm|ds ts td ga|gm to sa ao;slams obl ao lat|au gm|dv tl;rotwurf obl gm|ao|dv ts gd`;
 {
   const w = t => t.split(' ').filter(Boolean),
