@@ -1,17 +1,18 @@
 import { PAGES } from '../ui/registry.js';
+import { KINDS } from '../data/labels.js';
 import { GROUPS, MUSCLE_TREE } from '../data/muscles.js';
 import { GEAR, GEAR_NAMES } from '../data/equipment.js';
 import { EN, LOCALE } from '../core/language.js';
 import { parseDate, escapeHtml, formatDate, workoutCount } from '../core/format.js';
 import { MAX_NAME } from '../core/limits.js';
 import { state, save } from '../core/store.js';
-import { allExercises, visibleExercises, isOwn, exercise, baseId } from '../core/exercises.js';
+import { allExercises, visibleExercises, isOwn, exercise, baseId, kindOf } from '../core/exercises.js';
 import { formatSet } from '../core/sets.js';
 import { lastSession } from '../core/stats.js';
 import { effort, datedItems } from '../core/muscle-load.js';
 import { weekWorkouts, suggestExercises, recommend, tiredMuscles, freshness } from '../core/week.js';
 import { findPlan, planItems, findTemplate } from '../core/plans.js';
-import { addItem } from '../core/workout.js';
+import { addItem, firstSets } from '../core/workout.js';
 import { foldText, matchExercise } from '../core/search.js';
 import { ACTIONS, DIALOGS } from '../ui/registry.js';
 import { clearSearch, view } from '../ui/view.js';
@@ -78,7 +79,11 @@ export const muscleIds = () => {
   const a = muscleBranch();
   return a?.[0] == view.filters.mus && a[2] ? a[2].map(y => y[0]) : [view.filters.mus];
 };
-export const FILTER_NAMES = { ger: v => GEAR_NAMES[v], wo: v => DONE_FILTERS.find(x => x[0] == v)[1] };
+export const FILTER_NAMES = {
+  art: v => KINDS[v],
+  ger: v => GEAR_NAMES[v],
+  wo: v => DONE_FILTERS.find(x => x[0] == v)[1],
+};
 export const queryWords = () => [
   ...new Set(
     foldText(view.query)
@@ -119,6 +124,7 @@ export function findExercises() {
   let L = visibleExercises()
     .filter(
       e =>
+        (!state.art || kindOf(e) == state.art) &&
         (!view.group || X || e.g == view.group) &&
         (!view.filters.ger || (GEAR[baseId(e.id)] || [e.k]).includes(view.filters.ger)) &&
         (!X || [...(e.P || []), ...(e.Q || [])].some(m => X.includes(m))) &&
@@ -209,7 +215,7 @@ const sortMenu = sel => {
     .join('')}</div></div>`;
 };
 export const filterBar = sel => {
-  const L = Object.entries(view.filters).filter(x => x[1] && x[0] != 'mus');
+  const L = Object.entries({ art: state.art, ...view.filters }).filter(x => x[1] && x[0] != 'mus');
   return `<div class="row"><input class="in grow" id="q" type="search" maxlength="${MAX_NAME}" placeholder="Übung suchen" aria-label="Übung suchen" value="${escapeHtml(view.query)}">${button('filt', 'Filter' + (L.length ? ` (${L.length})` : ''), 'sec')}</div><div style="margin:6px 0">${muscleChips()}</div><div class="row wrap sortrow">${L.map(([k, v]) => button(`fs:${k}:${v}`, FILTER_NAMES[k](v) + ' ✕', 'chip', `aria-pressed="true" aria-label="Filter ${FILTER_NAMES[k](v)} entfernen"`)).join('')}${sortMenu(sel)}</div>`;
 };
 export const libraryPage = () =>
@@ -260,7 +266,7 @@ Object.assign(DIALOGS, {
     const n = findExercises().length;
     return (
       dialogHead('Filter') +
-      `<div class="db"><span class="lab">Muskelgruppe</span>${muscleChips()}<span class="lab">Gerät</span>${chipChoice('fs:ger:', Object.entries(GEAR_NAMES), view.filters.ger)}<span class="lab">Trainiert</span>${chipChoice('fs:wo:', DONE_FILTERS, view.filters.wo)}</div><div class="df">${button('back', n == 1 ? '1 Übung zeigen' : n + ' Übungen zeigen', 'pri')}${button('fs0', 'Zurücksetzen', 'txt', 'style="width:100%;margin-top:6px"')}</div>`
+      `<div class="db"><span class="lab">Art</span>${chipChoice('fs:art:', Object.entries(KINDS), state.art)}<span class="lab">Muskelgruppe</span>${muscleChips()}<span class="lab">Gerät</span>${chipChoice('fs:ger:', Object.entries(GEAR_NAMES), view.filters.ger)}<span class="lab">Trainiert</span>${chipChoice('fs:wo:', DONE_FILTERS, view.filters.wo)}</div><div class="df">${button('back', n == 1 ? '1 Übung zeigen' : n + ' Übungen zeigen', 'pri')}${button('fs0', 'Zurücksetzen', 'txt', 'style="width:100%;margin-top:6px"')}</div>`
     );
   },
   pick: p =>
@@ -269,8 +275,11 @@ Object.assign(DIALOGS, {
 });
 Object.assign(ACTIONS, {
   filt: () => openDialog('filt'),
+  /* The kind stays chosen until it is removed, the other filters only until the next search */
   fs: (k, v) => {
-    view.filters[k] = view.filters[k] == v ? '' : v;
+    const o = k == 'art' ? state : view.filters;
+    o[k] = o[k] == v ? '' : v;
+    if (k == 'art') save();
     refreshFilter();
   },
   /* Only the list and the menu are redrawn */
@@ -285,6 +294,7 @@ Object.assign(ACTIONS, {
   fs0: () => {
     view.filters = {};
     view.group = '';
+    state.art = '';
     state[sortKey()] = defaultSort();
     save();
     refreshFilter();
@@ -308,7 +318,7 @@ Object.assign(ACTIONS, {
   addpick: () => {
     const z = view.stack.at(-1).tag;
     if (z) {
-      findTemplate(...z).items.push(...[...view.picked].map(e => ({ e, n: exercise(e).t == 'cardio' ? 1 : 3 })));
+      findTemplate(...z).items.push(...[...view.picked].map(e => ({ e, n: firstSets(exercise(e)) })));
       view.picked.clear();
       view.stack.pop();
       refreshPlan();

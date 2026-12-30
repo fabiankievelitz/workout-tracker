@@ -7,6 +7,8 @@ import {
   convertSet,
   baseField,
   columns,
+  formatPace,
+  formatSet,
   eachKg,
   itemExercise,
   fields,
@@ -106,15 +108,17 @@ export function itemCard(it, i) {
     n = it.sets.filter(s => s.k == 'a').length,
     th = `${thumb(e)}`;
   if (isClosed(it, i))
-    return `<div class="item" data-fk="i${objectId(it)}" data-it="${i}"><div class="hr"><button class="hd" data-a="act:${i}" aria-expanded="false">${thumb(e, 'info:' + e.id)}<span class="grow"><b>${escapeHtml(e.kurz || e.n)}</b><br><span class="sm mut">${d} von ${n} Sätzen${e.halt ? `, ${holdSeconds(it)} s halten` : ''}</span></span><span style="color:var(--ac)">${CHECK_ICON}</span></button></div></div>`;
+    return `<div class="item" data-fk="i${objectId(it)}" data-it="${i}"><div class="hr"><button class="hd" data-a="act:${i}" aria-expanded="false">${thumb(e, 'info:' + e.id)}<span class="grow"><b>${escapeHtml(e.kurz || e.n)}</b><br><span class="sm mut">${e.t == 'cardio' && n == 1 ? formatSet(e, it.sets[0]) : `${d} von ${n} Sätzen`}${e.halt ? `, ${holdSeconds(it)} s halten` : ''}</span></span><span style="color:var(--ac)">${CHECK_ICON}</span></button></div></div>`;
   const G = columns(e),
-    cols = `grid-template-columns:var(--e) minmax(0,1fr) ${G.map(g => (g.k.length > 2 ? 'var(--pr3)' : g.k.length > 1 ? 'var(--pr)' : 'minmax(64px,.9fr)')).join(' ')} var(--e)`,
+    cols = `grid-template-columns:var(--e) minmax(0,1fr) ${G.map(g => (g.k.length > 2 ? 'var(--pr3)' : g.k.length > 1 ? 'var(--pr)' : G.length > 2 ? 'minmax(0,1fr)' : 'minmax(64px,.9fr)')).join(' ')} var(--e)`,
     sg = !d && suggest(e),
-    fa = it.sets.find(s => s.k == 'a');
-  return `<div class="item" data-fk="i${objectId(it)}" data-it="${i}"><div class="hr"><button class="hd" data-a="info:${e.id}">${th}<span class="grow"><b>${escapeHtml(e.kurz || e.n)}</b>${e.halt && it.sets.length ? `<br><span class="sm mut">${holdSeconds(it)} s halten</span>` : ''}</span></button>${state.w.edit ? '' : `<button class="pz" data-a="pz:${i}" aria-label="Pause: ${restText(e)}, ändern">${ICONS.clock}${restText(e)}</button>`}<button class="mo" data-a="menu:${i}" aria-label="Mehr zu ${escapeHtml(e.n)}">${ICONS.more}</button></div>
+    fa = it.sets.find(s => s.k == 'a'),
+    sum = f => it.sets.reduce((a, s) => a + (s[f] || 0), 0),
+    pace = e.t == 'cardio' && formatPace(e, { min: sum('min'), km: sum('km') });
+  return `<div class="item" data-fk="i${objectId(it)}" data-it="${i}"><div class="hr"><button class="hd" data-a="info:${e.id}">${th}<span class="grow"><b>${escapeHtml(e.kurz || e.n)}</b>${e.halt && it.sets.length ? `<br><span class="sm mut">${holdSeconds(it)} s halten</span>` : ''}${pace ? `<br><span class="sm mut">${pace}</span>` : ''}</span></button>${state.w.edit ? '' : `<button class="pz" data-a="pz:${i}" aria-label="Pause: ${restText(e)}, ändern">${ICONS.clock}${restText(e)}</button>`}<button class="mo" data-a="menu:${i}" aria-label="Mehr zu ${escapeHtml(e.n)}">${ICONS.more}</button></div>
  <div class="bd">${sg && fa ? `<div class="tip" data-fk="t${objectId(it)}"><div class="row sp"><b>Steigern auf ${e.t == 'wr' || isBand(e) ? formatKg(sg.kg) + ' ' + KG : signedKgUnit(sg.kg)}?</b>${fa.kg === sg.kg ? '<span class="sm">übernommen</span>' : button(`take:${i}:${sg.kg}`, 'Übernehmen', 'txt')}</div><p class="sm">${sg.why}</p></div>` : ''}
- ${it.sets.length ? `<div class="tb th0" data-fk="h${objectId(it)}" style="${cols}"><span>Satz</span><span>Zuletzt</span>${G.map(g => `<span>${g.u}</span>`).join('')}<span></span></div>` : ''}${it.sets.map((s, j) => setRow(it, i, j, e, G, l, cols)).join('')}
- <div class="adds" data-fk="a${objectId(it)}">${button(`add:${i}:a`, '+ Satz')}${hasLoad(e) ? button(`add:${i}:w`, '+ Aufwärmsatz') : ''}</div></div></div>`;
+ ${it.sets.length ? `<div class="tb th0" data-fk="h${objectId(it)}" style="${cols}"><span>${e.t == 'cardio' ? '' : 'Satz'}</span><span>Zuletzt</span>${G.map(g => `<span>${g.u}</span>`).join('')}<span></span></div>` : ''}${it.sets.map((s, j) => setRow(it, i, j, e, G, l, cols)).join('')}
+ <div class="adds" data-fk="a${objectId(it)}">${button(`add:${i}:a`, e.t == 'cardio' ? '+ Intervall' : '+ Satz')}${hasLoad(e) ? button(`add:${i}:w`, '+ Aufwärmsatz') : ''}</div></div></div>`;
 }
 export const linkButton = (i, on) =>
   `<button class="lk" data-fk="l${objectId(state.w.items[i])}" data-a="${on ? 'unlink' : 'link'}:${i}" aria-pressed="${on}" aria-label="${on ? 'Supersatz lösen' : 'Mit der Übung darüber zum Supersatz verbinden'}">${ICONS.link}${on ? 'Supersatz' : ''}</button>`;

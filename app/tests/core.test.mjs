@@ -149,3 +149,31 @@ test('band exercises: the band is the resistance, not the body weight', async ()
 test('search finds the butterfly exercises by their old name', () => {
   assert.ok(matchExercise(exercise('kabelfly'), ['fliegende']));
 });
+test('stretches: only the time, start with one set, no sets for the muscle', async () => {
+  const { kindOf, isStretch } = await core('exercises'), { fields, formatSet } = await core('sets');
+  const stretch = exercise('brustd'), hang = exercise('hang');
+  assert.deepEqual([stretch, hang, exercise('jeff'), exercise('lauf'), bench].map(kindOf), ['dehn', 'kraft', 'dehn', 'cardio', 'kraft']);
+  assert.deepEqual([isStretch(stretch), isStretch(hang), isStretch(exercise('jeff'))], [true, false, false]);
+  assert.deepEqual(fields(stretch).map(f => f[0]), ['s', 'sR']);
+  assert.deepEqual([workout.firstSets(stretch), workout.firstSets(bench), workout.restFor(stretch)], [1, 3, 0]);
+  assert.deepEqual(effort([{ e: 'brustd', sets: [{ k: 'a', s: 30, sR: 30 }], d: '2026-05-01' }]), {});
+  assert.equal(formatSet(stretch, { k: 'a', kg: 5, kgR: 5, s: 30, sR: 30 }), '30 s mit 5 kg je Seite'.replace('5 kg', '+5 kg')); // logged before with weight
+});
+test('cardio: speed as usual for the sport, difficulty only when entered', async () => {
+  const { formatPace, formatSet, fields } = await core('sets'), run = { min: 30, km: 5 };
+  assert.equal(formatPace(exercise('lauf'), run), '6:00 min/km');
+  assert.equal(formatPace(exercise('rad'), { min: 30, km: 12 }), '24 km/h');
+  assert.equal(formatPace(exercise('ruderg'), { min: 20, km: 5 }), '2:00 min/500 m');
+  assert.equal(formatPace(exercise('schwimm'), { min: 20, km: 1 }), '2:00 min/100 m');
+  assert.equal(formatPace(exercise('lauf'), { min: 30, km: 0 }), '');
+  assert.equal(formatSet(exercise('lauf'), { ...run, lv: 2.5 }), '30 min, 5 km, 6:00 min/km, 2,5 % Steigung');
+  assert.equal(formatSet(exercise('rad'), { min: 30, km: 0, lv: 8 }), '30 min, Stufe 8');
+  assert.equal(fields(exercise('schwimm')).length, 2);
+});
+test('editing an old workout keeps the weight of a stretch and leaves untouched cardio as it was', () => {
+  const old = { e: 'brustd', sets: [{ k: 'a', kg: 5, kgR: 5, s: 30, sR: 30 }] }, item = workout.editItem(old);
+  item.sets[0].s = 40;
+  assert.deepEqual(workout.editSets(item), [{ k: 'a', kg: 5, kgR: 5, s: 40, sR: 30 }]);
+  const run = { e: 'lauf', sets: [{ k: 'a', min: 30, km: 5 }] };
+  assert.deepEqual(workout.editSets(workout.editItem(run)), run.sets);
+});

@@ -404,6 +404,16 @@ Klimmzüge, Liegestütze und Ähnliches zählen hier noch ohne dein Körpergewic
 Zurück = Back
 Weiter = Next
 Kraft = Strength
+Art = Type
+Dehnen = Stretching
+Sprünge = Jumps
+Tempo = Speed
+Steig. % = Incl. %
+{} % Steigung = {} % incline
+Stufe = Level
+Stufe {} = Level {}
+Sek. = Sec.
++ Intervall = + Interval
 Halten = Holds
 Cardio = Cardio
 Mo = Mo

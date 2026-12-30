@@ -1,7 +1,7 @@
 import { SET_KINDS } from '../data/labels.js';
-import { formatPair, formatNumber, inputNumber } from './format.js';
+import { formatPair, formatNumber, formatTime, inputNumber } from './format.js';
 import { KG, LB, fromKg, formatKg, signedKg, toKg } from './units.js';
-import { exercise, isBand, sidesFactor } from './exercises.js';
+import { baseId, exercise, isBand, isStretch, sidesFactor } from './exercises.js';
 import { roundLoad, availableLoads } from './equipment.js';
 
 /* Left and right separately or together applies per entry, because some machines allow both. Separate is an entry whose sets have values for the right side.
@@ -40,6 +40,8 @@ export const convertSet = (e, { kgR, rR, sR, ...s }, u) => {
     : { ...s, ...(k != null && f > 1 && { kg: k + (kgR ?? k) }) };
 };
 export const convertSets = (e, sets, u) => (isPerSide(sets) == !!u ? sets : sets.map(s => convertSet(e, s, u)));
+/* Difficulty in cardio: incline on foot, level on machines, nothing in the water */
+export const levelUnit = e => ({ lauf: 'Steig. %', gehen: 'Steig. %', schwimm: '' })[baseId(e.id)] ?? 'Stufe';
 /* Fields of a set. With uni, load, reps and hold time have a second field with the ending R for right, with teile the reps have two more with T and W */
 export const baseField = f => f.replace(/[RTW]$/, '');
 export const linkedFields = (s, f) => ['R', 'T', 'W'].map(x => baseField(f) + x).filter(x => s[x] != null);
@@ -49,11 +51,13 @@ export const fields = e => {
       f.push([k, u, st]);
       if (e.uni && two) f.push([k + 'R', u, st]);
     };
-  if (['wr', 'bw', 'iso'].includes(e.t)) add('kg', (e.t == 'wr' || isBand(e) ? '' : '± ') + KG, e.st || 2.5, 1);
+  if (['wr', 'bw', 'iso'].includes(e.t) && !isStretch(e))
+    add('kg', (e.t == 'wr' || isBand(e) ? '' : '± ') + KG, e.st || 2.5, 1);
   if (e.t == 'jump') add('cm', 'cm', 5);
   if (e.t == 'cardio') {
     add('min', 'Min.', 1);
     add('km', 'km', 0.5);
+    if (levelUnit(e)) add('lv', levelUnit(e), levelUnit(e) == 'Stufe' ? 1 : 0.5);
   }
   if (e.teile) f.push(...['r', 'rT', 'rW'].map(k => [k, e.teile.join(' / '), 1]));
   else if (['wr', 'bw', 'jump'].includes(e.t)) add('r', 'Wdh.', 1, 1);
@@ -80,6 +84,15 @@ export const loadKey = s => s.kg + '|' + (s.kgR ?? s.kg);
 export const eachKg = (s, fn) => {
   for (const f of ['kg', 'kgR']) if (s[f] != null) s[f] = fn(s[f]);
 };
+/* Speed the way it is usual for the sport: km/h on wheels, otherwise the time per distance. Empty without a distance */
+export function formatPace(e, s) {
+  if (!(s.min > 0 && s.km > 0)) return '';
+  const id = baseId(e.id),
+    per = m => `${formatTime(((s.min * 60) / s.km / 1000) * m)} min/${m == 1000 ? 'km' : m + ' m'}`;
+  return ['rad', 'cross'].includes(id)
+    ? `${formatNumber(Math.round((s.km / s.min) * 600) / 10)} km/h`
+    : per({ schwimm: 100, ruderg: 500 }[id] || 1000);
+}
 export function formatSet(e, s) {
   const R = formatReps(s),
     k = formatPair(s.kg, s.kgR, e.t == 'wr' || isBand(e) ? formatKg : signedKg),
@@ -92,7 +105,15 @@ export function formatSet(e, s) {
       bw: () => `${any ? k + ' ' + KG : isBand(e) ? 'Band' : 'Körpergewicht'} × ${R}`,
       iso: () => formatPair(s.s, s.sR) + ' s' + (any ? ` mit ${k} ${KG}` : ''),
       jump: () => `${s.cm} cm × ${R}`,
-      cardio: () => `${formatNumber(s.min)} min, ${formatNumber(s.km)} km`,
+      cardio: () =>
+        [
+          `${formatNumber(s.min)} min`,
+          s.km && `${formatNumber(s.km)} km`,
+          formatPace(e, s),
+          s.lv && (levelUnit(e) == 'Stufe' ? `Stufe ${formatNumber(s.lv)}` : `${formatNumber(s.lv)} % Steigung`),
+        ]
+          .filter(Boolean)
+          .join(', '),
     }[e.t]() +
     x +
     (s.h ? `, ${s.h} s halten` : '')
@@ -118,7 +139,7 @@ export function defaultValues(e) {
     bw: { kg: 0, r: z[0] },
     iso: { kg: 0, s: z[0] },
     jump: { cm: e.weit ? 180 : 50, r: 3 },
-    cardio: { min: 20, km: 3 },
+    cardio: { min: 20, km: 3, lv: 0 },
   }[e.t];
 }
 export function makeSet(e, src, k = 'a') {
@@ -140,7 +161,11 @@ export function formatShort(e, s) {
     bw: () => (s.rT != null && !s.kg ? R : `${k} × ${R}`),
     iso: () => (s.kg || s.kgR ? `${k} × ${T}` : T),
     jump: () => `${s.cm} × ${R}`,
-    cardio: () => `${formatNumber(s.min)} / ${formatNumber(s.km)}`,
+    cardio: () =>
+      [s.min, s.km, s.lv]
+        .filter((x, i) => i < 2 || x)
+        .map(formatNumber)
+        .join(' / '),
   }[e.t]();
 }
 export const setName = (it, j) =>
@@ -151,4 +176,4 @@ export const fieldText = (s, f) => inputNumber(baseField(f) == 'kg' ? fromKg(s[f
  For every set o keeps the original and o1 what it looks like filled up: untouched sets are written back unchanged */
 export const plainSet = ({ done, kg0, ask, dt, ok, o, o1, ...s }) => s;
 /* Number pad */
-export const isWhole = f => !['kg', 'min', 'km'].includes(baseField(f));
+export const isWhole = f => !['kg', 'min', 'km', 'lv'].includes(baseField(f));

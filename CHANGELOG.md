@@ -8,6 +8,9 @@ The top section is the version of the current code. The number is written only h
 - Adding an exercise shows one list with the best fit at the top: large exercises first, toward the end of the workout small ones for gaps in your week. It considers what you do often and what still has to recover, also within the workout. The new sorting "Best fit" does the same for a muscle group or filter
 - The sorting "Mine first" is now called "Often lately". Adding an exercise and the page Exercises each remember their own sorting. It is now right above the list instead of in the filter
 - The filter has the muscle groups too, and kettlebell, band and ball are separate
+- The filter can show only strength, stretching, cardio or jumps, and remembers the choice
+- Stretches only ask for the time, start with one set and without rest, and no longer count as training sets for the muscle. Add as many sets as you like
+- Cardio shows your speed, for running for example in minutes per kilometer, also as a chart. You can also enter the incline or the level of the machine. Intervals are extra entries
 - The kettlebell halo has four images that show the way around the head
 - Band external rotation and banded side walk say "Band" instead of "Bodyweight", and the rotation explains one and two arms
 - The small preview images show the exercise at its most telling point, a lunge in the lunge instead of standing

@@ -1,6 +1,6 @@
 import { parseDate, formatDate, isoDate, formatNumber } from './format.js';
 import { state } from './store.js';
-import { bodyShare, exercise, hasLoad, isBand, sidesFactor } from './exercises.js';
+import { bodyShare, exercise, hasLoad, isBand, isStretch, sidesFactor } from './exercises.js';
 import { convertSets, bestReps, workingSets, isPerSide } from './sets.js';
 
 /* Body weight on a day: last entry up to then, before the first entry the first one, without entries 0 */
@@ -46,11 +46,13 @@ export const METRICS = {
   cardio: [
     ['km', 'Strecke', 'km'],
     ['min', 'Zeit', 'min'],
+    ['v', 'Tempo', 'km/h'],
   ],
 };
 export const metricsOf = e =>
   METRICS[e.t]
     .filter(([m]) => !(m == 'e1' && e.t == 'bw' && (e.part || e.id[0] == 'o')))
+    .filter(([m]) => !(m == 'kg' && isStretch(e)))
     .map(x =>
       e.weit && x[0] == 'cm' ? ['cm', 'Weite', 'cm'] : isBand(e) && x[0] == 'kg' ? ['kg', 'Gewicht', 'kg'] : x,
     )
@@ -66,7 +68,11 @@ export const valueOfSet = (e, s, m, d) =>
           ? Math.max(s.s, s.sR || 0)
           : m == 'kg'
             ? Math.max(s.kg, s.kgR ?? s.kg)
-            : s[m];
+            : m == 'v'
+              ? s.min > 0 && s.km > 0
+                ? (s.km / s.min) * 60
+                : null
+              : s[m];
 export const sessionsOf = (id, H = state.hist) =>
   H.flatMap(h =>
     h.items
@@ -94,13 +100,15 @@ export const topValue = (e, sets, m, d, u) => {
 };
 export const volumeOf = (items, d) =>
   items.reduce((v, i) => v + i.sets.reduce((x, s) => x + (s.k != 'w' ? volumeOfSet(exercise(i.e), s, d) : 0), 0), 0);
+/* Longer is not better by itself, and faster only over the same distance */
+const NO_RECORD = ['min', 'v'];
 export function records(items, before, d) {
   return items.flatMap(it => {
     const e = exercise(it.e),
       old = before.flatMap(h => h.items.filter(x => x.e == it.e).map(x => [x.sets, h.d]));
     if (!old.length) return [];
     return metricsOf(e)
-      .filter(([m]) => m != 'min')
+      .filter(([m]) => !NO_RECORD.includes(m))
       .flatMap(([m, l, u]) => {
         const a = topValue(e, it.sets, m, d),
           v = old.map(([s, t]) => topValue(e, s, m, t, isPerSide(it.sets))).filter(x => x != null),
@@ -150,7 +158,7 @@ export function recordCounts() {
       const e = exercise(it.e),
         b = B.get(it.e);
       for (const [m] of metricsOf(e)) {
-        if (m == 'min') continue;
+        if (NO_RECORD.includes(m)) continue;
         const a = topValue(e, it.sets, m, h.d, 0);
         if (a == null) continue;
         if (b && b[m] != null && a > b[m] + 0.01) n++;

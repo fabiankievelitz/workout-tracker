@@ -19,7 +19,9 @@ Started on 2026-12-27 from a joint walkthrough. Background: [market-research.md]
 - Supersets/circuits, drop sets/rest-pause, left/right separately, warm-up sets
 - Warm-up sets do not count for volume, records and suggestions
 - Isometrics (e.g. dead hang) are a type of their own: hold time plus load (added or assisting), with a stopwatch
-- Mobility: hold time and sets
+- Mobility: held stretches only have the time (2026-12-30), any number of sets, the first time one, afterwards as many as last time, no rest by default, no suggestion for weight. They do not count as sets for the muscle, so a chest stretch does not look like chest training. Weights logged before stay in the history. Dead hangs, planks and carries keep the extra weight, the Jefferson curl weight and reps (`isStretch`)
+- Cardio (2026-12-30): time, distance and difficulty, that is incline in percent for running and walking, the level for machines, nothing for swimming. 0 is not shown. The speed is calculated and shown below the name: minutes per km, per 500 m (rowing), per 100 m (swimming), km/h for bike and cross trainer. The chart is in km/h for all, so that up is always faster. Speed is no record because it depends on the distance. Intervals are further entries
+- Kinds for the filter (`kindOf`): strength, stretching, cardio, jumps. The choice applies to the page and the selection and stays until it is removed, visible as a chip above the list
 - Every exercise has a type that determines its fields
 
 ## Flow

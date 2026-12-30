@@ -155,6 +155,9 @@ main > .seg {
   color: var(--onac);
 }
 /* Sorting above the exercise list: small and without a frame, on the right of the active filters */
+.sortrow:has(.chip) {
+  margin-bottom: 8px;
+}
 .sortrow {
   gap: 8px;
   margin: -6px 0 -12px;

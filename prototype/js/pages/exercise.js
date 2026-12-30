@@ -4,7 +4,7 @@ import { VARIANTS, PROGRESSIONS, PROGRESSION_STEPS } from '../data/progressions.
 import { clone, escapeHtml, formatDate, formatNumber } from '../core/format.js';
 import { KG, fromKg, shownUnit, toShown } from '../core/units.js';
 import { state, save } from '../core/store.js';
-import { bodyShare, isOwn, exercise, canHold, sidesFactor, baseId } from '../core/exercises.js';
+import { bodyShare, isOwn, exercise, canHold, isStretch, sidesFactor, baseId } from '../core/exercises.js';
 import { canSplitSides, sidesText, setSides, isPerSide } from '../core/sets.js';
 import { chartMetrics, roundedNumber, chartValue, sessionsOf } from '../core/stats.js';
 import { ACTIONS, DIALOGS, TAB_VIEWS } from '../ui/registry.js';
@@ -33,7 +33,7 @@ export const stepExercise = i => builtIn(i.split('_')[0]);
 /* w: there is a harder step */
 export const whenToAdvance = (e, L, w) => {
   const z = e.z;
-  return e.g == 'Mobilität' && e.t == 'iso' && !L.length
+  return isStretch(e)
     ? 'Erst länger halten, dann etwas weiter in die Dehnung gehen. Sie darf ziehen, aber nicht wehtun.'
     : e.t == 'cardio'
       ? 'Erst länger, dann schneller. Immer nur eins davon auf einmal steigern.'

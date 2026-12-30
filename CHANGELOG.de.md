@@ -8,6 +8,9 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für die App: dieselben Versio
 - Beim Hinzufügen einer Übung steht in einer einzigen Liste oben, was am besten passt: erst große Übungen, gegen Ende des Workouts kleine für Lücken in deiner Woche. Dabei zählt, was du oft machst und was sich noch erholen muss, auch innerhalb des Workouts. Die neue Sortierung „Passt am besten“ macht das auch bei einer Muskelgruppe oder einem Filter
 - Die Sortierung „Meine zuerst“ heißt jetzt „In letzter Zeit oft“. Die Auswahl beim Hinzufügen und die Seite Übungen merken sich ihre Sortierung getrennt. Sie steht jetzt direkt über der Liste statt im Filter
 - Im Filter stehen auch die Muskelgruppen, und Kettlebell, Band und Ball sind getrennt
+- Der Filter kann nur Kraft, Dehnen, Cardio oder Sprünge zeigen und merkt sich die Wahl
+- Dehnungen fragen nur noch nach der Zeit, starten mit einem Satz und ohne Pause und zählen nicht mehr als Trainingssätze für den Muskel. Füg so viele Sätze hinzu, wie du willst
+- Cardio zeigt dein Tempo, beim Laufen zum Beispiel in Minuten je Kilometer, auch als Diagramm. Dazu kommt die Steigung oder die Stufe des Geräts. Intervalle sind weitere Einträge
 - Der Kettlebell Halo hat vier Bilder, die den Weg um den Kopf zeigen
 - Außenrotation und Seitgang mit Band zeigen „Band“ statt „Körpergewicht“, und bei der Außenrotation ist ein- und beidarmig erklärt
 - Die kleinen Vorschaubilder zeigen die Übung an der Stelle, an der man sie am besten erkennt, einen Ausfallschritt also im Ausfallschritt statt stehend

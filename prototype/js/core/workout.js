@@ -1,7 +1,7 @@
 import { settings } from './settings.js';
 import { clone } from './format.js';
 import { state } from './store.js';
-import { exercise, hasLoad, baseId } from './exercises.js';
+import { exercise, hasLoad, baseId, isStretch } from './exercises.js';
 import {
   convertSets,
   baseField,
@@ -20,7 +20,7 @@ import { nextLoad } from './equipment.js';
 /* Progression only if the data is clear: same load in all working sets, all at the upper target, last set with RIR >= 1 */
 export function suggest(e) {
   const l = lastFor(e);
-  if (!l || !e.z || !['wr', 'bw', 'iso'].includes(e.t)) return;
+  if (!l || !e.z || !['wr', 'bw', 'iso'].includes(e.t) || isStretch(e)) return;
   const a = l.sets.filter(s => s.k == 'a'),
     k = a[0].kg;
   if (a.length < 2 || a.some(s => s.kg != k || (s.kgR ?? k) != k)) return;
@@ -37,17 +37,19 @@ export function suggest(e) {
       why: `Letztes Mal ${a.length} × ${e.z[1]} geschafft und im letzten Satz noch ${a.at(-1).rir == 4 ? '4+' : a.at(-1).rir} Wdh. in Reserve.`,
     };
 }
+/* Sets of an exercise that was never done. Stretches and cardio start with one, more with the button */
+export const firstSets = e => (e.t == 'cardio' || isStretch(e) ? 1 : 3);
 export function addItem(id) {
   const e = exercise(id),
     l = lastFor(e),
     a = l ? l.sets.filter(s => s.k == 'a') : [];
   state.w.items.push({
     e: id,
-    sets: a.length ? a.map(s => makeSet(e, s)) : Array.from({ length: e.t == 'cardio' ? 1 : 3 }, () => makeSet(e)),
+    sets: a.length ? a.map(s => makeSet(e, s)) : Array.from({ length: firstSets(e) }, () => makeSet(e)),
   });
 }
 export const restFor = e =>
-  state.rest[e.id] ?? state.rest[baseId(e.id)] ?? { iso: 60, cardio: 0 }[e.t] ?? settings.pause;
+  state.rest[e.id] ?? state.rest[baseId(e.id)] ?? (isStretch(e) ? 0 : { iso: 60, cardio: 0 }[e.t]) ?? settings.pause;
 export const itemGroup = i => {
   const g = state.w.items[i].g;
   return g ? state.w.items.map((x, j) => (x.g == g ? j : -1)).filter(j => j >= 0) : [i];
@@ -114,14 +116,15 @@ export function editItem(i) {
     e: i.e,
     sets: i.sets.map(s => {
       const n = clone(s);
-      fields(e).forEach(([f]) => (n[f] ??= n[baseField(f)]));
+      fields(e).forEach(([f]) => (n[f] ??= n[baseField(f)] ?? 0));
       return { ...n, done: true, o: clone(s), o1: JSON.stringify(n) };
     }),
   };
 }
 export function editSets(i) {
   const e = itemExercise(i),
-    F = fields(e).map(x => x[0]);
+    /* Weight that was logged on a stretch earlier stays */
+    F = [...fields(e).map(x => x[0]), ...(isStretch(e) ? ['kg', 'kgR'] : [])];
   return i.sets.map(s => {
     const n = plainSet(s);
     if (s.o && JSON.stringify(n) == s.o1) return s.o;
