@@ -1,5 +1,7 @@
 export const KETTLEBELL = ['swing', 'swing1', 'swingus', 'halo'];
 export const MEDICINE_BALL = ['slam', 'slams', 'rotwurf'];
+/* The band alone is the resistance, body weight plays no role */
+export const BANDS = ['rotband', 'bandgang'];
 /* Equipment per exercise, for the filter. Own exercises have it in k */
 export const GEAR_NAMES = {
   lh: 'Langhantel',

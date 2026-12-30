@@ -6,8 +6,10 @@ The top section is the version of the current code. The number is written only h
 
 - New installations start in the language of the phone: German on German phones, English on all others. If you already use the app, your language stays
 - Adding an exercise shows one list with the best fit at the top: large exercises first, toward the end of the workout small ones for gaps in your week. It considers what you do often and what still has to recover, also within the workout. The new sorting "Best fit" does the same for a muscle group or filter
-- The sorting "Mine first" is now called "Often lately". Adding an exercise and the page Exercises each remember their own sorting. It is now a small row at the bottom of the filter
+- The sorting "Mine first" is now called "Often lately". Adding an exercise and the page Exercises each remember their own sorting. It is now right above the list instead of in the filter
 - The filter has the muscle groups too, and kettlebell, band and ball are separate
+- The kettlebell halo has four images that show the way around the head
+- Band external rotation and banded side walk say "Band" instead of "Bodyweight", and the rotation explains one and two arms
 
 ## 0.2
 

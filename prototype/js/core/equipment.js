@@ -1,4 +1,4 @@
-import { GEAR, KETTLEBELL, MEDICINE_BALL } from '../data/equipment.js';
+import { BANDS, GEAR, KETTLEBELL, MEDICINE_BALL } from '../data/equipment.js';
 import { settings } from './settings.js';
 import { KG, LB, fromKg, toKg, roundKg, addStep } from './units.js';
 import { baseId } from './exercises.js';
@@ -41,7 +41,7 @@ export function availableLoads(e) {
       e.t == 'bw'
         ? i == 'klimmband'
           ? B.map(x => -x)
-          : i == 'rotband' || i == 'bandgang'
+          : BANDS.includes(i)
             ? B
             : []
         : e.t != 'wr' && e.t != 'iso'

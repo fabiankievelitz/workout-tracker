@@ -74,10 +74,10 @@ kabelseit | Cable Lateral Raise | Set the pulley at the bottom, cable runs in fr
 revfly | Bent-Over Reverse Fly | Hinge at the hips, back stable, torso stays still / Move your slightly bent arms out wide / Do not squeeze your shoulder blades together early, lower slowly / Enter the weight of one dumbbell | 
 facepull | Face Pull | Pulley at about face height or higher / Pull the rope towards your forehead, elbows out / Rotate your hands back at the end, hold briefly / Light enough that your back does not swing | With band / Seated
 aussen | Cable External Rotation | Pulley at elbow height, elbow bent 90 degrees / A rolled towel between elbow and body helps / Rotate your forearm out slowly, torso does not turn / Light weight | 
-rotband | Band External Rotation | Elbows bent 90 degrees at your sides / Rotate your hands outwards, shoulders stay down / Return slowly, keep tension on the band | Single arm
+rotband | Band External Rotation | With both arms, hold the band between your hands. With one arm, fix it at elbow height and choose "Per side" in the ⋮ menu / Elbows bent 90 degrees at your sides / Rotate your hands outwards, shoulders stay down / Return slowly, keep tension on the band | Single arm
 ytw | Y-T-W Raise | Lie on your stomach, forehead just above the floor / Pull your shoulder blades back and down, then raise your arms / Thumbs point up for Y and T, shoulders away from your ears / One set: all Y first, then all T, then all W | Face down on a flat or incline bench / With light dumbbells
 pressm | Shoulder Press Machine | Handles start at about shoulder height / Back stays on the pad, do not arch it / Forearms stay under your hands, lower slowly | Single arm / Neutral grip
-halo | Kettlebell Halo | Hold the kettlebell by the handle in front of your chest, start light / Circle it close around your head, head stays still / Keep your ribs down, do not arch your back / Alternate directions | Kneeling / With plate
+halo | Kettlebell Halo | Hold the kettlebell by the handle in front of your chest, the weight always points up, start light / Circle it close around your head, head stays still / Keep your ribs down, do not arch your back / Alternate directions | Kneeling / With plate
 aufrud | Upright Row | Grip wider than your shoulders, this trains the shoulders more / Lead with your elbows / Raise your elbows to just below shoulder height at most / With shoulder pain, pull lower or do lateral raises | Dumbbells
 pike | Pike Push-up | Hips high, body forms an upside-down V / Lower your head in front of your hands, hands and head form a triangle / Elbows angled back, not flared wide | 
 hammer | Hammer Curl | Palms face each other the whole time / Elbows stay beside your body / Straighten your arms at the bottom, do not swing / Enter the weight of one dumbbell | 
@@ -1045,6 +1045,7 @@ Kopie nicht gespeichert: {} = Copy not saved: {}
 1 Workout, zuletzt {} = 1 workout, last {}
 zuletzt {} = last {}
 Körpergewicht × {} = Bodyweight × {}
+Band × {} = Band × {}
 {} × {} je Seite, {} = {} × {} per side, {}
 {} × {} je Seite = {} × {} per side
 {} s je Seite = {} s per side

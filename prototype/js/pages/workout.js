@@ -2,7 +2,7 @@ import { settings } from '../core/settings.js';
 import { daysAgo, clone, escapeHtml, isoDate, formatTime, formatNumber } from '../core/format.js';
 import { KG, fromKg, formatKg, signedKgUnit } from '../core/units.js';
 import { state, setRest } from '../core/store.js';
-import { exercise, canHold, hasLoad, sidesFactor, baseId } from '../core/exercises.js';
+import { exercise, canHold, hasLoad, isBand, sidesFactor, baseId } from '../core/exercises.js';
 import {
   convertSet,
   baseField,
@@ -112,7 +112,7 @@ export function itemCard(it, i) {
     sg = !d && suggest(e),
     fa = it.sets.find(s => s.k == 'a');
   return `<div class="item" data-fk="i${objectId(it)}" data-it="${i}"><div class="hr"><button class="hd" data-a="info:${e.id}">${th}<span class="grow"><b>${escapeHtml(e.kurz || e.n)}</b>${e.halt && it.sets.length ? `<br><span class="sm mut">${holdSeconds(it)} s halten</span>` : ''}</span></button>${state.w.edit ? '' : `<button class="pz" data-a="pz:${i}" aria-label="Pause: ${restText(e)}, ändern">${ICONS.clock}${restText(e)}</button>`}<button class="mo" data-a="menu:${i}" aria-label="Mehr zu ${escapeHtml(e.n)}">${ICONS.more}</button></div>
- <div class="bd">${sg && fa ? `<div class="tip" data-fk="t${objectId(it)}"><div class="row sp"><b>Steigern auf ${e.t == 'wr' ? formatKg(sg.kg) + ' ' + KG : signedKgUnit(sg.kg)}?</b>${fa.kg === sg.kg ? '<span class="sm">übernommen</span>' : button(`take:${i}:${sg.kg}`, 'Übernehmen', 'txt')}</div><p class="sm">${sg.why}</p></div>` : ''}
+ <div class="bd">${sg && fa ? `<div class="tip" data-fk="t${objectId(it)}"><div class="row sp"><b>Steigern auf ${e.t == 'wr' || isBand(e) ? formatKg(sg.kg) + ' ' + KG : signedKgUnit(sg.kg)}?</b>${fa.kg === sg.kg ? '<span class="sm">übernommen</span>' : button(`take:${i}:${sg.kg}`, 'Übernehmen', 'txt')}</div><p class="sm">${sg.why}</p></div>` : ''}
  ${it.sets.length ? `<div class="tb th0" data-fk="h${objectId(it)}" style="${cols}"><span>Satz</span><span>Zuletzt</span>${G.map(g => `<span>${g.u}</span>`).join('')}<span></span></div>` : ''}${it.sets.map((s, j) => setRow(it, i, j, e, G, l, cols)).join('')}
  <div class="adds" data-fk="a${objectId(it)}">${button(`add:${i}:a`, '+ Satz')}${hasLoad(e) ? button(`add:${i}:w`, '+ Aufwärmsatz') : ''}</div></div></div>`;
 }

@@ -1,5 +1,5 @@
 import { BODY_SHARE, EXERCISES } from '../data/exercises.js';
-import { GEAR } from '../data/equipment.js';
+import { BANDS, GEAR } from '../data/equipment.js';
 import { state } from './store.js';
 
 export const allExercises = () => EXERCISES.concat(state.own);
@@ -31,6 +31,7 @@ export const visibleExercises = () =>
         .map(exercise)
         .filter(e => e && !e.weg),
     );
+export const isBand = e => BANDS.includes(baseId(e.id));
 export const bodyShare = e => (e.t == 'bw' && BODY_SHARE[baseId(e.id)]) || 0;
 /* Convert to compare entries of both kinds: 15 kg per side are 30 kg together. Not for dumbbells and kettlebells, there the weight of one is given, and not for exercises that are one-sided by nature */
 export const UNILATERAL = new Set(EXERCISES.filter(e => e.uni).map(e => e.id));

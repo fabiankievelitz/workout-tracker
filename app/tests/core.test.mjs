@@ -139,3 +139,10 @@ test('reminds of the export after 5 workouts and 30 days', () => {
   settings.erinnern = false; assert.equal(n(), null);
   settings.erinnern = true; delete settings.export; delete settings.spaeter; store.state.hist = before;
 });
+test('band exercises: the band is the resistance, not the body weight', async () => {
+  const { formatSet, fields } = await core('sets'), rotation = exercise('rotband');
+  assert.equal(formatSet(rotation, set(0, 11)), 'Band × 11');
+  assert.equal(formatSet(rotation, set(5, 11)), '5 kg × 11');
+  assert.equal(fields(rotation)[0][1], 'kg');
+  assert.equal(formatSet(pullUp, set(0, 8)), 'Körpergewicht × 8');
+});

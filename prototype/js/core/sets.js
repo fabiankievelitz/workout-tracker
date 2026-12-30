@@ -1,7 +1,7 @@
 import { SET_KINDS } from '../data/labels.js';
 import { formatPair, formatNumber, inputNumber } from './format.js';
 import { KG, LB, fromKg, formatKg, signedKg, toKg } from './units.js';
-import { exercise, sidesFactor } from './exercises.js';
+import { exercise, isBand, sidesFactor } from './exercises.js';
 import { roundLoad, availableLoads } from './equipment.js';
 
 /* Left and right separately or together applies per entry, because some machines allow both. Separate is an entry whose sets have values for the right side.
@@ -49,7 +49,7 @@ export const fields = e => {
       f.push([k, u, st]);
       if (e.uni && two) f.push([k + 'R', u, st]);
     };
-  if (['wr', 'bw', 'iso'].includes(e.t)) add('kg', (e.t == 'wr' ? '' : '± ') + KG, e.st || 2.5, 1);
+  if (['wr', 'bw', 'iso'].includes(e.t)) add('kg', (e.t == 'wr' || isBand(e) ? '' : '± ') + KG, e.st || 2.5, 1);
   if (e.t == 'jump') add('cm', 'cm', 5);
   if (e.t == 'cardio') {
     add('min', 'Min.', 1);
@@ -82,14 +82,14 @@ export const eachKg = (s, fn) => {
 };
 export function formatSet(e, s) {
   const R = formatReps(s),
-    k = formatPair(s.kg, s.kgR, e.t == 'wr' ? formatKg : signedKg),
+    k = formatPair(s.kg, s.kgR, e.t == 'wr' || isBand(e) ? formatKg : signedKg),
     any = s.kg || s.kgR,
     two = s.rR != null || s.sR != null,
     x = two && sidesEqual(s) ? ' je Seite' : '';
   return (
     {
       wr: () => `${k} ${KG} × ${R}`,
-      bw: () => `${any ? k + ' ' + KG : 'Körpergewicht'} × ${R}`,
+      bw: () => `${any ? k + ' ' + KG : isBand(e) ? 'Band' : 'Körpergewicht'} × ${R}`,
       iso: () => formatPair(s.s, s.sR) + ' s' + (any ? ` mit ${k} ${KG}` : ''),
       jump: () => `${s.cm} cm × ${R}`,
       cardio: () => `${formatNumber(s.min)} min, ${formatNumber(s.km)} km`,
@@ -134,7 +134,7 @@ export const maxKg = s => Math.max(s.kg ?? 0, s.kgR ?? s.kg ?? 0);
 export function formatShort(e, s) {
   const R = formatReps(s),
     T = formatPair(s.s, s.sR) + ' s',
-    k = formatPair(s.kg || 0, s.kgR, e.t == 'wr' ? formatKg : signedKg);
+    k = formatPair(s.kg || 0, s.kgR, e.t == 'wr' || isBand(e) ? formatKg : signedKg);
   return {
     wr: () => `${k} × ${R}`,
     bw: () => (s.rT != null && !s.kg ? R : `${k} × ${R}`),

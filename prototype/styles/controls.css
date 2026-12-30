@@ -154,3 +154,21 @@ main > .seg {
   background: var(--ac);
   color: var(--onac);
 }
+/* Sorting above the exercise list: small and without a frame, on the right of the active filters */
+.sortrow {
+  gap: 8px;
+  margin: -6px 0 -12px;
+}
+.sortrow select {
+  min-height: 44px;
+  margin-left: auto;
+  background: transparent;
+  border: 0;
+  font-size: var(--f2);
+  color: var(--mut);
+  text-align: right;
+}
+.sortrow option {
+  background: var(--bg);
+  color: var(--ink);
+}

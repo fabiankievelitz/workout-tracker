@@ -1,6 +1,6 @@
 import { parseDate, formatDate, isoDate, formatNumber } from './format.js';
 import { state } from './store.js';
-import { bodyShare, exercise, hasLoad, sidesFactor } from './exercises.js';
+import { bodyShare, exercise, hasLoad, isBand, sidesFactor } from './exercises.js';
 import { convertSets, bestReps, workingSets, isPerSide } from './sets.js';
 
 /* Body weight on a day: last entry up to then, before the first entry the first one, without entries 0 */
@@ -51,7 +51,9 @@ export const METRICS = {
 export const metricsOf = e =>
   METRICS[e.t]
     .filter(([m]) => !(m == 'e1' && e.t == 'bw' && (e.part || e.id[0] == 'o')))
-    .map(x => (e.weit && x[0] == 'cm' ? ['cm', 'Weite', 'cm'] : x))
+    .map(x =>
+      e.weit && x[0] == 'cm' ? ['cm', 'Weite', 'cm'] : isBand(e) && x[0] == 'kg' ? ['kg', 'Gewicht', 'kg'] : x,
+    )
     .concat(e.halt ? [['th', 'Haltezeit je Satz', 's']] : []);
 export const valueOfSet = (e, s, m, d) =>
   m == 'th'

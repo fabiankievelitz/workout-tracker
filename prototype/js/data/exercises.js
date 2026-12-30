@@ -1116,6 +1116,7 @@ EXTRA(
   1,
   { part: 1 },
   [
+    'Beidarmig das Band zwischen den Händen halten, einarmig auf Ellbogenhöhe festbinden und im Menü ⋮ „Je Seite getrennt“ wählen',
     'Ellbogen 90 Grad gebeugt am Körper',
     'Hände nach außen drehen, Schultern bleiben unten',
     'Langsam zurückführen, das Band bleibt gespannt',
@@ -1162,7 +1163,7 @@ EXTRA(
   2,
   {},
   [
-    'Kettlebell am Griff vor der Brust halten, leicht beginnen',
+    'Kettlebell am Griff vor der Brust halten, die Kugel zeigt immer nach oben, leicht beginnen',
     'Eng um den Kopf führen, der Kopf bleibt still',
     'Rippen unten halten, kein Hohlkreuz',
     'Richtung abwechseln',

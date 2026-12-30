@@ -110,22 +110,3 @@ nav button,
 .tabs + .db {
   padding-top: 16px;
 }
-/* Sorting in the filter dialog: one line without a frame, it is rarely needed */
-.sortrow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 16px;
-  font-size: var(--f2);
-  color: var(--mut);
-}
-.sortrow select {
-  min-height: 48px;
-  background: transparent;
-  border: 0;
-  text-align: right;
-}
-.sortrow option {
-  background: var(--bg);
-  color: var(--ink);
-}
