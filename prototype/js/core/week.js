@@ -155,12 +155,15 @@ const MUSCLE_WEIGHT = Object.fromEntries(
     return x.m.map(m => [m, v / x.m.length]);
   }),
 );
-const shares = e =>
+/* All muscles of an exercise with their shares */
+const allShares = e =>
   [
     [e.P, SHARES.p],
     [e.Q, SHARES.q],
     [e.T, SHARES.t],
-  ].flatMap(([l, f]) => (l || []).filter(m => MUSCLE_WEIGHT[m]).map(m => [m, f]));
+  ].flatMap(([l, f]) => (l || []).map(m => [m, f]));
+/* Only those that matter for the week, without small and mostly holding ones */
+const shares = e => allShares(e).filter(([m]) => MUSCLE_WEIGHT[m]);
 /* Size of an exercise: how much muscle works, each with its share. Many and large muscles make it high, so a squat is far above a curl */
 export const exerciseSize = e => shares(e).reduce((a, [m, f]) => a + f * MUSCLE_WEIGHT[m], 0);
 /* Similarity of two exercises from 0 to 1: how far the same muscles work with the same shares */
@@ -193,8 +196,8 @@ export function tiredMuscles(past, items = []) {
   items.forEach((i, n) => add([i], TIRED_EXERCISES[Math.min(items.length - 1 - n, 2)]));
   return t;
 }
-/* 1 = rested. The most tired muscle limits the exercise, assisting ones only with their share */
-export const freshness = (e, tired) => Math.min(1, ...shares(e).map(([m, f]) => 1 - f * (tired[m] || 0)));
+/* 1 = rested. The most tired muscle limits the exercise, small ones too, assisting ones only with their share */
+export const freshness = (e, tired) => Math.min(1, ...allShares(e).map(([m, f]) => 1 - f * (tired[m] || 0)));
 /* Recommendations while adding to a workout. past = sets of the week, items = exercises of this workout, allowed = limits the choice.
  Score = what of the exercise is still open this week / size ^ late. late grows with the sets of this workout: at the start large exercises win,
  toward the end small ones that fill a gap. The exercise you do most counts three times, the others in proportion. Tired muscles lower the score, less than half recovered it is left out.

@@ -124,6 +124,11 @@ test('recommends the usual exercise instead of a similar one', () => {
   assert.ok(ids.includes(twin.id) && !ids.includes(first.id));
   store.state.hist = before;
 });
+test('no exercise is recommended again the day after three hard sets', () => {
+  const d = daysAgo(1), set3 = e => [1, 2, 3].map(() => (e.t == 'iso' ? { k: 'a', kg: 0, s: 40 } : set(20, 8)));
+  const again = allExercises().filter(e => e.P?.length && ['wr', 'bw', 'iso'].includes(e.t) && e.g != 'Mobilität' && freshness(e, tiredMuscles([{ e: e.id, sets: set3(e), d }])) >= 0.5);
+  assert.deepEqual(again.map(e => e.n), []);
+});
 test('recommends own exercises only if they are in use', () => {
   const { own, hist } = store.state, d = new Date(Date.now() - 10 * 864e5).toISOString().slice(0, 10), top = recommend([], [])[0];
   store.state.own = [{ ...top, id: 'o77', n: 'Mine' }];
