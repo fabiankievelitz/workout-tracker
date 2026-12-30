@@ -184,6 +184,7 @@ async function test() {
   await tap('#dlg .db .li[data-a^="info:"]');
   await js(`(window.behind = 0, new MutationObserver(() => { const b = document.querySelector('.below .db'); if (b) behind = b.scrollTop; }).observe(document.querySelector('#dlg'), { attributes: true }))`);
   await drag(headY, 400, 500);
+  await until(() => js(`document.querySelector('#dt').textContent == 'Bankdrücken'`)); // on a slow computer the upper dialog is still sliding out
   const scrolled = await js(`document.querySelector('#dlg .db').scrollTop`);
   check('The dialog below is visible while dragging and keeps its position', await opened() && await js(`document.querySelector('#dt').textContent`) == 'Bankdrücken' && scrolled > 0 && await js('behind') == scrolled && !await js(`!!document.querySelector('.below')`), scrolled + ' px');
   await back();
