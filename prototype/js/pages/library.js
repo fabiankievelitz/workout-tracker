@@ -2,7 +2,7 @@ import { PAGES } from '../ui/registry.js';
 import { KINDS } from '../data/labels.js';
 import { GROUPS, MUSCLE_TREE } from '../data/muscles.js';
 import { GEAR, GEAR_NAMES } from '../data/equipment.js';
-import { EN, LOCALE } from '../core/language.js';
+import { EN, LOCALE, groupName } from '../core/language.js';
 import { parseDate, escapeHtml, formatDate, workoutCount } from '../core/format.js';
 import { MAX_NAME } from '../core/limits.js';
 import { state, save } from '../core/store.js';
@@ -180,7 +180,7 @@ export function libraryList(sel) {
       .map(({ e, n, k, z }, i) => {
         const l = lastSession(e.id),
           on = view.picked.has(e.id) && view.stack.at(-1)?.swap == null;
-        return `${(s || view.filters.mus || so != 'passt') && (i == 0 || k != r[i - 1].k) ? `<h2 style="margin:${i ? 28 : 14}px 0 4px">${t[k]}</h2>` : ''}<div class="li">${thumbButton(e)}<button class="grow" data-a="${sel ? 'tog' : 'info'}:${e.id}" ${sel ? `aria-pressed="${on}"` : ''}><b>${z ? highlight(EN ? EN.t(e.n) : e.n, z.r) : escapeHtml(e.n)}</b><br><span class="sm mut">${z?.x.length ? z.x.map(y => highlight(...y)).join(' · ') + ' · ' : ''}<span>${so == 'anz' && n ? workoutCount(n) + ', ' : ''}${l ? `zuletzt ${formatSet(e, l.sets.filter(s => s.k == 'a')[0])}, ${formatDate(l.d, { day: 'numeric', month: 'short' })}` : e.g}</span></span></button>${sel ? (on ? `<span style="color:var(--ac)">${CHECK_ICON}</span>` : '') + button('info:' + e.id, 'Info', 'txt') : ''}</div>`;
+        return `${(s || view.filters.mus || so != 'passt') && (i == 0 || k != r[i - 1].k) ? `<h2 style="margin:${i ? 28 : 14}px 0 4px">${t[k]}</h2>` : ''}<div class="li">${thumbButton(e)}<button class="grow" data-a="${sel ? 'tog' : 'info'}:${e.id}" ${sel ? `aria-pressed="${on}"` : ''}><b>${z ? highlight(EN ? EN.t(e.n) : e.n, z.r) : escapeHtml(e.n)}</b><br><span class="sm mut">${z?.x.length ? z.x.map(y => highlight(...y)).join(' · ') + ' · ' : ''}<span>${so == 'anz' && n ? workoutCount(n) + ', ' : ''}${l ? `zuletzt ${formatSet(e, l.sets.filter(s => s.k == 'a')[0])}, ${formatDate(l.d, { day: 'numeric', month: 'short' })}` : groupName(e.g)}</span></span></button>${sel ? (on ? `<span style="color:var(--ac)">${CHECK_ICON}</span>` : '') + button('info:' + e.id, 'Info', 'txt') : ''}</div>`;
       })
       .join('') +
     `<div style="padding:16px 0">${r.length ? '' : '<p class="mut" style="margin-bottom:10px">Nichts gefunden.</p>'}${button('new', s && !exact ? `„${escapeHtml(s)}“ anlegen` : 'Eigene Übung anlegen')}</div>`
@@ -193,7 +193,7 @@ export const muscleChips = () => {
       `<div class="chips${k ? ' fein' : ''}" data-roll="${k}" role="group" aria-label="${n}">${L.map(([m, l]) => button((k ? 'mf:' : 'grp:') + m, l, 'chip', `aria-pressed="${an(m)}"`)).join('')}</div>`;
   return (
     z(
-      GROUPS.map(g => [g, g]),
+      GROUPS.map(g => [g, groupName(g)]),
       'Muskelgruppe',
       0,
       g => g == view.group,

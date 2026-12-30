@@ -405,6 +405,10 @@ Zurück = Back
 Weiter = Next
 Kraft = Strength
 Art = Type
+App = App
+Namen der Übungen = Exercise names
+Namen der Muskeln = Muscle names
+Wie die App = Same as the app
 Meine Ziele = My goals
 Ziele ändern = Change goals
 Danach richtet sich, was dir beim Hinzufügen von Übungen empfohlen wird. = They decide what is recommended when you add exercises.
@@ -1219,5 +1223,10 @@ Muskelkarte: {} = Muscle map: {}
     });
     translateAll(document.body);
   }
-  return { ex, t, an };
+  /* Texts that stay as they are */
+  const keep = L => {
+    L.forEach(x => words.set(x, x));
+    memo.clear();
+  };
+  return { ex, t, an, keep };
 })();

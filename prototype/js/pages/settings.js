@@ -32,6 +32,16 @@ export const languageChoice = () =>
     ],
     settings.lang,
   );
+const nameLanguage = (k, l) =>
+  `<p class="sm mut" style="margin:14px 0 8px">${l}</p>${chipChoice(
+    `ein:${k}:`,
+    [
+      ['app', 'Wie die App'],
+      ['de', 'Deutsch'],
+      ['en', 'English'],
+    ],
+    settings[k],
+  )}`;
 export const themeChoice = () =>
   chipChoice(
     'ein:theme:',
@@ -76,7 +86,7 @@ Object.assign(DIALOGS, {
   opt: () => {
     return (
       dialogHead('Einstellungen') +
-      `<div class="db"><h2 style="margin-top:6px">Sprache</h2>${languageChoice()}
+      `<div class="db"><h2 style="margin-top:6px">Sprache</h2><p class="sm mut" style="margin-bottom:8px">App</p>${languageChoice()}${nameLanguage('langUe', 'Namen der Übungen')}${nameLanguage('langMu', 'Namen der Muskeln')}
  <h2>Gewicht</h2>${unitChoice()}
  <h2>Meine Ziele</h2><p class="sm mut" style="margin-bottom:10px">Danach richtet sich, was dir beim Hinzufügen von Übungen empfohlen wird.</p><p style="margin-bottom:10px">${goalText()}</p>${button('ziele', 'Ziele ändern', 'sec', 'style="width:100%"')}
  <h2>Meine Geräte</h2><p class="sm mut" style="margin-bottom:10px">Scheiben, Stangen, Kurzhanteln, Kettlebells, Medizinbälle und Bänder, die du hast.</p>${button('geraet', 'Gewichte auswählen', 'sec', 'style="width:100%"')}
@@ -162,7 +172,7 @@ Object.assign(ACTIONS, {
     if (settings[k] == v) return;
     settings[k] = v;
     save();
-    if (k == 'lang' || k == 'einheit') {
+    if (['lang', 'langUe', 'langMu', 'einheit'].includes(k)) {
       if (!view.setup)
         try {
           sessionStorage.setItem('opt', 1);

@@ -1,5 +1,6 @@
 import { BODY_SHARE, EXERCISES } from '../data/exercises.js';
 import { BANDS, GEAR } from '../data/equipment.js';
+import { HOLD_ENDING } from './language.js';
 import { state } from './store.js';
 
 export const allExercises = () => EXERCISES.concat(state.own);
@@ -12,7 +13,7 @@ export const exercise = id => {
   if (!HOLD_VARIANTS.has(b))
     HOLD_VARIANTS.set(
       b,
-      Object.assign(Object.create(b), { id, n: b.n + ' mit Halten', kurz: b.n, bild: b.bild || b.id, halt: true }),
+      Object.assign(Object.create(b), { id, n: b.n + HOLD_ENDING, kurz: b.n, bild: b.bild || b.id, halt: true }),
     );
   return HOLD_VARIANTS.get(b);
 };

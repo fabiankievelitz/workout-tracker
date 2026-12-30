@@ -2,6 +2,8 @@
 export const DEFAULT_SETTINGS = {
   bel: 'v',
   lang: 'auto',
+  langUe: 'app',
+  langMu: 'app',
   einheit: 'kg',
   theme: 'auto',
   pause: 180,
