@@ -2,6 +2,7 @@ import { state } from '../core/store.js';
 import { blocks, reorder } from '../core/workout.js';
 import { NATIVE_TIMER } from '../core/platform.js';
 import { ACTIONS } from './registry.js';
+import { hideBelow, showBelow } from './dialog-below.js';
 import { view } from './view.js';
 import { $, dialogEl, mainEl, glide, positions } from './dom.js';
 import { render } from './page.js';
@@ -152,6 +153,7 @@ dialogEl.addEventListener(
     const t = e.touches[0],
       r = dialogEl.getBoundingClientRect();
     if (sheet?.on) dialogEl.style.transition = dialogEl.style.transform = '';
+    if (sheet?.on) hideBelow();
     sheet =
       e.touches.length > 1 || view.setup || t.clientY < r.top || inViewer(e.target) || scrolled(e.target)
         ? null
@@ -171,6 +173,7 @@ dialogEl.addEventListener(
         return;
       }
       sheet.on = true;
+      showBelow();
       dialogEl.style.transition = 'none';
     }
     e.preventDefault();
@@ -192,15 +195,20 @@ const endSheet = e => {
     fast = s.v > 0.6 && e.timeStamp - s.at < 80;
   if (e.type != 'touchend' || s.d < (fast ? far / 2 : far)) {
     dialogEl.style.transform = '';
+    setTimeout(() => {
+      if (!sheet?.on) hideBelow();
+    }, 220);
     return;
   }
   if (view.stack.length > 1) {
-    /* Slides out, the dialog below it comes back up */
+    /* Slides out, then the dialog below takes the place of its copy without moving */
     dialogEl.style.transform = 'translateY(100%)';
     setTimeout(() => {
+      dialogEl.style.transition = 'none';
+      dialogEl.style.transform = '';
       ACTIONS.back();
       dialogEl.offsetHeight;
-      dialogEl.style.transform = '';
+      dialogEl.style.transition = '';
     }, 200);
   } else {
     dialogEl.style.transform = '';

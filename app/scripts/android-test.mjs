@@ -177,6 +177,15 @@ async function test() {
   check('Scrolled content scrolls instead of closing', inside > 0 && await opened() && await js(`document.querySelector('#dlg .db').scrollTop`) < inside);
   await drag(headY, 400, 500);
   check('Dragging the head closes the dialog', !await opened());
+  // An exercise opened from another dialog: that one is behind it during the drag and stays where it was
+  await tap('[data-a="info:bank"]');
+  await tap('#dlg button', 'Ausführung');
+  await tap('#dlg .db .li[data-a^="info:"]');
+  await js(`(window.behind = 0, new MutationObserver(() => { const b = document.querySelector('.below .db'); if (b) behind = b.scrollTop; }).observe(document.querySelector('#dlg'), { attributes: true }))`);
+  await drag(headY, 400, 500);
+  const scrolled = await js(`document.querySelector('#dlg .db').scrollTop`);
+  check('The dialog below is visible while dragging and keeps its position', await opened() && await js(`document.querySelector('#dt').textContent`) == 'Bankdrücken' && scrolled > 0 && await js('behind') == scrolled && !await js(`!!document.querySelector('.below')`), scrolled + ' px');
+  await back();
 
   // Workout
   await tap('nav button', 'Training');
