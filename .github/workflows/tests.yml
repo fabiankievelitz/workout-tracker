@@ -1,0 +1,66 @@
+# Tests that only run on pull requests. After the merge the code is the same, so the release does not repeat them
+name: Tests
+on: pull_request
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Web app
+    runs-on: windows-latest # web-test.mjs needs Edge on Windows
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: npm run test:core
+      - run: npm run web
+      - run: npm run web:test
+
+  menu:
+    name: Menus (${{ matrix.situations }})
+    runs-on: windows-latest # Edge, like web
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # Each runs the situations in menu-test.mjs whose name contains this text. A new situation has to match one of them.
+        # At most two each: with four browsers on one computer pages got stuck while loading
+        situations: [first start, no data, normal use, everything filled in, names, workout with, 'workout,', workout from, editing, long chains, damaged data]
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      # On the way to main every button on every screen, otherwise a selection
+      - run: node scripts/menu-test.mjs "${{ matrix.situations }}"
+        env:
+          JOBS: 2
+          ALL: ${{ github.base_ref == 'main' && '1' || '' }}
+          LIMIT: ${{ github.base_ref == 'main' && '300' || '40' }}
+          ROUNDS: ${{ github.base_ref == 'main' && '20' || '4' }}
+
+  menus:
+    name: Menus
+    needs: menu
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: '[ "${{ needs.menu.result }}" = success ]'

@@ -181,7 +181,7 @@ flowchart LR
 
 Changes that only touch the README, `docs/` or the workflows skip the release branch: pull request straight into `main`, no new version.
 
-Every pull request runs all tests. A merge from a release branch into `main` runs them again, publishes the web app and creates a release with APK, source code and update notes. The version number is the top heading in `CHANGELOG.md`; the app shows it with the notes in the settings under "About".
+Every pull request runs all tests. A merge from a release branch into `main` builds and tests the APK with the published key, publishes the web app and creates a release with APK, source code and update notes. The version number is the top heading in `CHANGELOG.md`; the app shows it with the notes in the settings under "About".
 
 ## Credits and licenses
 

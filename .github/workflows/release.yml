@@ -1,4 +1,4 @@
-# Publishes what reaches main, unless only docs or workflows changed: all tests first, then the web app on Cloudflare, then a release with APK and notes.
+# Publishes what reaches main, unless only docs or workflows changed: version, Android app and Android test first (the other tests ran in the pull request), then the web app on Cloudflare, then a release with APK and notes.
 # If something fails, nothing after it runs. Once fixed, the run can be restarted on GitHub
 name: Release
 on:
