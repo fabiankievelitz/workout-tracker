@@ -8,7 +8,7 @@ import { MAX_NAME } from '../core/limits.js';
 import { state, save } from '../core/store.js';
 import { allExercises, visibleExercises, isOwn, exercise, baseId, kindOf } from '../core/exercises.js';
 import { formatSet } from '../core/sets.js';
-import { lastSession } from '../core/stats.js';
+import { sessionsOf } from '../core/stats.js';
 import { effort, datedItems } from '../core/muscle-load.js';
 import { weekWorkouts, suggestExercises, recommend, tiredMuscles, freshness } from '../core/week.js';
 import { findPlan, planItems, findTemplate } from '../core/plans.js';
@@ -70,7 +70,7 @@ function byFit(L, sections) {
     R = [
       ...top,
       ...L.filter(x => !top.includes(x)).sort(
-        (a, b) => +!a.n - +!b.n || score(b) - score(a) || a.e.n.localeCompare(b.e.n, LOCALE),
+        (a, b) => +!a.d - +!b.d || score(b) - score(a) || a.e.n.localeCompare(b.e.n, LOCALE),
       ),
     ];
   return sections ? R.sort((a, b) => a.k - b.k) : R.map(x => ({ ...x, k: 0 }));
@@ -118,7 +118,7 @@ export function findExercises() {
   state.hist.forEach(h =>
     new Set(h.items.map(i => i.e)).forEach(id => {
       const w = (W[id] ??= { n: 0, d: '', f: 0 });
-      w.n++;
+      if (!h.lose) w.n++;
       if (h.d > w.d) w.d = h.d;
       w.f += Math.exp((+parseDate(h.d) - Date.now()) / 864e5 / 30);
     }),
@@ -178,7 +178,7 @@ export function libraryList(sel) {
     (s && r.length && !exact ? '<p class="mut" style="margin-top:14px">Kein genauer Treffer.</p>' : '') +
     r
       .map(({ e, n, k, z }, i) => {
-        const l = lastSession(e.id),
+        const l = sessionsOf(e.id).at(-1),
           on = view.picked.has(e.id) && view.stack.at(-1)?.swap == null;
         return `${(s || view.filters.mus || so != 'passt') && (i == 0 || k != r[i - 1].k) ? `<h2 style="margin:${i ? 28 : 14}px 0 4px">${t[k]}</h2>` : ''}<div class="li">${thumbButton(e)}<button class="grow" data-a="${sel ? 'tog' : 'info'}:${e.id}" ${sel ? `aria-pressed="${on}"` : ''}><b>${z ? highlight(EN ? EN.t(e.n) : e.n, z.r) : escapeHtml(e.n)}</b><br><span class="sm mut">${z?.x.length ? z.x.map(y => highlight(...y)).join(' · ') + ' · ' : ''}<span>${so == 'anz' && n ? workoutCount(n) + ', ' : ''}${l ? `zuletzt ${formatSet(e, l.sets.filter(s => s.k == 'a')[0])}, ${formatDate(l.d, { day: 'numeric', month: 'short' })}` : groupName(e.g)}</span></span></button>${sel ? (on ? `<span style="color:var(--ac)">${CHECK_ICON}</span>` : '') + button('info:' + e.id, 'Info', 'txt') : ''}</div>`;
       })
@@ -274,7 +274,7 @@ Object.assign(DIALOGS, {
   },
   pick: p =>
     dialogHead(p.swap != null ? 'Ersetzen durch' : 'Übung wählen') +
-    `<div class="db">${filterBar(true)}<div id="lib">${libraryList(true)}</div></div>${p.swap != null ? '' : `<div class="df">${button('addpick', view.picked.size ? `${view.picked.size} ${view.picked.size > 1 ? 'Übungen' : 'Übung'} hinzufügen` : 'Übungen antippen', 'pri', view.picked.size ? '' : 'disabled style="opacity:.5"')}</div>`}`,
+    `<div class="db">${filterBar(true)}<div id="lib">${libraryList(true)}</div></div>${p.swap != null || p.lose ? '' : `<div class="df">${button('addpick', view.picked.size ? `${view.picked.size} ${view.picked.size > 1 ? 'Übungen' : 'Übung'} hinzufügen` : 'Übungen antippen', 'pri', view.picked.size ? '' : 'disabled style="opacity:.5"')}</div>`}`,
 });
 Object.assign(ACTIONS, {
   filt: () => openDialog('filt'),
@@ -307,6 +307,7 @@ Object.assign(ACTIONS, {
     openDialog('pick');
   },
   tog: id => {
+    if (view.stack.at(-1)?.lose) return ACTIONS.satz(id);
     const z = view.stack.at(-1)?.swap;
     if (z != null) {
       closeDialogs();

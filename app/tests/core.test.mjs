@@ -240,3 +240,30 @@ test('editing an old workout keeps the weight of a stretch and leaves untouched 
   const run = { e: 'lauf', sets: [{ k: 'a', min: 30, km: 5 }] };
   assert.deepEqual(workout.editSets(workout.editItem(run)), run.sets);
 });
+test('single sets: one entry per day, taking back removes it, no starting point for the next workout', async () => {
+  const { addLoose, looseStart, looseText, looseToday, repeatLoose } = await core('loose'), { lastFor } = await core('stats');
+  const before = store.state.hist, n = before.length, last = lastFor(pullUp);
+  const first = addLoose('klimm', set(0, 8)), second = repeatLoose(0), press = addLoose('curl', { ...set(12, 10), kgR: 12, rR: 10 });
+  addLoose('klimm', set(5, 5));
+  assert.equal(store.state.hist.length, n + 1);
+  assert.deepEqual(looseToday().items.map(looseText), [['8, 8 Wdh.', '+5 kg × 5'], ['12 kg × 10 je Seite']]);
+  assert.deepEqual([looseStart(pullUp).kg, looseStart(pullUp).r], [5, 5]);
+  assert.deepEqual(lastFor(pullUp), last);
+  press.undo(); second.undo();
+  assert.deepEqual(looseToday().items.map(i => i.sets.length), [2]);
+  first.undo(); addLoose('klimm', set(0, 3)).undo();
+  assert.deepEqual(looseToday().items[0].sets, [set(5, 5)]);
+  store.state.hist = before;
+});
+test('single sets tire the muscles but are no workout, an export keeps them', async () => {
+  const { addLoose, looseToday } = await core('loose'), { timeRange, weekWorkouts, realWorkouts, weekEffort } = await core('week');
+  const before = store.state.hist, w = store.state.w;
+  store.state.hist = []; store.state.w = null;
+  for (let i = 0; i < 3; i++) addLoose('klimm', set(0, 8));
+  assert.deepEqual([weekWorkouts().length, realWorkouts(weekWorkouts()).length, timeRange(1, 0).n], [1, 0, 0]);
+  assert.ok(weekEffort().lat.p == 3 && freshness(pullUp, tiredMuscles([{ ...looseToday().items[0], d: daysAgo(0) }])) < 0.5);
+  const file = JSON.stringify(store.state), entry = looseToday();
+  store.state.hist = [];
+  assert.deepEqual(planRestore(file).neu, [entry]);
+  store.state.hist = before; store.state.w = w;
+});

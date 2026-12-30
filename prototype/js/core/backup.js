@@ -69,7 +69,7 @@ export function planRestore(text) {
         {
           id: h.id,
           d: h.d,
-          dur: z(h.dur) ? Math.max(1, Math.round(h.dur)) : 1,
+          ...(h.lose ? { lose: 1 } : { dur: z(h.dur) ? Math.max(1, Math.round(h.dur)) : 1 }),
           items: items.map(i => ({ e: i.e, sets: L(i.sets).map(s => toSet(E(i.e), s)) })),
           ...(Array.isArray(h.pl) && h.pl.length == 2 && h.pl.every(id) && { pl: h.pl.slice() }),
           ...(typeof h.note == 'string' && h.note.trim() && { note: h.note.trim().slice(0, MAX_NOTE) }),

@@ -38,6 +38,7 @@ import './pages/plans.js';
 import './pages/settings.js';
 import './pages/setup.js';
 import './pages/note.js';
+import './pages/loose.js';
 import { settings } from './core/settings.js';
 import { EN } from './core/language.js';
 import { isoDate, formatTime } from './core/format.js';

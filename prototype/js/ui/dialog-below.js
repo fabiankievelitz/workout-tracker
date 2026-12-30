@@ -19,6 +19,7 @@ const SHORT = [
   'vsave',
   'schb',
   'notiz',
+  'satz',
 ];
 export const dialogClass = s => (SHORT.includes(s.t) ? 'short' : '');
 /* Scroll positions of a dialog that another one covers: the content and the rows of chips */

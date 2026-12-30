@@ -30,6 +30,7 @@ const SITUATIONS = {
   'no data, English, large type, small phone': { lang: 'en', empty: true, large: true, width: 320 },
   'normal use': { lang: 'de' },
   'normal use, English, small phone': { lang: 'en', width: 320 },
+  'normal use with single sets today': { lang: 'de', tap: ['lose', 'tog:klimm', 'satzp:r:1', 'satzok', 'nochein:0', 'lose', 'tog:curl', 'satzok'] },
   'everything filled in': { lang: 'de', data: FULL },
   'everything filled in, English, large type': { lang: 'en', data: FULL, large: true },
   'German app, English names, pounds': { lang: 'de', data: FULL, set: { langUe: 'en', langMu: 'en', einheit: 'lb', split: 'ppl', ziel: 'kraft', fokus: ['brust', 'po'] } },

@@ -116,6 +116,10 @@ dialog .gb i {
   flex: none;
   color: var(--mut);
 }
+.vl .plus {
+  width: 56px;
+  font-size: var(--f5);
+}
 .zl {
   display: grid;
   grid-template-columns: 44px 1fr auto;

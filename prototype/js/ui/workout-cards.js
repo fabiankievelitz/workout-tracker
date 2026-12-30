@@ -37,7 +37,7 @@ export function workoutName(h) {
 }
 export const workoutFigures = h => {
   const v = Math.round(volumeOf(h.items, h.d));
-  return `<span class="kpi"><span><small>Dauer</small><b>${h.dur} <i>min</i></b></span>${v ? `<span><small>Volumen</small><b>${formatNumber(Math.round(fromKg(v)))} <i>${KG}</i></b></span>` : ''}<span><small>Sätze</small><b>${countSets(h)}</b></span></span>`;
+  return `<span class="kpi">${h.lose ? '' : `<span><small>Dauer</small><b>${h.dur} <i>min</i></b></span>`}${v ? `<span><small>Volumen</small><b>${formatNumber(Math.round(fromKg(v)))} <i>${KG}</i></b></span>` : ''}<span><small>Sätze</small><b>${countSets(h)}</b></span></span>`;
 };
 export const workoutCard = (h, p) => {
   return `<button class="card" data-a="wo:${h.id}"><span class="row" style="align-items:flex-start"><span class="grow"><span class="ct">${workoutName(h)}</span><span class="cd">${formatDate(h.d, { weekday: 'long', day: 'numeric', month: 'long' })}</span>${p ? `<span class="prb">${ICONS.cup}${recordCount(p)}</span>` : ''}</span><span class="mini">${bodyMap(heatFill(effort(datedItems(h))), '', '', true)}</span></span>${workoutFigures(h)}
@@ -59,7 +59,7 @@ export const setLine = (e, it, j) => {
   return `<div class="st ${s.k == 'w' ? 'w' : ''}"><span title="${setName(it, j)}">${s.k == 'a' ? setName(it, j).slice(5) : { w: 'A', d: 'D', p: 'RP' }[s.k]}</span><span>${formatSet(e, s)}</span><span class="sm mut">${s.k == 'w' ? 'Aufwärmen' : s.rir != null ? 'RIR ' + (s.rir == 4 ? '4+' : s.rir) : ''}</span></div>`;
 };
 export const workoutRow = (h, p) =>
-  `<button class="zl" data-a="wo:${h.id}"><span>${bodyMap(heatFill(effort(datedItems(h))), '', '', true)}</span><span><b>${workoutName(h)}</b><br><span class="sm mut"><span>${formatDate(h.d, { weekday: 'short', day: 'numeric', month: 'short' })}</span> · ${h.dur} min · <span>${setCount(countSets(h))}</span></span></span>${p ? `<span class="prb" role="img" aria-label="${recordCount(p)}">${ICONS.cup}${p}</span>` : '<span></span>'}</button>`;
+  `<button class="zl" data-a="wo:${h.id}"><span>${bodyMap(heatFill(effort(datedItems(h))), '', '', true)}</span><span><b>${workoutName(h)}</b><br><span class="sm mut"><span>${formatDate(h.d, { weekday: 'short', day: 'numeric', month: 'short' })}</span> · ${h.lose ? '' : h.dur + ' min · '}<span>${setCount(countSets(h))}</span></span></span>${p ? `<span class="prb" role="img" aria-label="${recordCount(p)}">${ICONS.cup}${p}</span>` : '<span></span>'}</button>`;
 /* Latest workouts, ten at first: short rows on the training page, cards in the history */
 export const workoutEntry = (h, p) => (view.tab == 'train' ? workoutRow : workoutCard)(h, p);
 export const moreButton = () =>

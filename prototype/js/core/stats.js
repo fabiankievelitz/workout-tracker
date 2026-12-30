@@ -82,10 +82,13 @@ export const sessionsOf = (id, H = state.hist) =>
       .filter(i => i.e == id && workingSets(i).length)
       .map(i => ({ d: h.d, sets: i.sets, id: h.id, i: h.items.indexOf(i) })),
   );
-/* When editing, only what came before this workout counts as "Previous". lastFor converts if exercise e is logged differently now than back then */
+/* Single sets without a workout do not count as last time. When editing, only what came before this workout counts as "Previous". lastFor converts if exercise e is logged differently now than back then */
 export const lastSession = id => {
   const n = state.w?.edit ? state.hist.findIndex(h => h.id == state.w.edit) : -1;
-  return sessionsOf(id, n < 0 ? state.hist : state.hist.slice(0, n)).at(-1);
+  return sessionsOf(
+    id,
+    (n < 0 ? state.hist : state.hist.slice(0, n)).filter(h => !h.lose),
+  ).at(-1);
 };
 export const lastFor = e => {
   const l = lastSession(e.id);
