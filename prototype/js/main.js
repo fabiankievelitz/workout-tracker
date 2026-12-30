@@ -227,10 +227,9 @@ setInterval(() => {
 render();
 EN?.an();
 try {
-  if (sessionStorage.getItem('opt')) {
-    sessionStorage.removeItem('opt');
-    openDialog('opt');
-  }
+  const open = sessionStorage.getItem('opt');
+  sessionStorage.removeItem('opt');
+  open?.split(',').forEach(t => openDialog(t));
 } catch {}
 addEventListener('DOMContentLoaded', () => {
   loadBody();

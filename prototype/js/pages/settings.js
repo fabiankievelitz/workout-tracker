@@ -33,7 +33,7 @@ export const languageChoice = () =>
     settings.lang,
   );
 const nameLanguage = (k, l) =>
-  `<p class="sm mut" style="margin:14px 0 8px">${l}</p>${chipChoice(
+  `<h2>${l}</h2>${chipChoice(
     `ein:${k}:`,
     [
       ['app', 'Wie die App'],
@@ -67,6 +67,9 @@ const names = o => Object.entries(o).map(([k, x]) => [k, x.n]);
 const goalText = () =>
   [goal().n, split().n, ...focusGroups().map(k => FOCUS_GROUPS[k][0])].map(x => `<span>${x}</span>`).join(' · ');
 Object.assign(DIALOGS, {
+  namen: () =>
+    dialogHead('Sprache der Namen') +
+    `<div class="db"><p class="sm mut">Zum Beispiel englische Namen in der deutschen App. Die Suche findet immer beide.</p>${nameLanguage('langUe', 'Übungen')}${nameLanguage('langMu', 'Muskeln')}</div>`,
   ziele: () =>
     dialogHead('Meine Ziele') +
     `<div class="db"><p class="sm mut">Die Ziele ändern nur, was beim Hinzufügen oben steht. Auswählen kannst du immer alles.</p>
@@ -86,7 +89,7 @@ Object.assign(DIALOGS, {
   opt: () => {
     return (
       dialogHead('Einstellungen') +
-      `<div class="db"><h2 style="margin-top:6px">Sprache</h2><p class="sm mut" style="margin-bottom:8px">App</p>${languageChoice()}${nameLanguage('langUe', 'Namen der Übungen')}${nameLanguage('langMu', 'Namen der Muskeln')}
+      `<div class="db"><h2 style="margin-top:6px">Sprache</h2>${languageChoice()}${button('namen', 'Namen von Übungen und Muskeln', 'txt', 'style="margin-top:6px;padding:0"')}
  <h2>Gewicht</h2>${unitChoice()}
  <h2>Meine Ziele</h2><p class="sm mut" style="margin-bottom:10px">Danach richtet sich, was dir beim Hinzufügen von Übungen empfohlen wird.</p><p style="margin-bottom:10px">${goalText()}</p>${button('ziele', 'Ziele ändern', 'sec', 'style="width:100%"')}
  <h2>Meine Geräte</h2><p class="sm mut" style="margin-bottom:10px">Scheiben, Stangen, Kurzhanteln, Kettlebells, Medizinbälle und Bänder, die du hast.</p>${button('geraet', 'Gewichte auswählen', 'sec', 'style="width:100%"')}
@@ -159,6 +162,7 @@ Object.assign(ACTIONS, {
     if (b > v) for (let x = v + (t || (LB ? 5 : 2)); x <= b && N.length < 100; x += t || (LB ? 5 : 2)) N.push(x);
     setGear(a, [...new Set(ownedWeights(a).concat(N))]);
   },
+  namen: () => openDialog('namen'),
   ziele: () => openDialog('ziele'),
   fokus: k => {
     const L = focusGroups();
@@ -167,7 +171,7 @@ Object.assign(ACTIONS, {
     redraw();
   },
   opt: () => openDialog('opt'),
-  /* The language is part of names and numbers, so the page reloads for it and opens the settings again */
+  /* The language is part of names and numbers, so the page reloads for it and opens the same dialogs again */
   ein: (k, v) => {
     if (settings[k] == v) return;
     settings[k] = v;
@@ -175,7 +179,7 @@ Object.assign(ACTIONS, {
     if (['lang', 'langUe', 'langMu', 'einheit'].includes(k)) {
       if (!view.setup)
         try {
-          sessionStorage.setItem('opt', 1);
+          sessionStorage.setItem('opt', view.stack.map(s => s.t).join());
         } catch {}
       location.reload();
       return;
