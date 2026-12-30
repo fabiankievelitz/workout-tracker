@@ -3,7 +3,7 @@ import { GEAR } from '../data/equipment.js';
 import { HARD_EXERCISES } from '../data/plans.js';
 import { daysAgo, parseDate, formatDate, clone } from './format.js';
 import { state } from './store.js';
-import { allExercises, exercise, hasLoad, baseId } from './exercises.js';
+import { allExercises, exercise, hasLoad, isOwn, baseId } from './exercises.js';
 import { BEST_DAYS, effort, datedItems, weightedSets } from './muscle-load.js';
 import { countSets } from './stats.js';
 import { doneItems } from './workout.js';
@@ -83,6 +83,8 @@ export const rangeLabel = x => {
     f = d => formatDate(d, { day: 'numeric', month: 'short', ...(j && { year: 'numeric' }) });
   return `${f(x.von)} bis ${f(x.bis)}`;
 };
+/* Only suggested if you already do them: hard exercises and own ones, which often double an existing one */
+const onlyIfDone = e => HARD_EXERCISES.has(e.id) || isOwn(e);
 /* Exercises by how much they fill the gaps in o, the best first. m() = the muscles it helps */
 function suggestions(o, except = []) {
   const W = new Set(state.hist.flatMap(h => h.items.map(i => baseId(i.e)))),
@@ -107,7 +109,7 @@ function suggestions(o, except = []) {
         e.P?.length &&
         !['Mobilität', 'Athletik', 'Cardio'].includes(e.g) &&
         !except.includes(e.id) &&
-        (W.has(e.id) || !HARD_EXERCISES.has(e.id)),
+        (W.has(e.id) || !onlyIfDone(e)),
     )
     .map(e => {
       let p = 0;
@@ -234,7 +236,7 @@ export function recommend(past, items, n = 8, allowed = () => true) {
       !used.has(e.id) &&
       allowed(e) &&
       (!parts || ['', ...parts].includes(bodyPart(e))) &&
-      (times[e.id] || !HARD_EXERCISES.has(e.id)),
+      (times[e.id] || !onlyIfDone(e)),
   );
   while (R.length < n) {
     const C = L.filter(e => !R.includes(e))

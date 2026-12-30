@@ -77,6 +77,10 @@ export function planRestore(text) {
       ];
     });
   const known = new Set(b.hist.map(h => h.id)),
+    inFile = new Set(W.map(h => h.id)),
+    newest = W.map(h => h.d)
+      .sort()
+      .at(-1),
     newWorkouts = [...new Map(W.filter(h => !known.has(h.id)).map(h => [h.id, h])).values()].sort(byDate),
     measured = k => {
       const { f, min, max } = MEASUREMENTS[k],
@@ -124,6 +128,8 @@ export function planRestore(text) {
       newWorkouts,
     ),
     neu: newWorkouts,
+    /* The file is a backup up to its newest workout, unless this device has older ones that are not in it */
+    until: newest && b.hist.every(h => h.d > newest || inFile.has(h.id)) ? newest : null,
     da: W.length - new Set(newWorkouts.map(h => h.id)).size,
     weg: dropped,
     own: own.filter(o => !da.has(o.id)),

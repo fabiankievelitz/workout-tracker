@@ -24,6 +24,15 @@ test('a complete export comes back unchanged', () => {
   const x = planRestore(JSON.stringify(full));
   for (const [k, v] of Object.entries({ neu: full.hist, own: full.own, bw: full.bw, gr: full.gr, pl: full.pl, vl: full.vl, akt: 'p1', rest: full.rest, uni: full.uni, weg: 0, da: 0 })) assert.deepEqual(x[k], v, k);
 });
+test('an export that was read counts as a backup up to its newest workout', () => {
+  const until = hist => { store.setState({ ...store.newState(), hist }); return planRestore(JSON.stringify(full)).until; };
+  const other = d => ({ id: 'w9', d, dur: 30, items: [{ e: 'bank', sets: [set(80, 8)] }] });
+  assert.equal(until([]), '2026-05-11');
+  assert.equal(until([full.hist[0], other('2026-05-20')]), '2026-05-11'); // newer ones are still open
+  assert.equal(until([other('2026-05-05')]), null); // in no export
+  store.setState(store.newState());
+  assert.equal(planRestore('{"hist":[]}').until, null);
+});
 test('reading the same export twice adds nothing', () => {
   store.setState({ ...store.newState(), ...structuredClone(full) });
   const x = planRestore(JSON.stringify(full));
