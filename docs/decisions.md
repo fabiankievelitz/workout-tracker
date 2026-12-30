@@ -31,7 +31,7 @@ Started on 2026-12-27 from a joint walkthrough. Background: [market-research.md]
 - Exercise picker: best fit first, search, filters, see [Week and plans](#week-and-plans) and [Image sequences, large view and filters](#image-sequences-large-view-and-filters)
 - Normal case: last values. A progression only when the data clearly supports it, then with a reason
 - Alternatives follow from the exercise group, low priority
-- Single sets spread over the day (0.4, 2026-12-31): "Einzelnen Satz eintragen" below the start button, pick an exercise, adjust the values of the last time, save. No timer, no finishing, no summary. From the first set on, the start page shows "Heute" with the sets per exercise instead of the link: + logs the last set once more, tapping the row edits
+- Single sets spread over the day (0.3.1, 2026-12-31): "Einzelnen Satz eintragen" below the start button, pick an exercise, adjust the values of the last time, save. No timer, no finishing, no summary. From the first set on, the start page shows "Heute" with the sets per exercise instead of the link: + logs the last set once more, tapping the row edits
   - All of a day are one entry in the history (`lose: 1`, no duration). It counts for muscles, recovery, suggestions and records. It does not count for the number of workouts, the averages per workout, the usual size of a workout, the day of a split and the values from last time, otherwise easy sets would become the starting point of the next workout
   - The first values are those of the last single set, otherwise of the last workout. While a workout is running, sets belong to it as before
   - Left out on purpose: reminders and daily goals
@@ -174,7 +174,7 @@ Implemented on 2026-12-29. The basis with studies, role models and before/after 
 ## Hold (iso) and push-ups on handles
 
 - Every exercise with reps also exists with a hold: ⋮ menu, "Hold (iso)", then 1 to 10 seconds or more. It means holding every rep at the hardest point
-- With a hold it has its own last values, history and records (plus "Hold time per set" = reps × seconds), because fewer reps would otherwise look like a setback. The exercise list shows every exercise once (0.4, 2026-12-31, previously a used hold was a second entry): adding it takes it with or without a hold like last time, ⋮ switches. Technically: id with the suffix `~h`, seconds as `h` on the set
+- With a hold it has its own last values, history and records (plus "Hold time per set" = reps × seconds), because fewer reps would otherwise look like a setback. The exercise list shows every exercise once (0.3.1, 2026-12-31, previously a used hold was a second entry): adding it takes it with or without a hold like last time, ⋮ switches. Technically: id with the suffix `~h`, seconds as `h` on the set
 - Not for Y-T-W, pure holds, jumps and cardio
 - "Push-up" is on the floor, the push-up on handles is an exercise of its own because you go deeper
 

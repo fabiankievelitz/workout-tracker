@@ -2,7 +2,7 @@
 
 The top section is the version of the current code. The number is written only here: the app, the APK and the release page read it from this file. One line per change, worded the way people notice it in the app, with the German line at the same position in [CHANGELOG.de.md](CHANGELOG.de.md).
 
-## 0.4
+## 0.3.1
 
 - Log single sets without starting a workout, for example pull-ups spread over the day. The start page lists them under "Today", + logs the same set again. They count for your muscles, recovery and records, but not as a workout
 - The exercise list shows every exercise once. An exercise with a hold is no longer a second entry, it comes the way you did it last time. Previous values and records with and without a hold stay apart

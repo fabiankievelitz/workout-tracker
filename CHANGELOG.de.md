@@ -2,7 +2,7 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für die App: dieselben Versionen, Zeile für Zeile.
 
-## 0.4
+## 0.3.1
 
 - Einzelne Sätze eintragen, ohne ein Workout zu starten, zum Beispiel Klimmzüge über den Tag verteilt. Die Startseite zeigt sie unter „Heute“, + trägt denselben Satz noch einmal ein. Sie zählen für Muskeln, Erholung und Rekorde, aber nicht als Workout
 - In der Übungsliste steht jede Übung nur noch einmal. Mit Halten ist kein zweiter Eintrag mehr, die Übung kommt so, wie du sie zuletzt gemacht hast. Letzte Werte und Rekorde mit und ohne Halten bleiben getrennt
