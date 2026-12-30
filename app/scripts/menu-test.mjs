@@ -133,12 +133,14 @@ const CRAWL = `window.__crawl=async(seconds,random,opt)=>{
  const done=new Set,choose=()=>{const g={};buttons().forEach(e=>(g[e.dataset.a.split(':')[0]]??=new Set).add(e.dataset.a));return Object.entries(g).flatMap(([k,S])=>{const L=[...S];if(L.length<4||/^(ein|tab|fokus|sort|art|hs|per|dtab|woche)$/.test(k))return L;const few=[L[0],L[L.length>>1],L.at(-1)],at=(view.stack.at(-1)?.t||view.tab)+!!store.state.w+' ';return opt.all?L.filter(a=>few.includes(a)||!done.has(at+a)&&done.add(at+a)):few})};
  if(opt.chains)return await (${CHAINS})({press,text,stack,settle,check,report,reset,view,store,settings,dlg,shown,errors,found,page});
  // Pull the open dialog down with a finger, starting at its title
- const pull=async d=>{const e=dlg.querySelector('#dt'),b=e.getBoundingClientRect(),x=b.left+20,y=b.top+10,fire=(t,Y)=>{const o=new Touch({identifier:1,target:e,clientX:x,clientY:Y});e.dispatchEvent(new TouchEvent(t,{bubbles:true,cancelable:true,touches:t=='touchend'?[]:[o],targetTouches:t=='touchend'?[]:[o],changedTouches:[o]}))};
-  fire('touchstart',y);for(let i=1;i<=4;i++){__tick(60);fire('touchmove',y+d*i/4);await new Promise(r=>__frame(r))}__tick(200);fire('touchend',y+d);await settle(500);await settle(500)};
+ const pull=async(d,moves=4)=>{const e=dlg.querySelector('#dt'),b=e.getBoundingClientRect(),x=b.left+20,y=b.top+10,fire=(t,Y)=>{const o=new Touch({identifier:1,target:e,clientX:x,clientY:Y});e.dispatchEvent(new TouchEvent(t,{bubbles:true,cancelable:true,touches:t=='touchend'?[]:[o],targetTouches:t=='touchend'?[]:[o],changedTouches:[o]}))};
+  fire('touchstart',y);for(let i=1;i<=moves;i++){__tick(60);fire('touchmove',y+(moves<4?20:d*i/4));await new Promise(r=>__frame(r))}__tick(200);fire('touchend',y+d);await settle(500);await settle(500)};
  const seen=new Set,known=new Set,queue=[{path:[],at:first}],used=new Set,dialogs=new Set;let taps=0,lost=0,left=0;await reset();check([]);
  while(queue.length&&real()<until){const {path,at}=queue.shift();await reset(at);const k=key();if(seen.has(k))continue;seen.add(k);
   if(view.stack.length){dialogs.add(view.stack.at(-1).t);
-   if(!view.setup&&dlg.querySelector('#dt')){const n=view.stack.length,was=text();await pull(40);if(view.stack.length!=n||text().replace(/\\d/g,'')!=was.replace(/\\d/g,''))report('a small pull changes '+stack(),path);await reset(at);await pull(innerHeight*.8);if(view.stack.length!=n-1)report('pulled '+stack()+' down: '+n+' levels before, '+view.stack.length+' after',path);check([...path,'pulled down']);await reset(at)}}
+   if(!view.setup&&dlg.querySelector('#dt')){const n=view.stack.length,was=text();await pull(40);if(view.stack.length!=n||text().replace(/\\d/g,'')!=was.replace(/\\d/g,''))report('a small pull changes '+stack(),path);await reset(at);await pull(innerHeight*.8);if(view.stack.length!=n-1)report('pulled '+stack()+' down: '+n+' levels before, '+view.stack.length+' after',path);
+    // On a slow phone the last movements are missing, only the place where the finger lifts is right
+    await reset(at);await pull(innerHeight*.8,1);if(view.stack.length!=n-1)report('pulled down with missing movements, did not close: '+stack(),path);check([...path,'pulled down']);await reset(at)}}
 
   for(const a of choose()){if(real()>until){left++;break}
    await reset(at);const before=text(),was=stack(),data=JSON.stringify(store.state);if(!await press(a)){lost++;continue}taps++;used.add(a.split(':')[0]);const P=[...path,a];check(P);const then=snap();
