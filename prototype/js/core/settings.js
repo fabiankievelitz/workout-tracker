@@ -9,6 +9,9 @@ export const DEFAULT_SETTINGS = {
   glocke: true,
   impuls: true,
   erinnern: true,
+  ziel: 'muskel',
+  split: 'ganz',
+  fokus: [],
 };
 export let settings = { ...DEFAULT_SETTINGS };
 try {

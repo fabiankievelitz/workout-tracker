@@ -1,5 +1,7 @@
 import { NOTES, VERSION } from '../data/release.js';
+import { FOCUS_GROUPS, GOALS, SPLITS } from '../data/goals.js';
 import { settings } from '../core/settings.js';
+import { focusGroups, goal, split } from '../core/goals.js';
 import { EN } from '../core/language.js';
 import { formatDate, escapeHtml, formatTime, workoutCount, formatNumber } from '../core/format.js';
 import { KG, LB } from '../core/units.js';
@@ -14,7 +16,7 @@ import { applyTheme } from '../ui/theme.js';
 import { offlineText, updateTip } from '../ui/offline.js';
 import { openDialog, renderDialog, closeDialogs } from '../ui/dialog.js';
 import { showToast } from '../ui/toast.js';
-import { render } from '../ui/page.js';
+import { redraw, render } from '../ui/page.js';
 import { setGear, gearChoice } from '../ui/number-pad.js';
 import { REST_CHOICES } from './workout.js';
 
@@ -51,12 +53,32 @@ export const unitChoice = () =>
   );
 export const restChoice = () =>
   `<label class="sm mut" for="ep">Pause, wenn für die Übung nichts eingestellt ist</label><select class="in" id="ep" data-ein="pause" style="margin:6px 0">${REST_CHOICES.map(p => `<option value="${p}" ${p == settings.pause ? 'selected' : ''}>${p ? formatTime(p) : 'Aus'}</option>`).join('')}</select><p class="sm mut">Halteübungen bleiben bei 1:00, Cardio ohne Pause.</p>${checkboxRow('glocke', 'Glocke am Ende der Pause')}${NATIVE_TIMER || navigator.vibrate ? checkboxRow('impuls', 'Vibration am Ende der Pause') : ''}`;
+const names = o => Object.entries(o).map(([k, x]) => [k, x.n]);
+const goalText = () =>
+  [goal().n, split().n, ...focusGroups().map(k => FOCUS_GROUPS[k][0])].map(x => `<span>${x}</span>`).join(' · ');
 Object.assign(DIALOGS, {
+  ziele: () =>
+    dialogHead('Meine Ziele') +
+    `<div class="db"><p class="sm mut">Die Ziele ändern nur, was beim Hinzufügen oben steht. Auswählen kannst du immer alles.</p>
+ <h2>Ziel</h2>${chipChoice('ein:ziel:', names(GOALS), settings.ziel)}<p class="sm mut" style="margin-top:8px">${
+   {
+     muskel: 'Große Übungen zuerst, danach kleine für Muskeln, die diese Woche noch fehlen.',
+     kraft: 'Bis zum Schluss große Übungen, und öfter die, die du immer machst.',
+     fit: 'Weniger Sätze je Muskel und Woche genügen, dafür kommen alle Muskeln dran.',
+   }[settings.ziel]
+ }</p>
+ <h2>Aufteilung</h2>${chipChoice('ein:split:', names(SPLITS), settings.split)}${split().days?.length > 1 ? '<p class="sm mut" style="margin-top:8px">Empfohlen wird der Teil, der am längsten her ist. Beginnst du mit einem anderen, richtet sich der Rest danach.</p>' : ''}
+ <h2>Schwerpunkte</h2><p class="sm mut" style="margin-bottom:10px">Diese Muskeln kommen öfter dran. Ohne Auswahl zählen alle gleich.</p><div class="chips wrapc">${Object.entries(
+   FOCUS_GROUPS,
+ )
+   .map(([k, [n]]) => button('fokus:' + k, n, 'chip', `aria-pressed="${focusGroups().includes(k)}"`))
+   .join('')}</div></div>`,
   opt: () => {
     return (
       dialogHead('Einstellungen') +
       `<div class="db"><h2 style="margin-top:6px">Sprache</h2>${languageChoice()}
  <h2>Gewicht</h2>${unitChoice()}
+ <h2>Meine Ziele</h2><p class="sm mut" style="margin-bottom:10px">Danach richtet sich, was dir beim Hinzufügen von Übungen empfohlen wird.</p><p style="margin-bottom:10px">${goalText()}</p>${button('ziele', 'Ziele ändern', 'sec', 'style="width:100%"')}
  <h2>Meine Geräte</h2><p class="sm mut" style="margin-bottom:10px">Scheiben, Stangen, Kurzhanteln, Kettlebells, Medizinbälle und Bänder, die du hast.</p>${button('geraet', 'Gewichte auswählen', 'sec', 'style="width:100%"')}
  <h2>Aussehen</h2>${themeChoice()}
  <h2>Pause</h2>${restChoice()}
@@ -126,6 +148,13 @@ Object.assign(ACTIONS, {
     }
     if (b > v) for (let x = v + (t || (LB ? 5 : 2)); x <= b && N.length < 100; x += t || (LB ? 5 : 2)) N.push(x);
     setGear(a, [...new Set(ownedWeights(a).concat(N))]);
+  },
+  ziele: () => openDialog('ziele'),
+  fokus: k => {
+    const L = focusGroups();
+    settings.fokus = L.includes(k) ? L.filter(x => x != k) : L.concat(k);
+    save();
+    redraw();
   },
   opt: () => openDialog('opt'),
   /* The language is part of names and numbers, so the page reloads for it and opens the settings again */

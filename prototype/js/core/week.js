@@ -7,6 +7,7 @@ import { allExercises, exercise, hasLoad, baseId } from './exercises.js';
 import { BEST_DAYS, effort, datedItems, weightedSets } from './muscle-load.js';
 import { countSets } from './stats.js';
 import { doneItems } from './workout.js';
+import { bodyPart, focusSets, focusTest, focusWeight, goal, todaysParts } from './goals.js';
 
 /* state.pl = plans {id, n name, w workouts per week, t:[{id, n, items:[{e exercise, n sets}]}]}. state.vl = templates, single workouts in the same form as in a plan. findPlan('vl') wraps them so that editing and starting work the same for both. state.akt = plan on the training page.
  Workouts from a plan remember pl:[plan, workout], which tells what is next.
@@ -91,11 +92,13 @@ function suggestions(o, except = []) {
         .filter(e => W.has(e.id))
         .flatMap(gearOf),
     ),
+    inFocus = focusTest(),
     c = {},
     z = {};
   for (const m in o) c[m] = weightedSets(o[m]);
   WEEK_MUSCLES.forEach(x => x.m.forEach(m => (z[m] = 1 / x.m.length)));
-  const gap = m => (z[m] ? z[m] * Math.max(0, 1 - (c[m] || 0) / WEEK_SHORT) : 0);
+  const gap = m =>
+    z[m] ? focusWeight(inFocus(m)) * z[m] * Math.max(0, 1 - (c[m] || 0) / focusSets(WEEK_SHORT, inFocus(m))) : 0;
   return allExercises()
     .filter(
       e =>
@@ -113,7 +116,7 @@ function suggestions(o, except = []) {
         [e.Q, SHARES.q],
         [e.T, SHARES.t],
       ].forEach(([l, f]) => (l || []).forEach(m => (p += f * gap(m))));
-      p -= 0.3 * e.P.filter(m => c[m] > WEEK_FULL).length;
+      p -= 0.3 * e.P.filter(m => c[m] > focusSets(WEEK_FULL, inFocus(m))).length;
       p *= (W.has(e.id) ? 1.3 : 1) * (gearOf(e).some(k => G.has(k)) ? 1.15 : 1);
       return {
         e,
@@ -192,11 +195,18 @@ export function tiredMuscles(past, items = []) {
 export const freshness = (e, tired) => Math.min(1, ...shares(e).map(([m, f]) => 1 - f * (tired[m] || 0)));
 /* Recommendations while adding to a workout. past = sets of the week, items = exercises of this workout, allowed = limits the choice.
  Score = what of the exercise is still open this week / size ^ late. late grows with the sets of this workout: at the start large exercises win,
- toward the end small ones that fill a gap. The exercise you do most counts three times, the others in proportion. Tired muscles lower the score, less than half recovered it is left out. */
+ toward the end small ones that fill a gap. The exercise you do most counts three times, the others in proportion. Tired muscles lower the score, less than half recovered it is left out.
+ The goal in the settings changes the numbers, muscles in focus count more, and a split leaves only the parts whose turn it is (goals.js) */
 export function recommend(past, items, n = 8, allowed = () => true) {
-  const o = effort([...past, ...items]),
+  const G = goal(),
+    inFocus = focusTest(),
+    parts = todaysParts(items),
+    o = effort([...past, ...items]),
     open = Object.fromEntries(
-      Object.keys(MUSCLE_WEIGHT).map(m => [m, Math.max(0, 1 - (o[m] ? weightedSets(o[m]) : 0) / WEEK_FULL)]),
+      Object.keys(MUSCLE_WEIGHT).map(m => [
+        m,
+        Math.max(0, 1 - (o[m] ? weightedSets(o[m]) : 0) / focusSets(G.sets, inFocus(m))),
+      ]),
     ),
     close = e => shares(e).forEach(([m, f]) => (open[m] *= 1 - f)),
     used = new Set(items.map(i => baseId(i.e))),
@@ -207,7 +217,7 @@ export function recommend(past, items, n = 8, allowed = () => true) {
       .map(countSets)
       .sort((a, b) => a - b),
     done = items.reduce((a, i) => a + i.sets.filter(s => s.k != 'w').length, 0) / (usual[usual.length >> 1] || 15),
-    late = 1.5 * Math.min(1, done),
+    late = G.small[0] + (G.small[1] - G.small[0]) * Math.min(1, done),
     tired = tiredMuscles(past, items),
     R = [];
   state.hist.forEach(h => {
@@ -223,20 +233,21 @@ export function recommend(past, items, n = 8, allowed = () => true) {
       !['Mobilität', 'Athletik', 'Cardio'].includes(e.g) &&
       !used.has(e.id) &&
       allowed(e) &&
+      (!parts || ['', ...parts].includes(bodyPart(e))) &&
       (times[e.id] || !HARD_EXERCISES.has(e.id)),
   );
   while (R.length < n) {
     const C = L.filter(e => !R.includes(e))
       .map(e => {
         const size = exerciseSize(e),
-          gain = shares(e).reduce((a, [m, f]) => a + f * MUSCLE_WEIGHT[m] * open[m], 0),
+          gain = shares(e).reduce((a, [m, f]) => a + f * MUSCLE_WEIGHT[m] * focusWeight(inFocus(m)) * open[m], 0),
           often = times[e.id] || 0,
           fresh = freshness(e, tired);
         return {
           e,
           often: often * fresh,
           fits: fresh >= 0.5 && gain > 0.2 * size,
-          p: fresh * (gain / size ** late) * (1 + (2 * often) / most),
+          p: fresh * (gain / size ** late) * (1 + (G.often * often) / most),
         };
       })
       .filter(x => x.fits)

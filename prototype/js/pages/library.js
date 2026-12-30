@@ -12,6 +12,7 @@ import { lastSession } from '../core/stats.js';
 import { effort, datedItems } from '../core/muscle-load.js';
 import { weekWorkouts, suggestExercises, recommend, tiredMuscles, freshness } from '../core/week.js';
 import { findPlan, planItems, findTemplate } from '../core/plans.js';
+import { hasGoals } from '../core/goals.js';
 import { addItem, firstSets } from '../core/workout.js';
 import { foldText, matchExercise } from '../core/search.js';
 import { ACTIONS, DIALOGS } from '../ui/registry.js';
@@ -49,7 +50,9 @@ function bestPicks(ids) {
   const p = selection(),
     week = () => weekWorkouts().flatMap(datedItems);
   if (!p.tag)
-    return state.hist.length || state.w.items.length ? recommend(week(), state.w.items, 8, e => ids.has(e.id)) : [];
+    return state.hist.length || state.w.items.length || hasGoals()
+      ? recommend(week(), state.w.items, 8, e => ids.has(e.id))
+      : [];
   const vl = p.tag[0] == 'vl',
     o = effort(vl ? week().concat(planItems({ w: 1, t: [findTemplate(...p.tag)] })) : planItems(findPlan(p.tag[0]))),
     da = vl ? findTemplate(...p.tag).items : findPlan(p.tag[0]).t.flatMap(t => t.items),

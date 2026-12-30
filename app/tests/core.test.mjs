@@ -156,6 +156,29 @@ test('an exercise is in one progression only, all push-ups refer to each other',
   assert.equal(pushUps.length, 10);
   assert.ok(VARIANTS.some(v => pushUps.every(id => v.includes(id))));
 });
+test('goals: strength keeps to large exercises, a focus moves up, a split leaves only its part', async () => {
+  const { bodyPart, todaysParts } = await core('goals'), before = store.state.hist, size = L => L.reduce((a, x) => a + exerciseSize(x), 0) / L.length;
+  const I = L => L.map(e => ({ e, sets: Array(4).fill(set(80, 8)) })), late = I(['bank', 'rudern']);
+  assert.deepEqual(['bank', 'klimm', 'knie', 'kreuz', 'crunch', 'seit', 'facepull'].filter(id => exercise(id)).map(id => bodyPart(exercise(id))).slice(0, 6), ['push', 'pull', 'legs', 'legs', '', 'push']);
+  store.state.hist = [];
+  const muscle = recommend([], late, 5);
+  settings.ziel = 'kraft';
+  assert.ok(size(recommend([], late, 5)) > 1.2 * size(muscle));
+  settings.ziel = 'muskel';
+  const arms = L => L.findIndex(x => ['curl', 'hammer', 'lhcurl', 'triz', 'trizseil', 'scott', 'skull'].includes(x.id) || x.g == 'Arme');
+  const plain = arms(recommend([], late, 12)); settings.fokus = ['arme'];
+  const focused = arms(recommend([], late, 12)); settings.fokus = [];
+  assert.ok(focused >= 0 && (plain < 0 || focused <= plain));
+  settings.split = 'unter';
+  assert.ok(recommend([], []).every(x => ['legs', ''].includes(bodyPart(x))));
+  settings.split = 'ppl';
+  const day = n => new Date(Date.now() - n * 864e5).toLocaleDateString('sv');
+  store.state.hist = [['klimm', 9], ['bank', 6], ['knie', 4]].map(([e, n]) => ({ id: e, d: day(n), dur: 1, items: I([e]) }));
+  assert.deepEqual(todaysParts([]), ['pull']); // longest ago
+  assert.deepEqual(todaysParts(I(['bank'])), ['push']); // the workout decides
+  settings.split = 'ganz'; store.state.hist = before;
+  assert.equal(todaysParts([]), null);
+});
 test('stretches: only the time, start with one set, no sets for the muscle', async () => {
   const { kindOf, isStretch } = await core('exercises'), { fields, formatSet } = await core('sets');
   const stretch = exercise('brustd'), hang = exercise('hang');
