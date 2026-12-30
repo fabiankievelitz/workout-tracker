@@ -1,4 +1,4 @@
-// Starts a muted, headless Edge with an empty profile and controls its page. Used by web-test.mjs and compare.mjs.
+// Starts a muted, headless Edge with an empty profile and controls its page. Used by all tests in the browser, compare.mjs and readme-images.mjs.
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

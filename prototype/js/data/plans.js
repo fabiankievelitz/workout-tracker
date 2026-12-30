@@ -1,5 +1,4 @@
-/* Exercises that train the most of what is missing in o. After each chosen one three sets of it are counted, so that the next one covers something else.
- Known exercises and available equipment first, hard body weight exercises only if you already do them */
+/* Hard exercises, only suggested if you already do them */
 export const HARD_EXERCISES = new Set(
   'hspu pike pikehoch pistol nordic dipring liegering toesbar copen sissy abwheel ruderring kniehang beinheb hollowrock rdl1 obcurl zottman kneiau slraussen fersezug superman scappush punch wallslide halo ytw'.split(
     ' ',

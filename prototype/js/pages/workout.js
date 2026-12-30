@@ -429,7 +429,6 @@ Object.assign(ACTIONS, {
     tidy();
     render();
   },
-  /* In the running workout the app remembers the choice for next time. Suggested weights are converted, typed and completed ones stay. When editing, the choice only applies to this entry, and all numbers stay */
   /* The numbers mean something else, so the new field starts at 0 */
   climb: (i, f) => {
     const it = state.w.items[i];
@@ -444,6 +443,7 @@ Object.assign(ACTIONS, {
     render();
     renderDialog();
   },
+  /* In the running workout the app remembers the choice for next time. Suggested weights are converted, typed and completed ones stay. When editing, the choice only applies to this entry, and all numbers stay */
   uni: (i, x) => {
     const it = state.w.items[i],
       e = exercise(it.e),
