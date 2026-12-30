@@ -193,6 +193,8 @@ const endSheet = e => {
   const s = sheet;
   sheet = null;
   if (!s?.on) return;
+  /* On a slow device the last movements can be missing, so where the finger lifts counts */
+  s.d = Math.max(0, e.changedTouches[0].clientY - s.y);
   dialogEl.style.transition = '';
   /* A third of the height, at least 120 px. A quick flick needs half of that, so that a small pull never closes by accident */
   const far = Math.max(120, dialogEl.offsetHeight / 3),
