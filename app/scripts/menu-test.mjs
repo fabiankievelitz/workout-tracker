@@ -1,5 +1,5 @@
 // Opens every menu and dialog in many situations, presses every button there and checks the app after every tap.
-// Usage: node scripts/menu-test.mjs [situation, default all]. LIMIT = seconds per situation, ROUNDS = random walks, ALL=1 = every button instead of three of a kind. Exits with code 1 if something is wrong.
+// Usage: node scripts/menu-test.mjs [situation, default all]. LIMIT = seconds per situation, ROUNDS = random walks, SLOW = 4: four times slower, like GitHub, ALL=1 = every button instead of three of a kind. Exits with code 1 if something is wrong.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
@@ -172,6 +172,7 @@ async function run(name, s) {
     const set = JSON.stringify({ bel: 'v', lang: s.lang, einheit: 'kg', theme: 'light', pause: 180, wach: true, glocke: true, impuls: true, erinnern: true, ...(!s.setup && { fertig: true }), ...s.set });
     const data = s.damaged ? `localStorage['wt-proto-1']='{"hist": broken'` : s.setup ? '' : `${s.empty ? `localStorage['wt-proto-1']='{"hist":[],"own":[],"bw":[],"gr":[],"pl":[],"vl":[],"rest":{},"w":null}'` : sample};{const s=JSON.parse(localStorage['wt-proto-1']);s.pl??=[];s.vl??=[];s.own??=[];${s.data || ''}s.set=${set};localStorage['wt-proto-1']=JSON.stringify(s)}`;
     const large = s.large ? `addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent=':root{--f1:19.5px!important;--f2:21px!important;--f3:24px!important;--f4:27px!important;--f5:33px!important;--f6:42px!important}';document.head.append(s)});` : '';
+    if (process.env.SLOW) await cdp('Emulation.setCPUThrottlingRate', { rate: +process.env.SLOW });
     await cdp('Page.addScriptToEvaluateOnNewDocument', { source: FREEZE + WALK + ';' + CRAWL + ';' + large + `if(!sessionStorage.ready){sessionStorage.ready=1;${data}}` });
     await cdp('Page.navigate', { url: `http://127.0.0.1:${server.address().port}/` });
     if (!await until(`document.readyState=='complete'&&!!document.querySelector('#main')?.children.length`, 15000)) return { found: [{ what: 'the app does not start', path: [], times: 1 }] };
@@ -183,9 +184,9 @@ async function run(name, s) {
       const menu = a.includes('einheit') ? 'anzeige' : 'sprache', state = `(()=>{const s=JSON.parse(localStorage['wt-proto-1']);return JSON.stringify([s.hist.length,s.own,s.pl,s.vl,s.w?.items.length,s.w?.edit])})()`;
       const tap = a => js(`import(new URL('js/ui/registry.js',location.href)).then(({ACTIONS})=>{const[k,...r]=${JSON.stringify(a)}.split(':');ACTIONS[k](...r);__tick(60);return 1})`).catch(() => 0);
       await js(`import(new URL('js/ui/dialog.js',location.href)).then(d=>{d.closeDialogs();return 1})`);
-      await tap('opt'); await tap(menu); const before = await js(state); await js('window.__old=1'); await tap(a);
-      const same = !await until(`!window.__old&&document.readyState=='complete'&&document.querySelector('#main')?.children.length>0`, 4000);
-      if (same) { if (!await js(`document.querySelector('#dlg [data-a="${a}"]')?.getAttribute('aria-pressed')=='true'`)) r.found.push({ what: 'the page does not reload after ' + a, path: ['opt', menu, a], times: 1 }); continue; }
+      await tap('opt'); await tap(menu); const before = await js(state); if (await js(`document.querySelector('#dlg [data-a="${a}"]')?.getAttribute('aria-pressed')=='true'`)) continue; // already chosen
+      await js('window.__old=1'); await tap(a);
+      if (!await until(`!window.__old&&document.readyState=='complete'&&document.querySelector('#main')?.children.length>0`, 30000)) { r.found.push({ what: 'the page does not reload after ' + a, path: ['opt', menu, a], times: 1 }); break; }
       const now = await js(`import(new URL('js/ui/view.js',location.href)).then(m=>m.view.stack.map(s=>s.t).join())`);
       if (now != 'opt,' + menu) r.found.push({ what: `after ${a.split(':')[1]} the menus "${now}" are open instead of "opt,${menu}"`, path: ['opt', menu, a], times: 1 });
       if (await js(state) != before) r.found.push({ what: 'data changed by ' + a, path: ['opt', menu, a], times: 1 });

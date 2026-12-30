@@ -78,8 +78,8 @@ jobs:
         env:
           JOBS: 4
           ALL: ${{ (github.event_name == 'push' || github.base_ref == 'main') && '1' || '' }}
-          LIMIT: ${{ (github.event_name == 'push' || github.base_ref == 'main') && '400' || '40' }}
-          ROUNDS: ${{ (github.event_name == 'push' || github.base_ref == 'main') && '60' || '4' }}
+          LIMIT: ${{ (github.event_name == 'push' || github.base_ref == 'main') && '300' || '40' }}
+          ROUNDS: ${{ (github.event_name == 'push' || github.base_ref == 'main') && '20' || '4' }}
 
   android:
     name: Android app

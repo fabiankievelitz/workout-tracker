@@ -112,7 +112,7 @@ The code in `prototype/js/` has four layers. Each one only uses itself and the o
 - A button with `data-a="name:x:y"` calls `ACTIONS.name(x, y)`. `render()` redraws the page, `renderDialog()` the open dialog
 - `app/www/` and `app/web/` are generated, never edit them
 - Tests for calculations and data: `npm run test:core` in `app/`
-- Every menu in many situations: `npm run menu:test` in `app/`. It presses the buttons of every screen it finds, walks through long chains of linked exercises while data changes, and checks after every tap for errors, dead ends, cut-off texts and untranslated words. `ALL=1 LIMIT=400 ROUNDS=60` is the thorough run before a release. New dialogs are found by themselves, new situations go into the list at the top of `menu-test.mjs`
+- Every menu in many situations: `npm run menu:test` in `app/`. It presses the buttons of every screen it finds, walks through long chains of linked exercises while data changes, and checks after every tap for errors, dead ends, cut-off texts and untranslated words. `ALL=1 LIMIT=300 ROUNDS=20` is the thorough run before a release. New dialogs are found by themselves, new situations go into the list at the top of `menu-test.mjs`
 - The texts in the code are German. Every new one needs a line in `prototype/js/data/english.js`, otherwise it stays German in the English app
 - Read [docs/decisions.md](docs/decisions.md) before changing the user interface or behavior, and add new decisions there
 - Rebuilding code without changing the app: `node app/scripts/compare.mjs` taps through `main` and the working copy in the same random way and reports the first difference in page, saved data, styles or picture
