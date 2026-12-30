@@ -201,9 +201,8 @@ export const muscleChips = () => {
   );
 };
 export const filterBar = () => {
-  const L = Object.entries(view.filters).filter(x => x[1] && x[0] != 'mus'),
-    so = currentSort() != defaultSort();
-  return `<div class="row"><input class="in grow" id="q" type="search" maxlength="${MAX_NAME}" placeholder="Übung suchen" aria-label="Übung suchen" value="${escapeHtml(view.query)}">${button('filt', 'Filter' + (L.length ? ` (${L.length})` : ''), 'sec')}</div><div style="margin:6px 0">${muscleChips()}</div>${L.length || so ? `<div class="row wrap" style="gap:8px">${L.map(([k, v]) => button(`fs:${k}:${v}`, FILTER_NAMES[k](v) + ' ✕', 'chip', `aria-pressed="true" aria-label="Filter ${FILTER_NAMES[k](v)} entfernen"`)).join('')}${so ? button('filt', 'Sortiert: ' + sortNames().find(x => x[0] == currentSort())[1], 'txt') : ''}</div>` : ''}`;
+  const L = Object.entries(view.filters).filter(x => x[1] && x[0] != 'mus');
+  return `<div class="row"><input class="in grow" id="q" type="search" maxlength="${MAX_NAME}" placeholder="Übung suchen" aria-label="Übung suchen" value="${escapeHtml(view.query)}">${button('filt', 'Filter' + (L.length ? ` (${L.length})` : ''), 'sec')}</div><div style="margin:6px 0">${muscleChips()}</div>${L.length ? `<div class="row wrap" style="gap:8px">${L.map(([k, v]) => button(`fs:${k}:${v}`, FILTER_NAMES[k](v) + ' ✕', 'chip', `aria-pressed="true" aria-label="Filter ${FILTER_NAMES[k](v)} entfernen"`)).join('')}</div>` : ''}`;
 };
 export const libraryPage = () =>
   `${pageHead('Übungen', 'style="margin-bottom:14px"')}${filterBar()}<div id="lib">${libraryList()}</div>`;
@@ -228,6 +227,12 @@ export function keepScroll() {
         })();
     });
 }
+/* The sorting chosen in the filter dialog. The dialog itself stays as it is, the list behind it follows */
+export function setSort(v) {
+  state[sortKey()] = v;
+  save();
+  if (view.tab == 'lib') render();
+}
 export function refreshFilter() {
   if (view.tab == 'lib') render();
   if (!view.stack.length) return;
@@ -239,8 +244,12 @@ Object.assign(DIALOGS, {
   filt: () => {
     const n = findExercises().length;
     return (
-      dialogHead('Filtern und sortieren') +
-      `<div class="db"><span class="lab">Sortieren</span>${chipChoice('fs:sort:', sortNames(), currentSort())}<span class="lab">Gerät</span>${chipChoice('fs:ger:', Object.entries(GEAR_NAMES), view.filters.ger)}<span class="lab">Trainiert</span>${chipChoice('fs:wo:', DONE_FILTERS, view.filters.wo)}</div><div class="df">${button('back', n == 1 ? '1 Übung zeigen' : n + ' Übungen zeigen', 'pri')}${button('fs0', 'Zurücksetzen', 'txt', 'style="width:100%;margin-top:6px"')}</div>`
+      dialogHead('Filter') +
+      `<div class="db"><span class="lab">Gerät</span>${chipChoice('fs:ger:', Object.entries(GEAR_NAMES), view.filters.ger)}<span class="lab">Trainiert</span>${chipChoice('fs:wo:', DONE_FILTERS, view.filters.wo)}<label class="sortrow">Sortieren<select data-sort>${sortNames()
+        .map(([k, l]) => `<option value="${k}" ${k == currentSort() ? 'selected' : ''}>${l}</option>`)
+        .join(
+          '',
+        )}</select></label></div><div class="df">${button('back', n == 1 ? '1 Übung zeigen' : n + ' Übungen zeigen', 'pri')}${button('fs0', 'Zurücksetzen', 'txt', 'style="width:100%;margin-top:6px"')}</div>`
     );
   },
   pick: p =>
@@ -250,10 +259,7 @@ Object.assign(DIALOGS, {
 Object.assign(ACTIONS, {
   filt: () => openDialog('filt'),
   fs: (k, v) => {
-    if (k == 'sort') {
-      state[sortKey()] = v;
-      save();
-    } else view.filters[k] = view.filters[k] == v ? '' : v;
+    view.filters[k] = view.filters[k] == v ? '' : v;
     refreshFilter();
   },
   fs0: () => {

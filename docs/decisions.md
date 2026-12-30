@@ -216,7 +216,7 @@ Decided and **implemented** on 2026-12-28 (branch `ablaufbilder`), checked in th
   - A different movement (pistol squat) is an exercise of its own and can be tapped
   - For muscles trained mainly with weights, the next step is a harder way of doing the same exercise (lower slowly, pause). It uses an existing image
   - When to move on is stated for each of the 225 exercises, even without steps of its own. Reps come from the target range of the exercise
-- Filter exercises by equipment and by whether they were trained before, in addition to search and group. Sorting: "Best fit" (only when adding to a workout, plan or template, default there), "Often lately" (default everywhere else, called "Mine first" until 0.2, which did not say what it does), "Most recent", "Not done in a while", "Most frequent", name. The sorting is stored, filters apply until the next selection. Custom exercises can have equipment
+- Filter exercises by equipment and by whether they were trained before, in addition to search and group. Sorting: "Best fit" (only when adding to a workout, plan or template, default there), "Often lately" (default everywhere else, called "Mine first" until 0.2, which did not say what it does), "Most recent", "Not done in a while", "Most frequent", name. The sorting is one quiet row at the bottom of the filter dialog (2026-12-30). Rejected as too intrusive: six chips at the top of it and a line "Sorted: ..." above the list. The sorting is stored, filters apply until the next selection. Custom exercises can have equipment
 
 ## Week and plans
 

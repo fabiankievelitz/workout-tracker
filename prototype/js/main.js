@@ -60,7 +60,7 @@ import { pressKey } from './ui/number-pad.js';
 import { checkAlarm } from './ui/rest-alarm.js';
 import { restTick } from './ui/rest-bar.js';
 import { keepAwake } from './ui/screen-on.js';
-import { libraryList } from './pages/library.js';
+import { libraryList, setSort } from './pages/library.js';
 import { findDuplicate } from './pages/own-exercise.js';
 import { refreshImport } from './pages/import.js';
 
@@ -124,6 +124,7 @@ document.addEventListener('change', async e => {
     } else if (o) x.value = o.n;
     return;
   }
+  if (x.dataset.sort != null) return setSort(x.value);
   if (x.dataset.ein) {
     settings[x.dataset.ein] = x.type == 'checkbox' ? x.checked : +x.value;
     save();
