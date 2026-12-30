@@ -2,6 +2,10 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für die App: dieselben Versionen, Zeile für Zeile.
 
+## 0.4
+
+- Scheibenrechner: Das Gewicht lässt sich dort jetzt mit Minus und Plus ändern. Er braucht weniger Platz auf dem Bildschirm, und deine Stangen und Scheiben bearbeitest du in den Einstellungen, einen Tipp entfernt
+
 ## 0.3
 
 - Neue Installationen starten in der Sprache des Handys. Namen von Übungen und Muskeln können eine eigene Sprache haben, zum Beispiel englische Namen in der deutschen App

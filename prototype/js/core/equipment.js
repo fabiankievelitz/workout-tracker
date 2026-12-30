@@ -119,3 +119,10 @@ export function platesFor(target, bar, P) {
   while (o <= max && n[o] >= 1e9) o++;
   return { unter: g(u), ueber: o <= max ? g(o) : null };
 }
+/* One step st up (> 0) or down to a weight the plates allow, null if there is none. From a weight that does not work out it goes to the nearest one that does */
+export function nextPlateLoad(v, st, bar, P) {
+  const now = platesFor(v, bar, P),
+    x = now.L ? platesFor(v + st, bar, P) : now;
+  if (x.L) return v + st;
+  return st > 0 ? x.ueber : (x.unter ?? (v > bar ? bar : null));
+}

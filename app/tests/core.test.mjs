@@ -12,7 +12,7 @@ fill({
 });
 const { exercise } = await core('exercises'), store = await core('store'), { state, save, onSave } = store;
 const { oneRepMax, volumeOfSet, records } = await core('stats'), workout = await core('workout');
-const { platesFor } = await core('equipment'), { planImport } = await core('strong-import');
+const { platesFor, nextPlateLoad } = await core('equipment'), { planImport } = await core('strong-import');
 const { planRestore, backupReminder } = await core('backup'), { matchExercise } = await core('search'), { effort } = await core('muscle-load');
 const { recommend, suggestExercises, exerciseSize, similarity, tiredMuscles, freshness } = await core('week'), { allExercises } = await core('exercises');
 const { settings } = await core('settings'), { daysAgo } = await core('format');
@@ -42,6 +42,10 @@ test('plates: fewest per side, otherwise the nearest possible weights', () => {
   const plates = [25, 20, 15, 10, 5, 2.5, 1.25];
   assert.deepEqual(platesFor(100, 20, plates), { L: [25, 15] });
   assert.deepEqual(platesFor(101, 20, plates), { unter: 100, ueber: 102.5 });
+  const next = (v, st, P = plates) => nextPlateLoad(v, st, 20, P);
+  assert.deepEqual([next(100, 2.5), next(100, -2.5), next(101, 2.5), next(101, -2.5)], [102.5, 97.5, 102.5, 100]);
+  assert.deepEqual([next(100, 2.5, [20, 10, 5]), next(100, -2.5, [20, 10, 5])], [110, 90]);
+  assert.deepEqual([next(21, -2.5), next(20, -2.5), next(15, 2.5), next(20, 2.5, [])], [20, null, 20, null]);
 });
 test('muscles: main 1 set, assisting and stabilizing apart', () => {
   const o = effort([{ e: 'bank', d: '2026-05-01', sets: [set(80, 8, { rir: 1 })] }]);

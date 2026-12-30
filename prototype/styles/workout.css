@@ -384,3 +384,16 @@ button.pv {
 .pad button:active {
   filter: brightness(0.9);
 }
+
+/* Plate view: the weight between minus and plus */
+.plates .row {
+  justify-content: space-between;
+}
+.plates .row > .sec {
+  width: 56px;
+  font-size: var(--f5);
+}
+.plates .each {
+  text-align: center;
+  font-size: var(--f3);
+}

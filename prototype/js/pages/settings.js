@@ -17,9 +17,29 @@ import { offlineText, updateTip } from '../ui/offline.js';
 import { openDialog, renderDialog, closeDialogs } from '../ui/dialog.js';
 import { showToast } from '../ui/toast.js';
 import { redraw, render } from '../ui/page.js';
-import { setGear, gearChoice } from '../ui/number-pad.js';
 import { REST_CHOICES } from './workout.js';
 
+/* Selection of a list. Dumbbells can be entered as a series, from, to, step */
+const gearChoice = a => {
+  const L = ownedWeights(a),
+    A = GEAR_KINDS[a],
+    f = (id, t) =>
+      `<input class="in" id="g${id}" inputmode="decimal" autocomplete="off" placeholder="${t}" aria-label="${A.n}: ${t}" style="min-width:0${a == 'kh' ? ';padding:0 8px' : ''}">`;
+  return `<div class="chips wrapc">${[...new Set(A.std.concat(L))]
+    .sort((x, y) => (A.ab ? y - x : x - y))
+    .map(p => button(`gt:${a}:${p}`, formatNumber(p), 'chip', `aria-pressed="${L.includes(p)}"`))
+    .join(
+      '',
+    )}</div><div class="row" style="gap:8px;margin-top:4px">${a == 'kh' ? f(a, 'von') + f('bis', 'bis') + f('st', 'Schritt') : f(a, 'Andere in ' + KG)}${button('gadd:' + a, 'Hinzufügen', 'sec')}</div>`;
+};
+const setGear = (a, n) => {
+  settings[a + KG] = n;
+  save();
+  if (!view.stack.length) return;
+  const y = dialogEl.querySelector('.db').scrollTop;
+  renderDialog();
+  dialogEl.querySelector('.db').scrollTop = y;
+};
 export const checkboxRow = (k, l) =>
   `<label class="row" style="min-height:48px"><input type="checkbox" data-ein="${k}" ${settings[k] ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--ac)">${l}</label>`;
 const LANGUAGES = [
