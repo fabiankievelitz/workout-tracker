@@ -178,29 +178,39 @@ const SIMILAR = 0.8;
  After hard sets strength is mostly back after 48 hours, in the squat after up to 72 (https://pubmed.ncbi.nlm.nih.gov/28965198, https://pubmed.ncbi.nlm.nih.gov/30779596) */
 const TIRED_SETS = 3;
 const TIRED_DAYS = [1, 0.8, 0.4];
+/* Small and mostly holding muscles recover faster here. Our own assumption: studies on arms and legs do not show it (docs/decisions.md) */
+const TIRED_DAYS_SMALL = [1, 0.6, 0.2];
 /* The same within the workout, so that muscles alternate: what is left right after an exercise, after one other and after two or more others */
 const TIRED_EXERCISES = [1, 0.7, 0.5];
 /* past = sets of the last days, items = exercises of this workout in their order */
 export function tiredMuscles(past, items = []) {
   const t = {},
-    add = (I, left) => {
+    add = (I, left, small = left) => {
       const o = effort(I);
-      for (const m in o) t[m] = Math.min(1, (t[m] || 0) + left * Math.min(1, weightedSets(o[m]) / TIRED_SETS));
+      for (const m in o)
+        t[m] = Math.min(
+          1,
+          (t[m] || 0) + (MUSCLE_WEIGHT[m] ? left : small) * Math.min(1, weightedSets(o[m]) / TIRED_SETS),
+        );
     };
   TIRED_DAYS.forEach((left, n) =>
     add(
       past.filter(i => i.d == daysAgo(n)),
       left,
+      TIRED_DAYS_SMALL[n],
     ),
   );
   items.forEach((i, n) => add([i], TIRED_EXERCISES[Math.min(items.length - 1 - n, 2)]));
   return t;
 }
 /* 1 = rested. The most tired muscle limits the exercise, small ones too, assisting ones only with their share */
-export const freshness = (e, tired) => Math.min(1, ...allShares(e).map(([m, f]) => 1 - f * (tired[m] || 0)));
+const rested = (S, tired) => Math.min(1, ...S.map(([m, f]) => 1 - f * (tired[m] || 0)));
+export const freshness = (e, tired) => rested(allShares(e), tired);
+/* Too tired to be recommended. Small muscles rule an exercise out later, before that they only lower its score */
+const tooTired = (e, tired) => rested(shares(e), tired) < 0.5 || freshness(e, tired) < 0.3;
 /* Recommendations while adding to a workout. past = sets of the week, items = exercises of this workout, allowed = limits the choice.
  Score = what of the exercise is still open this week / size ^ late. late grows with the sets of this workout: at the start large exercises win,
- toward the end small ones that fill a gap. The exercise you do most counts three times, the others in proportion. Tired muscles lower the score, less than half recovered it is left out.
+ toward the end small ones that fill a gap. The exercise you do most counts three times, the others in proportion. Tired muscles lower the score, less than half recovered it is left out (small muscles: less than 30 %).
  The goal in the settings changes the numbers, muscles in focus count more, and a split leaves only the parts whose turn it is (goals.js) */
 export function recommend(past, items, n = 8, allowed = () => true) {
   const G = goal(),
@@ -250,16 +260,17 @@ export function recommend(past, items, n = 8, allowed = () => true) {
           fresh = freshness(e, tired);
         return {
           e,
+          held: fresh < rested(shares(e), tired),
           often: often * fresh,
-          fits: fresh >= 0.5 && gain > 0.2 * size,
+          fits: !tooTired(e, tired) && gain > 0.2 * size,
           p: fresh * (gain / size ** late) * (1 + (G.often * often) / most),
         };
       })
       .filter(x => x.fits)
       .sort((a, b) => b.p - a.p);
     if (!C.length) break;
-    /* The best one stands for its kind: if you do a similar exercise more often, that one is suggested */
-    const best = C.filter(x => x == C[0] || similarity(x.e, C[0].e) >= SIMILAR).sort(
+    /* The best one stands for its kind: if you do a similar exercise more often, that one is suggested, unless a tired small muscle holds it back (held) */
+    const best = C.filter(x => x == C[0] || (!x.held && similarity(x.e, C[0].e) >= SIMILAR)).sort(
       (a, b) => b.often - a.often || b.p - a.p,
     )[0].e;
     R.push(best);
