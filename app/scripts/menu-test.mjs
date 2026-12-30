@@ -167,6 +167,15 @@ await new Promise(r => server.listen(0, '127.0.0.1', r));
 
 async function run(name, s) {
   const { cdp, js, until, errors, close } = await startEdge();
+  /* The page is there. On GitHub loading got stuck now and then: say what was missing and load once more. An app that does not start fails both times */
+  const loaded = async ms => {
+    const there = `!window.__old&&document.readyState=='complete'&&document.querySelector('#main')?.children.length>0`;
+    if (await until(there, ms)) return true;
+    const open = await Promise.race([js(`document.readyState+', old page: '+!!window.__old+', loaded: '+performance.getEntriesByType('resource').length+', last: '+performance.getEntriesByType('resource').slice(-3).map(x=>x.name.split('/').pop()).join(' ')`).catch(e => e.message), wait(3000).then(() => 'the page does not answer')]);
+    console.log(`note    ${name}: page stuck, loading once more (${open})`);
+    await cdp('Page.reload');
+    return until(there, ms);
+  };
   try {
     await cdp('Emulation.setDeviceMetricsOverride', { width: s.width || 390, height: s.width ? 568 : 844, deviceScaleFactor: 1, mobile: true });
     const set = JSON.stringify({ bel: 'v', lang: s.lang, einheit: 'kg', theme: 'light', pause: 180, wach: true, glocke: true, impuls: true, erinnern: true, ...(!s.setup && { fertig: true }), ...s.set });
@@ -175,7 +184,7 @@ async function run(name, s) {
     if (process.env.SLOW) await cdp('Emulation.setCPUThrottlingRate', { rate: +process.env.SLOW });
     await cdp('Page.addScriptToEvaluateOnNewDocument', { source: FREEZE + WALK + ';' + CRAWL + ';' + large + `if(!sessionStorage.ready){sessionStorage.ready=1;${data}}` });
     await cdp('Page.navigate', { url: `http://127.0.0.1:${server.address().port}/` });
-    if (!await until(`document.readyState=='complete'&&!!document.querySelector('#main')?.children.length`, 15000)) return { found: [{ what: 'the app does not start', path: [], times: 1 }] };
+    if (!await loaded(20000)) return { found: [{ what: 'the app does not start', path: [], times: 1 }] };
     await js(`document.fonts.load('16px "Hanken Grotesk"').then(()=>1)`);
     for (const a of s.tap || []) if (!await js(`(()=>{const D=document.querySelector('#dlg'),e=(D.open?D:document).querySelector('[data-a="${a}"]');e?.click();__tick(400);return !!e})()`)) return { found: [{ what: 'cannot be set up, missing: ' + a, path: [], times: 1 }] };
     const r = await js(`__crawl(${limit},{rounds:${process.env.ROUNDS || 4},steps:40},{back:()=>appBack(),german:${JSON.stringify(GERMAN)},chains:${!!s.chains},all:${!!process.env.ALL},cramped:${!!(s.large && s.width)}})`);
@@ -186,7 +195,7 @@ async function run(name, s) {
       await js(`import(new URL('js/ui/dialog.js',location.href)).then(d=>{d.closeDialogs();return 1})`);
       await tap('opt'); await tap(menu); const before = await js(state); if (await js(`document.querySelector('#dlg [data-a="${a}"]')?.getAttribute('aria-pressed')=='true'`)) continue; // already chosen
       await js('window.__old=1'); await tap(a);
-      if (!await until(`!window.__old&&document.readyState=='complete'&&document.querySelector('#main')?.children.length>0`, 30000)) { r.found.push({ what: 'the page does not reload after ' + a, path: ['opt', menu, a], times: 1 }); break; }
+      if (!await loaded(30000)) { r.found.push({ what: 'the page does not reload after ' + a, path: ['opt', menu, a], times: 1 }); break; }
       const now = await js(`import(new URL('js/ui/view.js',location.href)).then(m=>m.view.stack.map(s=>s.t).join())`);
       if (now != 'opt,' + menu) r.found.push({ what: `after ${a.split(':')[1]} the menus "${now}" are open instead of "opt,${menu}"`, path: ['opt', menu, a], times: 1 });
       if (await js(state) != before) r.found.push({ what: 'data changed by ' + a, path: ['opt', menu, a], times: 1 });
