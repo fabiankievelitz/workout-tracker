@@ -7,6 +7,7 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für die App: dieselben Versio
 - Neue Installationen starten in der Sprache des Handys. Namen von Übungen und Muskeln können eine eigene Sprache haben, zum Beispiel englische Namen in der deutschen App
 - Beim Hinzufügen steht oben, was am besten passt: nach deiner Woche, deinen Gewohnheiten und deiner Erholung
 - Ziele in den Einstellungen steuern die Empfehlungen: Muskelaufbau, Kraft oder fit bleiben, Aufteilung und Schwerpunkte
+- Die Einstellungen sind eine kurze Liste mit Untermenüs
 - Filter nach Muskelgruppe und nach Kraft, Dehnen, Cardio oder Sprüngen. Die Sortierung steht jetzt direkt über der Liste
 - Dehnübungen fragen nur nach der Zeit und zählen nicht mehr als Trainingssätze
 - Cardio zeigt dein Tempo und nimmt Höhenmeter, Steigung oder Stufe auf

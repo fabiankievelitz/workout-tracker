@@ -141,9 +141,10 @@ async function test() {
   check('History opens', await title() == 'Verlauf');
   await tap('[data-a="opt"]');
   check('Settings show the version', await js(`document.querySelector('#dlg').innerText.includes('Version ${versions()[0][0]}')`));
+  await tap('[data-a="ueber"]');
   await tap('[data-a="liz"]');
   check('Licenses open', await until(() => js(`document.querySelector('#dlg').textContent.includes('SIL OPEN FONT LICENSE')`)));
-  await back(); await back();
+  await back(); await back(); await back();
   check('Back button closes dialogs', !await visible('dialog[open]'));
   await tap('nav button', 'Übungen');
   await tap('.sortc > button');

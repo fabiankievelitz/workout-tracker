@@ -55,7 +55,7 @@ A plan says which workout is next, regardless of the weekday. A template is a si
 ### Bring your history from Strong
 
 1. In Strong: Settings, export data
-2. Here: settings (slider icon at the top right), "Choose Strong file"
+2. Here: settings (slider icon at the top right), "Data", "Choose Strong file"
 3. Answer the open questions, check the mapping, save. Nothing is dropped silently, and importing the same file again skips what is already there
 
 <picture><img src="docs/images/import.webp" alt="Import button in the settings, open questions, recognized exercises"></picture>

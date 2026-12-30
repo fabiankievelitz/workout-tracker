@@ -7,6 +7,7 @@ The top section is the version of the current code. The number is written only h
 - New installations start in the language of the phone. Exercise and muscle names can have their own language, for example English names in the German app
 - Adding an exercise shows the best fit first, based on your week, your habits and your recovery
 - Goals in the settings steer the recommendations: muscle, strength or fitness, your split and muscle groups to focus on
+- The settings are a short list that opens submenus
 - Filter by muscle group and by strength, stretching, cardio or jumps. Sorting is now right above the list
 - Stretches only ask for the time and no longer count as training sets
 - Cardio shows your speed and takes meters climbed, incline or level
