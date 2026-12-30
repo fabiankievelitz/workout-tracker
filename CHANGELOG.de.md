@@ -5,7 +5,8 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für die App: dieselben Versio
 ## 0.3
 
 - Neue Installationen starten in der Sprache des Handys: Deutsch auf deutschen Handys, sonst Englisch. Wenn du die App schon benutzt, bleibt deine Sprache
-- Beim Hinzufügen einer Übung steht in einer einzigen Liste oben, was am besten passt: erst große Übungen, gegen Ende des Workouts kleine für Lücken in deiner Woche. Dabei zählt, was du oft machst und was sich noch erholen muss, auch innerhalb des Workouts
+- Beim Hinzufügen einer Übung steht in einer einzigen Liste oben, was am besten passt: erst große Übungen, gegen Ende des Workouts kleine für Lücken in deiner Woche. Dabei zählt, was du oft machst und was sich noch erholen muss, auch innerhalb des Workouts. Die neue Sortierung „Passt am besten“ macht das auch bei einer Muskelgruppe oder einem Filter
+- Die Sortierung „Meine zuerst“ heißt jetzt „In letzter Zeit oft“. Die Auswahl beim Hinzufügen und die Seite Übungen merken sich ihre Sortierung getrennt
 
 ## 0.2
 

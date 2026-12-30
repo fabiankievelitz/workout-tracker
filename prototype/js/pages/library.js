@@ -25,7 +25,7 @@ import { swapEx } from './workout.js';
 import { refreshPlan } from './plans.js';
 
 export const SORT_NAMES = [
-  ['oft', 'Meine zuerst'],
+  ['oft', 'In letzter Zeit oft'],
   ['neu', 'Zuletzt gemacht'],
   ['lang', 'Lange nicht gemacht'],
   ['anz', 'Am häufigsten'],
@@ -36,32 +36,40 @@ export const DONE_FILTERS = [
   ['nein', 'Noch nie'],
   ['own', 'Eigene Übungen'],
 ];
-/* What fits best in the selection, at the top of the list without a heading of its own: in a workout by the last 7 days and recovery, in a plan or template what it lacks */
-export function bestPicks() {
-  const p = view.stack.at(-1);
-  if (!p || p.swap != null || (!p.tag && (!state.w || state.w.edit))) return [];
-  const week = () => weekWorkouts().flatMap(datedItems);
-  if (!p.tag) return state.hist.length || state.w.items.length ? recommend(week(), state.w.items) : [];
+/* The open selection for a running workout, a plan or a template. Only there something can fit, not when replacing or in an old workout */
+const selection = () => view.stack.find(p => p.t == 'pick' && p.swap == null && (p.tag || (state.w && !state.w.edit)));
+/* The selection has its own stored sorting (sortP), so that the page Exercises can be sorted differently */
+const sortKey = () => (selection() ? 'sortP' : 'sort');
+const defaultSort = () => (selection() ? 'passt' : 'oft');
+const currentSort = () => state[sortKey()] || defaultSort();
+const sortNames = () => (selection() ? [['passt', 'Passt am besten'], ...SORT_NAMES] : SORT_NAMES);
+/* What fits best among the exercises with these ids: in a workout by the last 7 days and recovery, in a plan or template what it lacks */
+function bestPicks(ids) {
+  const p = selection(),
+    week = () => weekWorkouts().flatMap(datedItems);
+  if (!p.tag)
+    return state.hist.length || state.w.items.length ? recommend(week(), state.w.items, 8, e => ids.has(e.id)) : [];
   const vl = p.tag[0] == 'vl',
     o = effort(vl ? week().concat(planItems({ w: 1, t: [findTemplate(...p.tag)] })) : planItems(findPlan(p.tag[0]))),
-    da = vl ? findTemplate(...p.tag).items : findPlan(p.tag[0]).t.flatMap(t => t.items);
+    da = vl ? findTemplate(...p.tag).items : findPlan(p.tag[0]).t.flatMap(t => t.items),
+    other = allExercises().filter(e => !ids.has(e.id));
   if (!Object.keys(o).length) return [];
-  return suggestExercises(
-    o,
-    3,
-    da.map(i => baseId(i.e)),
-  ).map(x => x.e);
+  return suggestExercises(o, 3, [...da.map(i => baseId(i.e)), ...other.map(e => e.id)]).map(x => x.e);
 }
-/* One continuous list: the best picks, then your exercises by frequency with tired ones further down and those of this workout last, then all others */
-function rankedList(L) {
-  const items = view.stack.at(-1)?.tag ? null : state.w?.items,
+/* Best fit: the best picks, then your exercises by frequency with tired ones further down and those of this workout last, then all others.
+ With a chosen muscle the sections stay: first as main muscle, then assisting */
+function byFit(L, sections) {
+  const items = selection().tag ? null : state.w.items,
     tired = items ? tiredMuscles(weekWorkouts().flatMap(datedItems), items) : {},
-    top = bestPicks()
-      .map(e => L.find(x => x.e.id == e.id))
-      .filter(Boolean),
-    score = x => (items?.some(i => i.e == x.e.id) ? -1 : x.f * freshness(x.e, tired));
-  if (!top.length) return null;
-  return [...top, ...L.filter(x => !top.includes(x)).sort((a, b) => a.k - b.k || score(b) - score(a))];
+    top = bestPicks(new Set(L.map(x => x.e.id))).map(e => L.find(x => x.e.id == e.id)),
+    score = x => (items?.some(i => i.e == x.e.id) ? -1 : x.f * freshness(x.e, tired)),
+    R = [
+      ...top,
+      ...L.filter(x => !top.includes(x)).sort(
+        (a, b) => +!a.n - +!b.n || score(b) - score(a) || a.e.n.localeCompare(b.e.n, LOCALE),
+      ),
+    ];
+  return sections ? R.sort((a, b) => a.k - b.k) : R.map(x => ({ ...x, k: 0 }));
 }
 /* Chosen muscle of the group and its strands */
 export const muscleBranch = () =>
@@ -97,7 +105,7 @@ export function highlight(s, R) {
 export function findExercises() {
   const Q = queryWords(),
     W = {},
-    so = state.sort || 'oft',
+    so = currentSort(),
     A = (a, b) => a.e.n.localeCompare(b.e.n, LOCALE);
   state.hist.forEach(h =>
     new Set(h.items.map(i => i.e)).forEach(id => {
@@ -129,11 +137,12 @@ export function findExercises() {
     { oft: b.f - a.f, anz: b.n - a.n, neu: b.d.localeCompare(a.d), lang: !a.d - !b.d || a.d.localeCompare(b.d) }[so] ||
     0 ||
     A(a, b);
-  if (!view.query.trim()) return L.sort(order);
+  L = so == 'passt' ? byFit(L, X) : L.sort(order);
+  if (!view.query.trim()) return L;
   if (!Q.length) return [];
   const ja = [],
     rest = [];
-  L.sort(order).forEach(x => {
+  L.forEach(x => {
     const z = matchExercise(x.e, Q);
     z ? ja.push({ ...x, k: 0, z }) : rest.push(x);
   });
@@ -146,21 +155,14 @@ export function findExercises() {
 }
 export function libraryList(sel) {
   const s = view.query.trim(),
-    all = findExercises(),
-    ranked =
-      sel &&
-      !s &&
-      !view.group &&
-      !Object.values(view.filters).some(Boolean) &&
-      (state.sort || 'oft') == 'oft' &&
-      rankedList(all),
-    r = ranked || all,
+    so = currentSort(),
+    r = findExercises(),
     exact = r.some(x => !x.z || !x.k),
     t = s
       ? ['Treffer', 'Ähnliche Treffer']
       : view.filters.mus
         ? ['Als Hauptmuskel', 'Unterstützend']
-        : state.sort == 'az'
+        : so == 'az'
           ? ['Übungen']
           : ['Deine Übungen', r[0]?.k ? 'Übungen' : 'Weitere Übungen'];
   return (
@@ -169,7 +171,7 @@ export function libraryList(sel) {
       .map(({ e, n, k, z }, i) => {
         const l = lastSession(e.id),
           on = view.picked.has(e.id) && view.stack.at(-1)?.swap == null;
-        return `${!ranked && (i == 0 || k != r[i - 1].k) ? `<h2 style="margin:${i ? 28 : 14}px 0 4px">${t[k]}</h2>` : ''}<div class="li">${thumbButton(e)}<button class="grow" data-a="${sel ? 'tog' : 'info'}:${e.id}" ${sel ? `aria-pressed="${on}"` : ''}><b>${z ? highlight(EN ? EN.t(e.n) : e.n, z.r) : escapeHtml(e.n)}</b><br><span class="sm mut">${z?.x.length ? z.x.map(y => highlight(...y)).join(' · ') + ' · ' : ''}<span>${state.sort == 'anz' && n ? workoutCount(n) + ', ' : ''}${l ? `zuletzt ${formatSet(e, l.sets.filter(s => s.k == 'a')[0])}, ${formatDate(l.d, { day: 'numeric', month: 'short' })}` : e.g}</span></span></button>${sel ? (on ? `<span style="color:var(--ac)">${CHECK_ICON}</span>` : '') + button('info:' + e.id, 'Info', 'txt') : ''}</div>`;
+        return `${(s || view.filters.mus || so != 'passt') && (i == 0 || k != r[i - 1].k) ? `<h2 style="margin:${i ? 28 : 14}px 0 4px">${t[k]}</h2>` : ''}<div class="li">${thumbButton(e)}<button class="grow" data-a="${sel ? 'tog' : 'info'}:${e.id}" ${sel ? `aria-pressed="${on}"` : ''}><b>${z ? highlight(EN ? EN.t(e.n) : e.n, z.r) : escapeHtml(e.n)}</b><br><span class="sm mut">${z?.x.length ? z.x.map(y => highlight(...y)).join(' · ') + ' · ' : ''}<span>${so == 'anz' && n ? workoutCount(n) + ', ' : ''}${l ? `zuletzt ${formatSet(e, l.sets.filter(s => s.k == 'a')[0])}, ${formatDate(l.d, { day: 'numeric', month: 'short' })}` : e.g}</span></span></button>${sel ? (on ? `<span style="color:var(--ac)">${CHECK_ICON}</span>` : '') + button('info:' + e.id, 'Info', 'txt') : ''}</div>`;
       })
       .join('') +
     `<div style="padding:16px 0">${r.length ? '' : '<p class="mut" style="margin-bottom:10px">Nichts gefunden.</p>'}${button('new', s && !exact ? `„${escapeHtml(s)}“ anlegen` : 'Eigene Übung anlegen')}</div>`
@@ -200,8 +202,8 @@ export const muscleChips = () => {
 };
 export const filterBar = () => {
   const L = Object.entries(view.filters).filter(x => x[1] && x[0] != 'mus'),
-    so = state.sort && state.sort != 'oft';
-  return `<div class="row"><input class="in grow" id="q" type="search" maxlength="${MAX_NAME}" placeholder="Übung suchen" aria-label="Übung suchen" value="${escapeHtml(view.query)}">${button('filt', 'Filter' + (L.length ? ` (${L.length})` : ''), 'sec')}</div><div style="margin:6px 0">${muscleChips()}</div>${L.length || so ? `<div class="row wrap" style="gap:8px">${L.map(([k, v]) => button(`fs:${k}:${v}`, FILTER_NAMES[k](v) + ' ✕', 'chip', `aria-pressed="true" aria-label="Filter ${FILTER_NAMES[k](v)} entfernen"`)).join('')}${so ? button('filt', 'Sortiert: ' + SORT_NAMES.find(x => x[0] == state.sort)[1], 'txt') : ''}</div>` : ''}`;
+    so = currentSort() != defaultSort();
+  return `<div class="row"><input class="in grow" id="q" type="search" maxlength="${MAX_NAME}" placeholder="Übung suchen" aria-label="Übung suchen" value="${escapeHtml(view.query)}">${button('filt', 'Filter' + (L.length ? ` (${L.length})` : ''), 'sec')}</div><div style="margin:6px 0">${muscleChips()}</div>${L.length || so ? `<div class="row wrap" style="gap:8px">${L.map(([k, v]) => button(`fs:${k}:${v}`, FILTER_NAMES[k](v) + ' ✕', 'chip', `aria-pressed="true" aria-label="Filter ${FILTER_NAMES[k](v)} entfernen"`)).join('')}${so ? button('filt', 'Sortiert: ' + sortNames().find(x => x[0] == currentSort())[1], 'txt') : ''}</div>` : ''}`;
 };
 export const libraryPage = () =>
   `${pageHead('Übungen', 'style="margin-bottom:14px"')}${filterBar()}<div id="lib">${libraryList()}</div>`;
@@ -238,7 +240,7 @@ Object.assign(DIALOGS, {
     const n = findExercises().length;
     return (
       dialogHead('Filtern und sortieren') +
-      `<div class="db"><span class="lab">Sortieren</span>${chipChoice('fs:sort:', SORT_NAMES, state.sort || 'oft')}<span class="lab">Gerät</span>${chipChoice('fs:ger:', Object.entries(GEAR_NAMES), view.filters.ger)}<span class="lab">Trainiert</span>${chipChoice('fs:wo:', DONE_FILTERS, view.filters.wo)}</div><div class="df">${button('back', n == 1 ? '1 Übung zeigen' : n + ' Übungen zeigen', 'pri')}${button('fs0', 'Zurücksetzen', 'txt', 'style="width:100%;margin-top:6px"')}</div>`
+      `<div class="db"><span class="lab">Sortieren</span>${chipChoice('fs:sort:', sortNames(), currentSort())}<span class="lab">Gerät</span>${chipChoice('fs:ger:', Object.entries(GEAR_NAMES), view.filters.ger)}<span class="lab">Trainiert</span>${chipChoice('fs:wo:', DONE_FILTERS, view.filters.wo)}</div><div class="df">${button('back', n == 1 ? '1 Übung zeigen' : n + ' Übungen zeigen', 'pri')}${button('fs0', 'Zurücksetzen', 'txt', 'style="width:100%;margin-top:6px"')}</div>`
     );
   },
   pick: p =>
@@ -249,14 +251,14 @@ Object.assign(ACTIONS, {
   filt: () => openDialog('filt'),
   fs: (k, v) => {
     if (k == 'sort') {
-      state.sort = v;
+      state[sortKey()] = v;
       save();
     } else view.filters[k] = view.filters[k] == v ? '' : v;
     refreshFilter();
   },
   fs0: () => {
     view.filters = { mus: view.filters.mus };
-    state.sort = 'oft';
+    state[sortKey()] = defaultSort();
     save();
     refreshFilter();
   },
