@@ -52,13 +52,14 @@ export function bestPicks() {
     da.map(i => baseId(i.e)),
   ).map(x => x.e);
 }
-/* One continuous list: the best picks, then your exercises by frequency with tired ones further down, then all others */
+/* One continuous list: the best picks, then your exercises by frequency with tired ones further down and those of this workout last, then all others */
 function rankedList(L) {
-  const tired = view.stack.at(-1)?.tag ? {} : tiredMuscles(weekWorkouts().flatMap(datedItems)),
+  const items = view.stack.at(-1)?.tag ? null : state.w?.items,
+    tired = items ? tiredMuscles(weekWorkouts().flatMap(datedItems), items) : {},
     top = bestPicks()
       .map(e => L.find(x => x.e.id == e.id))
       .filter(Boolean),
-    score = x => x.f * freshness(x.e, tired);
+    score = x => (items?.some(i => i.e == x.e.id) ? -1 : x.f * freshness(x.e, tired));
   if (!top.length) return null;
   return [...top, ...L.filter(x => !top.includes(x)).sort((a, b) => a.k - b.k || score(b) - score(a))];
 }

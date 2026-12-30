@@ -170,12 +170,22 @@ const SIMILAR = 0.8;
  After hard sets strength is mostly back after 48 hours, in the squat after up to 72 (https://pubmed.ncbi.nlm.nih.gov/28965198, https://pubmed.ncbi.nlm.nih.gov/30779596) */
 const TIRED_SETS = 3;
 const TIRED_DAYS = [1, 0.8, 0.4];
-export function tiredMuscles(past) {
-  const t = {};
-  TIRED_DAYS.forEach((left, n) => {
-    const o = effort(past.filter(i => i.d == daysAgo(n)));
-    for (const m in o) t[m] = Math.min(1, (t[m] || 0) + left * Math.min(1, weightedSets(o[m]) / TIRED_SETS));
-  });
+/* The same within the workout, so that muscles alternate: what is left right after an exercise, after one other and after two or more others */
+const TIRED_EXERCISES = [1, 0.7, 0.5];
+/* past = sets of the last days, items = exercises of this workout in their order */
+export function tiredMuscles(past, items = []) {
+  const t = {},
+    add = (I, left) => {
+      const o = effort(I);
+      for (const m in o) t[m] = Math.min(1, (t[m] || 0) + left * Math.min(1, weightedSets(o[m]) / TIRED_SETS));
+    };
+  TIRED_DAYS.forEach((left, n) =>
+    add(
+      past.filter(i => i.d == daysAgo(n)),
+      left,
+    ),
+  );
+  items.forEach((i, n) => add([i], TIRED_EXERCISES[Math.min(items.length - 1 - n, 2)]));
   return t;
 }
 /* 1 = rested. The most tired muscle limits the exercise, assisting ones only with their share */
@@ -198,7 +208,7 @@ export function recommend(past, items, n = 8) {
       .sort((a, b) => a - b),
     done = items.reduce((a, i) => a + i.sets.filter(s => s.k != 'w').length, 0) / (usual[usual.length >> 1] || 15),
     late = 1.5 * Math.min(1, done),
-    tired = tiredMuscles(past),
+    tired = tiredMuscles(past, items),
     R = [];
   state.hist.forEach(h => {
     if (h.d >= from) new Set(h.items.map(i => baseId(i.e))).forEach(id => (times[id] = (times[id] || 0) + 1));

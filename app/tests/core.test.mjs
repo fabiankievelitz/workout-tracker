@@ -107,6 +107,13 @@ test('recommends nothing for muscles that have not recovered', () => {
   assert.ok(recommend([], []).some(x => x.id == 'knie' || similarity(x, squat) >= 0.8));
   assert.ok(!recommend([{ e: 'knie', sets, d: day(1) }], []).some(x => similarity(x, squat) >= 0.8));
 });
+test('alternates within the workout: no leg press right after squats', () => {
+  const press = allExercises().find(e => e.n == 'Beinpresse'), I = L => L.map(e => ({ e, sets: Array(3).fill(set(100, 8)) }));
+  const fresh = L => freshness(press, tiredMuscles([], I(L)));
+  assert.ok(fresh(['knie']) < 0.1 && fresh(['knie', 'bank']) > fresh(['knie']) && fresh(['knie', 'bank', 'klimm']) > fresh(['knie', 'bank']));
+  assert.ok(!recommend([], I(['knie'])).some(x => similarity(x, press) >= 0.8));
+  assert.ok(!recommend([], I(['bank'])).some(x => similarity(x, exercise('bank')) >= 0.8));
+});
 test('recommends the usual exercise instead of a similar one', () => {
   const bench = id => similarity(exercise('bank'), exercise(id)), before = store.state.hist, d = new Date(Date.now() - 10 * 864e5).toISOString().slice(0, 10);
   assert.ok(bench('bank') > 0.999 && bench('curl') < 0.5);
