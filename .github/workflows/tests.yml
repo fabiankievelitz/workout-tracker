@@ -34,8 +34,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Each runs the situations in menu-test.mjs whose name contains this text. A new situation has to match one of them
-        situations: [first start, no data, normal use, everything filled in, names, workout, long chains, damaged data]
+        # Each runs the situations in menu-test.mjs whose name contains this text. A new situation has to match one of them.
+        # At most two each: with four browsers on one computer pages got stuck while loading
+        situations: [first start, no data, normal use, everything filled in, names, workout with, 'workout,', workout from, editing, long chains, damaged data]
     defaults:
       run:
         working-directory: app
@@ -50,7 +51,7 @@ jobs:
       # On the way to main every button on every screen, otherwise a selection
       - run: node scripts/menu-test.mjs "${{ matrix.situations }}"
         env:
-          JOBS: 4
+          JOBS: 2
           ALL: ${{ github.base_ref == 'main' && '1' || '' }}
           LIMIT: ${{ github.base_ref == 'main' && '300' || '40' }}
           ROUNDS: ${{ github.base_ref == 'main' && '20' || '4' }}
