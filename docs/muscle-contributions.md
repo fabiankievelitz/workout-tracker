@@ -14,14 +14,14 @@ As of 2026-12-30. The muscles of all 225 exercises were compared with studies, 9
   bank schraeg liege liegering khr knie presse presse1 strecker beugersi beugerli nordic hyper thrust wadest wadesi abduktk triz trizk skull scott schraegcurl bayes seit kabelseit rad
 - **B, growth measured in a close relative**, carried over: 70 exercises. For the rows this only covers the elbow flexors, for the jumps only the quadriceps (bouncing on a sled), for walking only the front and back of the thigh in older adults, for the wrist curls an eccentric wrist flexion on a measuring device
   front goblet hack bss ausfall ausfallr ausfallg ausfalls stepup pistol cossack wandsitz thrust1 bridge bridge1 beugerst rdl rdlkh rdl1 wadeein wadem wadepr wadekn wandwad abdukt khbank khschraeg brustm schraegm brustiso liegegr liegefuss liegehoch ueberkopf trizseil triz1 skullkh curl lhcurl kabelcurl szcurl scottsz scottm konz spider rudern invrow ruderm kabelrud tbar brustrud rudunter pendlay kabelrudw kabelrud1 tbarbrust ruderring liegeeng engbank negbank unterarm unterhr tibwand tibsitz box weit vert boxsitz box1 gehen
-- **C, only activity or model calculations**, for the exercise or a close relative: 88 exercises
-  kreuz sumo trapbar goodm klimm klimmneu klimmband chin latzug latm latzugeng latein swing swing1 swingus copen seitst clam seitbein bandgang press flachfly dip dipbank dipring revbutter aussen aussenl aufrud shrug punch scappush ytw yheb superman abwheel crunch crossc situp beinheb kniehang toesbar plank hammer obcurl clean kabelfly butterfly schraegfly kabelflyu kabelflyo dipm khpress khpressst presssitz pressm arnold revfly revkabel facepull latdr addukt adduktk knieheb kniehebk rotband innenrot wallslide aktivhang shrugkh aufrudk hammerk hammerx kickback crunchball crunchm negcrunch kabelcr revcrunch bicycle jeff ruderg lauf cross farmer koffer rotwurf cleanh
+- **C, only activity or model calculations**, for the exercise or a close relative: 91 exercises
+  kreuz sumo trapbar goodm klimm klimmneu klimmband chin latzug latm latzugeng latein swing swing1 swingus copen seitst clam seitbein bandgang press flachfly dip dipbank dipring revbutter aussen aussenl aufrud shrug punch scappush ytw yheb superman abwheel crunch crossc situp beinheb kniehang toesbar plank hammer obcurl clean kabelfly butterfly schraegfly kabelflyu kabelflyo dipm khpress khpressst presssitz pressm arnold revfly revkabel facepull latdr addukt adduktk knieheb kniehebk rotband innenrot wallslide aktivhang shrugkh aufrudk hammerk hammerx kickback crunchball crunchm negcrunch kabelcr revcrunch bicycle jeff ruderg lauf cross farmer koffer rotwurf cleanh frontheb fronthebk slraussen
 - **Stretches:** 14 exercises. They do not count as sets, see "Confirmed"
   hocke hueft vorbeuge taube couch frosch pancake spagat brustd bruecke waded vorbsitz taubrueck wadedso
-- **No measurement found**, training knowledge as before: 27 exercises
-  frontheb pike hollow pallof lsit hang hang1 pushp slam schwimm halo fronthebk pikehoch hspu zottman unterob wickler sissy kneiau slraussen fersezug fersengang hollowrock russian holzh jerk slams
+- **No measurement found**, training knowledge as before: 24 exercises
+  pike hollow pallof lsit hang hang1 pushp slam schwimm halo pikehoch hspu zottman unterob wickler sissy kneiau fersezug fersengang hollowrock russian holzh jerk slams
 
-The words in the lists are the exercise IDs. Mostly the abstracts were read, not the full texts. The groups are small (mostly 7 to 80 people) and mostly untrained, the training studies ran 4 to 26 weeks.
+The words in the lists are the exercise IDs. One row per exercise, with name and sources: [exercise-sources.md](exercise-sources.md). Mostly the abstracts were read, not the full texts. The groups are small (mostly 7 to 80 people) and mostly untrained, the training studies ran 4 to 26 weeks.
 
 ## What changed
 
