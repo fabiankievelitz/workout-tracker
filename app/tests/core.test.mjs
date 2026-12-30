@@ -168,7 +168,14 @@ test('cardio: speed as usual for the sport, difficulty only when entered', async
   assert.equal(formatPace(exercise('lauf'), { min: 30, km: 0 }), '');
   assert.equal(formatSet(exercise('lauf'), { ...run, lv: 2.5 }), '30 min, 5 km, 6:00 min/km, 2,5 % Steigung');
   assert.equal(formatSet(exercise('rad'), { min: 30, km: 0, lv: 8 }), '30 min, Stufe 8');
-  assert.equal(fields(exercise('schwimm')).length, 2);
+  assert.equal(formatSet(exercise('lauf'), { ...run, hm: 120 }), '30 min, 5 km, 6:00 min/km, 120 Höhenmeter');
+  const names = id => fields(exercise(id)).map(f => f[0]);
+  assert.deepEqual(['lauf', 'rad', 'ruderg', 'schwimm'].map(names), [['min', 'km', 'hm'], ['min', 'km', 'hm'], ['min', 'km', 'lv'], ['min', 'km']]);
+  store.state.climb = { lauf: 'lv' };
+  assert.deepEqual(names('lauf'), ['min', 'km', 'lv']);
+  const { itemExercise } = await core('sets'), climbed = itemExercise({ e: 'lauf', sets: [{ k: 'a', ...run, hm: 120 }] });
+  assert.deepEqual(fields(climbed).map(f => f[0]), ['min', 'km', 'hm']); // an entry keeps what it was logged with
+  delete store.state.climb;
 });
 test('editing an old workout keeps the weight of a stretch and leaves untouched cardio as it was', () => {
   const old = { e: 'brustd', sets: [{ k: 'a', kg: 5, kgR: 5, s: 30, sR: 30 }] }, item = workout.editItem(old);

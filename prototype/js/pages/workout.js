@@ -12,7 +12,10 @@ import {
   eachKg,
   itemExercise,
   fields,
+  canClimb,
   canSplitSides,
+  climbField,
+  levelUnit,
   loadKey,
   withSides,
   makeSet,
@@ -177,13 +180,23 @@ Object.assign(DIALOGS, {
     return (
       dialogHead(escapeHtml(e.n)) +
       `<div class="db me">
- ${canSplitSides(e) || h ? '<span class="lab">So wird geloggt</span>' : ''}${
+ ${canSplitSides(e) || canClimb(e) || h ? '<span class="lab">So wird geloggt</span>' : ''}${
    canSplitSides(e)
      ? `<div class="seg" role="group" aria-label="Links und rechts">${[
          ['Zusammen', 0],
          ['Je Seite getrennt', 1],
        ]
          .map(([t, u]) => button(`uni:${i}:${u}`, t, '', `aria-pressed="${!!e.uni == !!u}"`))
+         .join('')}</div>`
+     : ''
+ }
+ ${
+   canClimb(e)
+     ? `<div class="seg" role="group" aria-label="Schwierigkeit">${[
+         ['Höhenmeter', 'hm'],
+         [levelUnit(e) == 'Stufe' ? 'Stufe' : 'Steigung', 'lv'],
+       ]
+         .map(([t, f]) => button(`climb:${i}:${f}`, t, '', `aria-pressed="${climbField(e) == f}"`))
          .join('')}</div>`
      : ''
  }
@@ -417,6 +430,20 @@ Object.assign(ACTIONS, {
     render();
   },
   /* In the running workout the app remembers the choice for next time. Suggested weights are converted, typed and completed ones stay. When editing, the choice only applies to this entry, and all numbers stay */
+  /* The numbers mean something else, so the new field starts at 0 */
+  climb: (i, f) => {
+    const it = state.w.items[i];
+    if (climbField(itemExercise(it)) == f) return;
+    if (!state.w.edit) (state.climb ??= {})[it.e] = f;
+    it.sets.forEach(s => {
+      delete s.hm;
+      delete s.lv;
+      s[f] = 0;
+    });
+    view.pad = null;
+    render();
+    renderDialog();
+  },
   uni: (i, x) => {
     const it = state.w.items[i],
       e = exercise(it.e),

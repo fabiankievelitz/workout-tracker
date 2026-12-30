@@ -10,7 +10,7 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für die App: dieselben Versio
 - Im Filter stehen auch die Muskelgruppen, und Kettlebell, Band und Ball sind getrennt
 - Der Filter kann nur Kraft, Dehnen, Cardio oder Sprünge zeigen und merkt sich die Wahl
 - Dehnungen fragen nur noch nach der Zeit, starten mit einem Satz und ohne Pause und zählen nicht mehr als Trainingssätze für den Muskel. Füg so viele Sätze hinzu, wie du willst
-- Cardio zeigt dein Tempo, beim Laufen zum Beispiel in Minuten je Kilometer, auch als Diagramm. Dazu kommt die Steigung oder die Stufe des Geräts. Intervalle sind weitere Einträge
+- Cardio zeigt dein Tempo, beim Laufen zum Beispiel in Minuten je Kilometer, auch als Diagramm. Dazu kommen die Höhenmeter oder am Gerät Steigung oder Stufe, die Wahl steht im Menü der Übung. Intervalle sind weitere Einträge
 - Der Kettlebell Halo hat vier Bilder, die den Weg um den Kopf zeigen
 - Außenrotation und Seitgang mit Band zeigen „Band“ statt „Körpergewicht“, und bei der Außenrotation ist ein- und beidarmig erklärt
 - Die kleinen Vorschaubilder zeigen die Übung an der Stelle, an der man sie am besten erkennt, einen Ausfallschritt also im Ausfallschritt statt stehend

@@ -1,7 +1,7 @@
 import { parseDate, formatDate, isoDate, formatNumber } from './format.js';
 import { state } from './store.js';
 import { bodyShare, exercise, hasLoad, isBand, isStretch, sidesFactor } from './exercises.js';
-import { convertSets, bestReps, workingSets, isPerSide } from './sets.js';
+import { canClimb, convertSets, bestReps, workingSets, isPerSide } from './sets.js';
 
 /* Body weight on a day: last entry up to then, before the first entry the first one, without entries 0 */
 export const bodyWeightOn = d => (state.bw.findLast(x => x.d <= d) || state.bw[0])?.kg || 0;
@@ -47,12 +47,13 @@ export const METRICS = {
     ['km', 'Strecke', 'km'],
     ['min', 'Zeit', 'min'],
     ['v', 'Tempo', 'km/h'],
+    ['hm', 'Höhenmeter', 'm'],
   ],
 };
 export const metricsOf = e =>
   METRICS[e.t]
     .filter(([m]) => !(m == 'e1' && e.t == 'bw' && (e.part || e.id[0] == 'o')))
-    .filter(([m]) => !(m == 'kg' && isStretch(e)))
+    .filter(([m]) => !(m == 'kg' && isStretch(e)) && !(m == 'hm' && !canClimb(e)))
     .map(x =>
       e.weit && x[0] == 'cm' ? ['cm', 'Weite', 'cm'] : isBand(e) && x[0] == 'kg' ? ['kg', 'Gewicht', 'kg'] : x,
     )
@@ -72,7 +73,9 @@ export const valueOfSet = (e, s, m, d) =>
               ? s.min > 0 && s.km > 0
                 ? (s.km / s.min) * 60
                 : null
-              : s[m];
+              : m == 'hm'
+                ? s.hm || null
+                : s[m];
 export const sessionsOf = (id, H = state.hist) =>
   H.flatMap(h =>
     h.items

@@ -175,6 +175,7 @@ Object.assign(ACTIONS, {
       gr: [],
       rest: state.rest,
       uni: state.uni,
+      climb: state.climb,
       per: state.per,
       pl: state.pl,
       akt: state.akt,

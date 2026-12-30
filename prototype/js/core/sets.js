@@ -1,5 +1,6 @@
 import { SET_KINDS } from '../data/labels.js';
 import { formatPair, formatNumber, formatTime, inputNumber } from './format.js';
+import { state } from './store.js';
 import { KG, LB, fromKg, formatKg, signedKg, toKg } from './units.js';
 import { baseId, exercise, isBand, isStretch, sidesFactor } from './exercises.js';
 import { roundLoad, availableLoads } from './equipment.js';
@@ -10,6 +11,10 @@ export const isPerSide = sets => sets.some(s => s.rR != null || s.sR != null);
 export const withSides = (e, u) => (!!e.uni == !!u ? e : Object.create(e, { uni: { value: +u } }));
 export const itemExercise = it => {
   const e = exercise(it.e);
+  if (e?.t == 'cardio') {
+    const f = ['hm', 'lv'].find(k => it.sets.some(s => s[k] != null));
+    return f && canClimb(e) && f != climbField(e) ? Object.create(e, { climb: { value: f } }) : e;
+  }
   return e && it.sets.length ? withSides(e, isPerSide(it.sets)) : e;
 };
 export const canSplitSides = e => ['wr', 'bw', 'iso'].includes(e.t) && !e.teile;
@@ -40,7 +45,11 @@ export const convertSet = (e, { kgR, rR, sR, ...s }, u) => {
     : { ...s, ...(k != null && f > 1 && { kg: k + (kgR ?? k) }) };
 };
 export const convertSets = (e, sets, u) => (isPerSide(sets) == !!u ? sets : sets.map(s => convertSet(e, s, u)));
-/* Difficulty in cardio: incline on foot, level on machines, nothing in the water */
+/* Difficulty in cardio: meters climbed (hm) or incline on foot and level on machines (lv), nothing in the water. Outdoors the meters are known, on a treadmill or exercise bike the other.
+   state.climb remembers the choice per exercise, an entry keeps what it was logged with (climb on the exercise from itemExercise) */
+export const canClimb = e => e.t == 'cardio' && !['schwimm', 'ruderg', 'cross'].includes(baseId(e.id));
+export const climbField = e =>
+  !canClimb(e) ? 'lv' : (e.climb ?? state.climb?.[e.id] ?? (['lauf', 'gehen', 'rad'].includes(e.id) ? 'hm' : 'lv'));
 export const levelUnit = e => ({ lauf: 'Steig. %', gehen: 'Steig. %', schwimm: '' })[baseId(e.id)] ?? 'Stufe';
 /* Fields of a set. With uni, load, reps and hold time have a second field with the ending R for right, with teile the reps have two more with T and W */
 export const baseField = f => f.replace(/[RTW]$/, '');
@@ -57,7 +66,8 @@ export const fields = e => {
   if (e.t == 'cardio') {
     add('min', 'Min.', 1);
     add('km', 'km', 0.5);
-    if (levelUnit(e)) add('lv', levelUnit(e), levelUnit(e) == 'Stufe' ? 1 : 0.5);
+    if (climbField(e) == 'hm') add('hm', 'Höhe m', 10);
+    else if (levelUnit(e)) add('lv', levelUnit(e), levelUnit(e) == 'Stufe' ? 1 : 0.5);
   }
   if (e.teile) f.push(...['r', 'rT', 'rW'].map(k => [k, e.teile.join(' / '), 1]));
   else if (['wr', 'bw', 'jump'].includes(e.t)) add('r', 'Wdh.', 1, 1);
@@ -110,6 +120,7 @@ export function formatSet(e, s) {
           `${formatNumber(s.min)} min`,
           s.km && `${formatNumber(s.km)} km`,
           formatPace(e, s),
+          s.hm && `${formatNumber(s.hm)} Höhenmeter`,
           s.lv && (levelUnit(e) == 'Stufe' ? `Stufe ${formatNumber(s.lv)}` : `${formatNumber(s.lv)} % Steigung`),
         ]
           .filter(Boolean)
@@ -139,7 +150,7 @@ export function defaultValues(e) {
     bw: { kg: 0, r: z[0] },
     iso: { kg: 0, s: z[0] },
     jump: { cm: e.weit ? 180 : 50, r: 3 },
-    cardio: { min: 20, km: 3, lv: 0 },
+    cardio: { min: 20, km: 3, hm: 0, lv: 0 },
   }[e.t];
 }
 export function makeSet(e, src, k = 'a') {
@@ -162,7 +173,7 @@ export function formatShort(e, s) {
     iso: () => (s.kg || s.kgR ? `${k} × ${T}` : T),
     jump: () => `${s.cm} × ${R}`,
     cardio: () =>
-      [s.min, s.km, s.lv]
+      [s.min, s.km, s.hm || s.lv]
         .filter((x, i) => i < 2 || x)
         .map(formatNumber)
         .join(' / '),
