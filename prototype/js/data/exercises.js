@@ -1704,7 +1704,8 @@ EXTRA(
   2.5,
   { uni: 1 },
   [
-    'Unterarm an den Rahmen, Ellbogen etwa auf Schulterhöhe',
+    'Unterarm von hinten an den Rahmen legen, Ellbogen etwa auf Schulterhöhe',
+    'Einen Schritt durch die Tür machen, der Unterarm bleibt am Rahmen und hält dagegen',
     'Schulter unten lassen, Oberkörper sanft wegdrehen',
     'Zug gehört in die Brust, nicht vorn ins Schultergelenk',
   ],

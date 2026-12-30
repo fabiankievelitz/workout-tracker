@@ -112,7 +112,7 @@ couch | Couch Stretch | Something soft under your knee, shin against a wall or s
 frosch | Frog Stretch | Knees wide apart on something soft, inner edges of your feet on the floor / Push your hips back slowly / Feel it in your inner thighs, not in your knees | One side / With movement
 pancake | Seated Straddle | Tilt your pelvis forward, sit on a cushion if needed / Kneecaps point up / Lean forward with a long back, do not bounce | On a platform / With weight
 spagat | Front Split | Warm up first / Hips face forward / Use hands or blocks to take weight off, go deeper slowly / A stretch in the muscle is fine, pain in the knee or groin is not | With blocks / Front foot elevated
-brustd | Doorway Chest Stretch | Forearm on the frame, elbow at about shoulder height / Keep your shoulder down, gently turn your torso away / Feel it in your chest, not in the front of your shoulder joint | Arm higher / Arm lower
+brustd | Doorway Chest Stretch | Place your forearm against the back of the frame, elbow at about shoulder height / Step through the door, your forearm stays on the frame and holds against it / Keep your shoulder down, gently turn your torso away / Feel it in your chest, not in the front of your shoulder joint | Arm higher / Arm lower
 bruecke | Bridge | Warm up your shoulders and wrists first / Push up through hands and feet, squeeze your glutes / Spread the arch over your whole back, open your shoulders / Easier: hands on a raised surface | Hands elevated
 waded | Calf Stretch | Staggered stance facing a wall, back knee straight / Back heel stays on the floor, foot points forward / Shift your hips forward until you feel your calf stretch | On a step
 weit | Standing Long Jump | Stand hip width, swing your arms for momentum / Jump off both legs, extend your hips fully / Land softly with bent knees, knees do not cave in / Measure the distance to the back heel | Running start / Single leg
@@ -669,6 +669,9 @@ Noch keine Einheiten mit dieser Übung. = No sessions with this exercise yet.
 Mit Halten: = With hold:
 bei jeder Wiederholung an der schwersten Stelle halten, ohne die Spannung zu verlieren. = hold every rep at the hardest point without losing tension.
 Position halten = Hold the position
+Unterarm anlegen = Place forearm
+Schritt nach vorn = Step forward
+Wegdrehen = Turn away
 So geht es = How to do it
 Varianten = Variants
 Links = Left
