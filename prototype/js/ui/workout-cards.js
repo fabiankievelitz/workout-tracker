@@ -1,4 +1,5 @@
 import { escapeHtml, formatDate, setCount, formatNumber, recordCount } from '../core/format.js';
+import { groupName } from '../core/language.js';
 import { KG, fromKg } from '../core/units.js';
 import { state } from '../core/store.js';
 import { exercise } from '../core/exercises.js';
@@ -30,7 +31,7 @@ export function workoutName(h) {
     Object.entries(c)
       .sort((a, b) => b[1] - a[1])
       .slice(0, 2)
-      .map(x => x[0])
+      .map(x => groupName(x[0]))
       .join(' & ') || 'Workout'
   );
 }

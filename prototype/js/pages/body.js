@@ -66,7 +66,7 @@ Object.assign(DIALOGS, {
       x = (state[k] || []).find(x => x.d == d);
     return (
       dialogHead(m.n) +
-      `<div class="db"><p class="sm mut">Datum</p><input class="in" type="date" id="md" value="${d || daysAgo(0)}" max="${daysAgo(0)}"><p class="sm mut" style="margin-top:12px">${m.n} in ${shownUnit(m.f)}</p><input class="in" id="mv" inputmode="decimal" value="${x ? formatNumber(toShown(x[m.f], m.f)) : ''}"></div><div class="df">${button('msave', 'Speichern', 'pri')}${x ? button('mdel', 'Eintrag löschen', 'txt', 'style="width:100%;margin-top:6px"') : ''}</div>`
+      `<div class="db"><p class="sm mut">Datum</p><input class="in" type="date" id="md" aria-label="Datum" value="${d || daysAgo(0)}" max="${daysAgo(0)}"><p class="sm mut" style="margin-top:12px">${m.n} in ${shownUnit(m.f)}</p><input class="in" id="mv" aria-label="${m.n}" inputmode="decimal" value="${x ? formatNumber(toShown(x[m.f], m.f)) : ''}"></div><div class="df">${button('msave', 'Speichern', 'pri')}${x ? button('mdel', 'Eintrag löschen', 'txt', 'style="width:100%;margin-top:6px"') : ''}</div>`
     );
   },
 });

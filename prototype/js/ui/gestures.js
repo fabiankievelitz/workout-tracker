@@ -1,6 +1,8 @@
 import { state } from '../core/store.js';
 import { blocks, reorder } from '../core/workout.js';
 import { NATIVE_TIMER } from '../core/platform.js';
+import { ACTIONS } from './registry.js';
+import { hideBelow, showBelow } from './dialog-below.js';
 import { view } from './view.js';
 import { $, dialogEl, mainEl, glide, positions } from './dom.js';
 import { render } from './page.js';
@@ -56,7 +58,9 @@ mainEl.addEventListener('pointerdown', ev => {
   if (hd) {
     g.m = 'wait';
     g.t = setTimeout(() => {
-      if (gesture == g) dragStart(g);
+      if (gesture != g) return;
+      if (isStale(g)) gesture = null;
+      else dragStart(g);
     }, 350);
     gesture = g;
   } else if (sr) {
@@ -64,6 +68,8 @@ mainEl.addEventListener('pointerdown', ev => {
     gesture = g;
   }
 });
+/* If the page is redrawn under the finger (a set just swiped away disappears), row and number no longer fit together: the gesture ends without effect */
+const isStale = g => !(g.hd || g.sr).isConnected;
 document.addEventListener('pointermove', ev => {
   const g = gesture;
   if (!g || ev.pointerId != g.id) return;
@@ -106,7 +112,7 @@ export function endGesture(ev) {
   if (!g || ev.pointerId != g.id) return;
   gesture = null;
   clearTimeout(g.t);
-  const ok = ev.type == 'pointerup';
+  const ok = ev.type == 'pointerup' && !isStale(g);
   if (g.m == 'swipe') {
     ignoreClickUntil = Date.now() + 300;
     const b = g.sr.parentNode,
@@ -137,6 +143,86 @@ export function endGesture(ev) {
 }
 document.addEventListener('pointerup', endGesture);
 document.addEventListener('pointercancel', endGesture);
+/* Dragging a dialog down closes it like its button: from the head at any time, from the content only while that is at its top.
+   The first movement decides, after that the browser would already scroll */
+let sheet = null;
+const inViewer = el => el.closest('.gv,input,textarea,select');
+const scrolled = el => {
+  for (let e = el; e && e != dialogEl; e = e.parentElement) if (e.scrollTop > 0) return true;
+  return false;
+};
+dialogEl.addEventListener(
+  'touchstart',
+  e => {
+    const t = e.touches[0],
+      r = dialogEl.getBoundingClientRect();
+    if (sheet?.on) dialogEl.style.transition = dialogEl.style.transform = '';
+    if (sheet?.on) hideBelow();
+    sheet =
+      e.touches.length > 1 || view.setup || t.clientY < r.top || inViewer(e.target) || scrolled(e.target)
+        ? null
+        : { x: t.clientX, y: t.clientY, d: 0, v: 0, at: e.timeStamp };
+  },
+  { passive: true },
+);
+dialogEl.addEventListener(
+  'touchmove',
+  e => {
+    if (!sheet) return;
+    const t = e.touches[0],
+      d = t.clientY - sheet.y;
+    if (!sheet.on) {
+      if (d <= Math.abs(t.clientX - sheet.x) || !e.cancelable) {
+        sheet = null;
+        return;
+      }
+      sheet.on = true;
+      showBelow();
+      dialogEl.style.transition = 'none';
+    }
+    e.preventDefault();
+    /* Smoothed, a single jerky movement is not a flick */
+    sheet.v = 0.6 * sheet.v + (0.4 * (d - sheet.d)) / Math.max(1, e.timeStamp - sheet.at);
+    sheet.at = e.timeStamp;
+    sheet.d = Math.max(0, d);
+    dialogEl.style.transform = `translateY(${sheet.d}px)`;
+  },
+  { passive: false },
+);
+const endSheet = e => {
+  const s = sheet;
+  sheet = null;
+  if (!s?.on) return;
+  /* On a slow device the last movements can be missing, so where the finger lifts counts */
+  s.d = Math.max(0, e.changedTouches[0].clientY - s.y);
+  dialogEl.style.transition = '';
+  /* A third of the height, at least 120 px. A quick flick needs half of that, so that a small pull never closes by accident */
+  const far = Math.max(120, dialogEl.offsetHeight / 3),
+    fast = s.v > 0.6 && e.timeStamp - s.at < 80;
+  if (e.type != 'touchend' || s.d < (fast ? far / 2 : far)) {
+    dialogEl.style.transform = '';
+    setTimeout(() => {
+      if (!sheet?.on) hideBelow();
+    }, 220);
+    return;
+  }
+  if (view.stack.length > 1) {
+    /* Slides out, then the dialog below takes the place of its copy without moving */
+    dialogEl.style.transform = 'translateY(100%)';
+    setTimeout(() => {
+      dialogEl.style.transition = 'none';
+      dialogEl.style.transform = '';
+      ACTIONS.back();
+      dialogEl.offsetHeight;
+      dialogEl.style.transition = '';
+    }, 200);
+  } else {
+    dialogEl.style.transform = '';
+    ACTIONS.back();
+  }
+};
+dialogEl.addEventListener('touchend', endSheet);
+dialogEl.addEventListener('touchcancel', endSheet);
 /* Reordering: everything shrinks to the rows with the names. The DOM stays in place, otherwise the touch breaks off */
 export function dragStart(g) {
   g.m = 'drag';
@@ -190,6 +276,7 @@ export function dragStart(g) {
   glide(old);
 }
 export function dragEnd(g, ok) {
+  if (isStale(g)) return render();
   const it = state.w.items[g.hd.closest('.item').dataset.it],
     bl = blocks();
   if (ok) {

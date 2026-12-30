@@ -1,4 +1,5 @@
 import { SHARES, MUSCLE_NAMES } from '../data/muscles.js';
+import { groupName } from '../core/language.js';
 import { READY_PLANS } from '../data/plans.js';
 import { settings } from '../core/settings.js';
 import { escapeHtml, setCount, formatNumber } from '../core/format.js';
@@ -113,7 +114,7 @@ export const groupBar = (o, z) =>
   )
     .map(
       x =>
-        `<span class="gb${x.v < WEEK_SHORT ? ' ku' : ''}"><span>${x.g}</span><i><b style="width:${Math.min(100, (100 * x.v) / WEEK_FULL)}%"></b></i>${z ? `<span class="r">${formatNumber(x.v)}</span>` : ''}</span>`,
+        `<span class="gb${x.v < WEEK_SHORT ? ' ku' : ''}"><span>${groupName(x.g)}</span><i><b style="width:${Math.min(100, (100 * x.v) / WEEK_FULL)}%"></b></i>${z ? `<span class="r">${formatNumber(x.v)}</span>` : ''}</span>`,
     )
     .join(
       '',

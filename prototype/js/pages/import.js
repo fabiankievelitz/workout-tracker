@@ -1,6 +1,8 @@
+import { groupName } from '../core/language.js';
 import { builtIn } from '../data/exercises.js';
 import { GROUPS } from '../data/muscles.js';
 import { escapeHtml, formatDate, setCount, workoutCount, byDate } from '../core/format.js';
+import { settings } from '../core/settings.js';
 import { state, setState, restoreState } from '../core/store.js';
 import { allExercises } from '../core/exercises.js';
 import { IMPORT_MODES, chooseOption, formatLongTime } from '../core/strong-import.js';
@@ -67,6 +69,7 @@ export function applyImport(p) {
 export function applyRestore(p) {
   const previous = state,
     b = state,
+    lastExport = settings.export,
     U = Object.entries(p.uni)
       .filter(([k]) => !(k in (b.uni || {})))
       .map(([k, v]) => [builtIn(k), builtIn(k).uni, v]);
@@ -84,10 +87,12 @@ export function applyRestore(p) {
     gr: (b.gr || []).concat(p.gr).sort(byDate),
   });
   U.forEach(([e, , v]) => (e.uni = v));
+  if (p.until > (lastExport || '')) settings.export = p.until;
   render();
   showToast(p.neu.length ? workoutCount(p.neu.length) + ' übernommen' : 'Export übernommen', () => {
     restoreState(previous)();
     U.forEach(([e, v]) => (e.uni = v));
+    settings.export = lastExport;
   });
 }
 export const refreshImport = () => {
@@ -111,7 +116,7 @@ Object.assign(DIALOGS, {
         .filter(y => y[1].length)
         .map(
           ([g, l]) =>
-            `<optgroup label="${g}">${l.map(e => `<option value="${e.id}" ${(x.opt ? x.w == -1 : !x.weg) && e.id == x.ziel ? 'selected' : ''}>${escapeHtml(e.n)}</option>`).join('')}</optgroup>`,
+            `<optgroup label="${groupName(g)}">${l.map(e => `<option value="${e.id}" ${(x.opt ? x.w == -1 : !x.weg) && e.id == x.ziel ? 'selected' : ''}>${escapeHtml(e.n)}</option>`).join('')}</optgroup>`,
         )
         .join('')}</select>`;
     const row = (x, y = '') =>

@@ -3,7 +3,7 @@ import { settings } from './settings.js';
 import { daysAgo, parseDate, isoDate, formatNumber } from './format.js';
 import { KG, fromKg } from './units.js';
 import { state } from './store.js';
-import { bodyShare, exercise, hasLoad, sidesFactor } from './exercises.js';
+import { bodyShare, exercise, hasLoad, isStretch, sidesFactor } from './exercises.js';
 import { bestReps, isPerSide } from './sets.js';
 import { bodyWeightOn, volumeOfSet } from './stats.js';
 import { doneItems } from './workout.js';
@@ -87,7 +87,7 @@ export function effort(items = doneItems()) {
       A = it.sets.filter(s => s.k != 'w'),
       c = A.length * (it.f || 1),
       d = it.d || (state.w?.edit ? state.w.d : daysAgo(0));
-    if (!c) return;
+    if (!c || isStretch(e)) return;
     const n = A.reduce((a, s) => a + effortOfSet(it.e, e, s, d), 0) * (it.f || 1);
     const v = hasLoad(e) ? A.reduce((a, s) => a + volumeOfSet(e, s, d), 0) * (it.f || 1) : 0;
     for (const [l, f] of [

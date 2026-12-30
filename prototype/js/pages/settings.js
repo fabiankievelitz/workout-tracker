@@ -1,5 +1,7 @@
 import { NOTES, VERSION } from '../data/release.js';
+import { FOCUS_GROUPS, GOALS, SPLITS } from '../data/goals.js';
 import { settings } from '../core/settings.js';
+import { focusGroups, goal, split } from '../core/goals.js';
 import { EN } from '../core/language.js';
 import { formatDate, escapeHtml, formatTime, workoutCount, formatNumber } from '../core/format.js';
 import { KG, LB } from '../core/units.js';
@@ -9,63 +11,120 @@ import { NATIVE_TIMER } from '../core/platform.js';
 import { ACTIONS, DIALOGS } from '../ui/registry.js';
 import { view } from '../ui/view.js';
 import { $, dialogEl } from '../ui/dom.js';
-import { button, chipChoice, dialogHead } from '../ui/parts.js';
+import { button, chipChoice, dialogHead, listRow } from '../ui/parts.js';
 import { applyTheme } from '../ui/theme.js';
 import { offlineText, updateTip } from '../ui/offline.js';
 import { openDialog, renderDialog, closeDialogs } from '../ui/dialog.js';
 import { showToast } from '../ui/toast.js';
-import { render } from '../ui/page.js';
+import { redraw, render } from '../ui/page.js';
 import { setGear, gearChoice } from '../ui/number-pad.js';
 import { REST_CHOICES } from './workout.js';
 
 export const checkboxRow = (k, l) =>
   `<label class="row" style="min-height:48px"><input type="checkbox" data-ein="${k}" ${settings[k] ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--ac)">${l}</label>`;
-export const languageChoice = () =>
-  chipChoice(
-    'ein:lang:',
+const LANGUAGES = [
+  ['auto', 'System'],
+  ['de', 'Deutsch'],
+  ['en', 'English'],
+];
+const THEMES = [
+  ['auto', 'System'],
+  ['light', 'Hell'],
+  ['dark', 'Dunkel'],
+];
+const UNITS = [
+  ['kg', 'Kilogramm'],
+  ['lb', 'Pfund (lb)'],
+];
+export const languageChoice = () => chipChoice('ein:lang:', LANGUAGES, settings.lang);
+const nameLanguage = (k, l) =>
+  `<h2>${l}</h2>${chipChoice(
+    `ein:${k}:`,
     [
-      ['auto', 'System'],
+      ['app', 'Wie die App'],
       ['de', 'Deutsch'],
       ['en', 'English'],
     ],
-    settings.lang,
-  );
-export const themeChoice = () =>
-  chipChoice(
-    'ein:theme:',
-    [
-      ['auto', 'System'],
-      ['light', 'Hell'],
-      ['dark', 'Dunkel'],
-    ],
-    settings.theme,
-  );
-export const unitChoice = () =>
-  chipChoice(
-    'ein:einheit:',
-    [
-      ['kg', 'Kilogramm'],
-      ['lb', 'Pfund (lb)'],
-    ],
-    settings.einheit,
-  );
+    settings[k],
+  )}`;
+export const themeChoice = () => chipChoice('ein:theme:', THEMES, settings.theme);
+export const unitChoice = () => chipChoice('ein:einheit:', UNITS, settings.einheit);
 export const restChoice = () =>
   `<label class="sm mut" for="ep">Pause, wenn für die Übung nichts eingestellt ist</label><select class="in" id="ep" data-ein="pause" style="margin:6px 0">${REST_CHOICES.map(p => `<option value="${p}" ${p == settings.pause ? 'selected' : ''}>${p ? formatTime(p) : 'Aus'}</option>`).join('')}</select><p class="sm mut">Halteübungen bleiben bei 1:00, Cardio ohne Pause.</p>${checkboxRow('glocke', 'Glocke am Ende der Pause')}${NATIVE_TIMER || navigator.vibrate ? checkboxRow('impuls', 'Vibration am Ende der Pause') : ''}`;
+const names = o => Object.entries(o).map(([k, x]) => [k, x.n]);
+/* What is chosen, below the name of each submenu. One element per value, so that each is translated */
+const values = (...L) => L.map(x => `<span>${x}</span>`).join(' · ');
+const nameOf = (L, k) => L.find(x => x[0] == k)?.[1] ?? L[0][1];
+const goalText = () => values(goal().n, split().n, ...focusGroups().map(k => FOCUS_GROUPS[k][0]));
+const gearText = () =>
+  values(
+    ...Object.keys(GEAR_KINDS)
+      .filter(a => ownedWeights(a).length)
+      .map(a => GEAR_KINDS[a].n),
+  );
+const restText = () =>
+  values(
+    settings.pause ? `Pause ${formatTime(settings.pause)}` : 'Keine Pause',
+    settings.wach ? 'Bildschirm bleibt an' : 'Bildschirm geht aus',
+  );
+const languageText = () =>
+  values(
+    nameOf(LANGUAGES, settings.lang),
+    ...(settings.langUe != 'app' || settings.langMu != 'app' ? ['Namen eigens gewählt'] : []),
+  );
 Object.assign(DIALOGS, {
-  opt: () => {
-    return (
-      dialogHead('Einstellungen') +
-      `<div class="db"><h2 style="margin-top:6px">Sprache</h2>${languageChoice()}
- <h2>Gewicht</h2>${unitChoice()}
- <h2>Meine Geräte</h2><p class="sm mut" style="margin-bottom:10px">Scheiben, Stangen, Kurzhanteln, Kettlebells, Medizinbälle und Bänder, die du hast.</p>${button('geraet', 'Gewichte auswählen', 'sec', 'style="width:100%"')}
- <h2>Aussehen</h2>${themeChoice()}
- <h2>Pause</h2>${restChoice()}
- <h2>Im Workout</h2>${checkboxRow('wach', 'Bildschirm anlassen')}
- <h2>Daten</h2><div class="row wrap">${button('export', 'Export speichern')}${button('impf', 'Export einlesen')}${button('leeren', 'Alles löschen')}</div>${settings.export ? `<p class="sm" style="margin-top:10px">Letzter Export: ${formatDate(settings.export, { day: 'numeric', month: 'long', year: 'numeric' })}</p>` : ''}${checkboxRow('erinnern', 'An den Export erinnern')}<p class="sm mut" style="margin-top:10px">Der Export ist deine Sicherung. Beim Einlesen kommt dazu, was hier fehlt, Vorhandenes bleibt unverändert.</p>${NATIVE_TIMER ? '<p class="sm mut" style="margin-top:8px">Android sichert deine Daten zusätzlich verschlüsselt im Google-Konto, wenn die Sicherung am Handy eingeschaltet ist und eine Displaysperre eingerichtet ist.</p>' : '<p class="sm mut" style="margin-top:8px">Deine Daten liegen nur auf diesem Gerät. Speichere regelmäßig einen Export.</p>'}<p class="sm mut" data-off="1" style="margin-top:8px">${offlineText(1)}</p>
+  ziele: () =>
+    dialogHead('Meine Ziele') +
+    `<div class="db"><p class="sm mut">Die Ziele ändern nur, was beim Hinzufügen oben steht. Auswählen kannst du immer alles.</p>
+ <h2>Ziel</h2>${chipChoice('ein:ziel:', names(GOALS), settings.ziel)}<p class="sm mut" style="margin-top:8px">${
+   {
+     muskel: 'Große Übungen zuerst, danach kleine für Muskeln, die diese Woche noch fehlen.',
+     kraft: 'Bis zum Schluss große Übungen, und öfter die, die du immer machst.',
+     fit: 'Weniger Sätze je Muskel und Woche genügen, dafür kommen alle Muskeln dran.',
+   }[settings.ziel]
+ }</p>
+ <h2>Aufteilung</h2>${chipChoice('ein:split:', names(SPLITS), settings.split)}${split().days?.length > 1 ? '<p class="sm mut" style="margin-top:8px">Empfohlen wird der Teil, der am längsten her ist. Beginnst du mit einem anderen, richtet sich der Rest danach.</p>' : ''}
+ <h2>Schwerpunkte</h2><p class="sm mut" style="margin-bottom:10px">Diese Muskeln kommen öfter dran. Ohne Auswahl zählen alle gleich.</p><div class="chips wrapc">${Object.entries(
+   FOCUS_GROUPS,
+ )
+   .map(([k, [n]]) => button('fokus:' + k, n, 'chip', `aria-pressed="${focusGroups().includes(k)}"`))
+   .join('')}</div></div>`,
+  opt: () =>
+    dialogHead('Einstellungen') +
+    `<div class="db">${updateTip()}${[
+      ['ziele', 'Meine Ziele', goalText()],
+      ['geraet', 'Meine Geräte', gearText()],
+      ['beim', 'Beim Training', restText()],
+      ['sprache', 'Sprache', languageText()],
+      ['anzeige', 'Einheit und Aussehen', values(nameOf(UNITS, settings.einheit), nameOf(THEMES, settings.theme))],
+      [
+        'daten',
+        'Daten',
+        settings.export
+          ? `Letzter Export: ${formatDate(settings.export, { day: 'numeric', month: 'long', year: 'numeric' })}`
+          : 'Sichern, einlesen, löschen',
+      ],
+      ['ueber', 'Über die App', `Version ${VERSION || '–'}`],
+    ]
+      .map(x => listRow(...x))
+      .join('')}</div>`,
+  beim: () =>
+    dialogHead('Beim Training') +
+    `<div class="db"><h2 style="margin-top:6px">Pause</h2>${restChoice()}<h2>Bildschirm</h2>${checkboxRow('wach', 'Bildschirm anlassen')}</div>`,
+  sprache: () =>
+    dialogHead('Sprache') +
+    `<div class="db"><h2 style="margin-top:6px">App</h2>${languageChoice()}${nameLanguage('langUe', 'Namen der Übungen')}${nameLanguage('langMu', 'Namen der Muskeln')}<p class="sm mut" style="margin-top:14px">Die Suche findet immer deutsche und englische Namen.</p></div>`,
+  anzeige: () =>
+    dialogHead('Einheit und Aussehen') +
+    `<div class="db"><h2 style="margin-top:6px">Gewicht</h2>${unitChoice()}<h2>Aussehen</h2>${themeChoice()}</div>`,
+  daten: () =>
+    dialogHead('Daten') +
+    `<div class="db"><h2 style="margin-top:6px">Sicherung</h2><div class="row wrap">${button('export', 'Export speichern')}${button('impf', 'Export einlesen')}</div>${settings.export ? `<p class="sm" style="margin-top:10px">Letzter Export: ${formatDate(settings.export, { day: 'numeric', month: 'long', year: 'numeric' })}</p>` : ''}${checkboxRow('erinnern', 'An den Export erinnern')}<p class="sm mut" style="margin-top:10px">Der Export ist deine Sicherung. Beim Einlesen kommt dazu, was hier fehlt, Vorhandenes bleibt unverändert.</p>${NATIVE_TIMER ? '<p class="sm mut" style="margin-top:8px">Android sichert deine Daten zusätzlich verschlüsselt im Google-Konto, wenn die Sicherung am Handy eingeschaltet ist und eine Displaysperre eingerichtet ist.</p>' : '<p class="sm mut" style="margin-top:8px">Deine Daten liegen nur auf diesem Gerät. Speichere regelmäßig einen Export.</p>'}<p class="sm mut" data-off="1" style="margin-top:8px">${offlineText(1)}</p>
  <h2>Aus anderer App übernehmen</h2><p class="sm mut" style="margin-bottom:10px">Strong: Einstellungen, Daten exportieren. Die CSV-Datei hier auswählen, vor dem Speichern siehst du, was übernommen wird.</p><input type="file" id="impf" hidden>${button('impf', 'Strong-Datei auswählen')}
- <h2>Über die App</h2><p>Version ${VERSION || '–'}</p>${updateTip()}${NOTES.length ? button('neu', 'Was ist neu', 'sec', 'style="width:100%;margin:10px 0 14px"') : ''}<p class="sm mut">Figur: Muskeln nach Z-Anatomy, The open source atlas of anatomy (CC BY-SA 4.0) und BodyParts3D, The Database Center for Life Science (CC BY-SA 2.1 Japan), angepasst. Körper aus MakeHuman (CC0).</p>${button('ki', 'Hinweis zu KI', 'sec', 'style="width:100%;margin-top:14px"')}${button('liz', 'Lizenzen', 'sec', 'style="width:100%;margin-top:10px"')}</div>`
-    );
-  },
+ <h2>Löschen</h2>${button('leeren', 'Alles löschen')}</div>`,
+  ueber: () =>
+    dialogHead('Über die App') +
+    `<div class="db"><p>Version ${VERSION || '–'}</p>${NOTES.length ? button('neu', 'Was ist neu', 'sec', 'style="width:100%;margin:10px 0 14px"') : ''}<p class="sm mut">Figur: Muskeln nach Z-Anatomy, The open source atlas of anatomy (CC BY-SA 4.0) und BodyParts3D, The Database Center for Life Science (CC BY-SA 2.1 Japan), angepasst. Körper aus MakeHuman (CC0).</p>${button('ki', 'Hinweis zu KI', 'sec', 'style="width:100%;margin-top:14px"')}${button('liz', 'Lizenzen', 'sec', 'style="width:100%;margin-top:10px"')}</div>`,
   geraet: () =>
     dialogHead('Meine Geräte') +
     `<div class="db"><p class="sm mut">Tipp an, was du hast, oder trag es ein. Alles in ${KG}.</p>${[
@@ -127,16 +186,28 @@ Object.assign(ACTIONS, {
     if (b > v) for (let x = v + (t || (LB ? 5 : 2)); x <= b && N.length < 100; x += t || (LB ? 5 : 2)) N.push(x);
     setGear(a, [...new Set(ownedWeights(a).concat(N))]);
   },
+  beim: () => openDialog('beim'),
+  sprache: () => openDialog('sprache'),
+  anzeige: () => openDialog('anzeige'),
+  daten: () => openDialog('daten'),
+  ueber: () => openDialog('ueber'),
+  ziele: () => openDialog('ziele'),
+  fokus: k => {
+    const L = focusGroups();
+    settings.fokus = L.includes(k) ? L.filter(x => x != k) : L.concat(k);
+    save();
+    redraw();
+  },
   opt: () => openDialog('opt'),
-  /* The language is part of names and numbers, so the page reloads for it and opens the settings again */
+  /* The language is part of names and numbers, so the page reloads for it and opens the same dialogs again */
   ein: (k, v) => {
     if (settings[k] == v) return;
     settings[k] = v;
     save();
-    if (k == 'lang' || k == 'einheit') {
+    if (['lang', 'langUe', 'langMu', 'einheit'].includes(k)) {
       if (!view.setup)
         try {
-          sessionStorage.setItem('opt', 1);
+          sessionStorage.setItem('opt', view.stack.map(s => s.t).join());
         } catch {}
       location.reload();
       return;
@@ -148,11 +219,14 @@ Object.assign(ACTIONS, {
     dialogEl.querySelector('.db').scrollTop = y;
   },
   ki: () => openDialog('ki'),
-  liz: () =>
+  liz: () => {
+    const from = view.stack.at(-1);
     fetch('licenses.txt')
       .then(r => (r.ok ? r.text() : Promise.reject()))
-      .then(txt => openDialog('liz', { txt }))
-      .catch(() => showToast('Lizenzen konnten nicht geladen werden')),
+      /* Only if you have not moved on while it was loading */
+      .then(txt => view.stack.at(-1) == from && openDialog('liz', { txt }))
+      .catch(() => showToast('Lizenzen konnten nicht geladen werden'));
+  },
   neu: () => openDialog('neu'),
   defweg: () => {
     const b = damaged;
@@ -175,6 +249,7 @@ Object.assign(ACTIONS, {
       gr: [],
       rest: state.rest,
       uni: state.uni,
+      climb: state.climb,
       per: state.per,
       pl: state.pl,
       akt: state.akt,

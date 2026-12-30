@@ -85,7 +85,7 @@ Object.assign(ACTIONS, {
     state.hist = state.hist.filter(x => x != h);
     state.w = w.park || null;
     view.pad = null;
-    endEdit({});
+    endEdit(w);
     showToast(
       'Workout gelöscht',
       h &&

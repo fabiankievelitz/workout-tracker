@@ -1,9 +1,9 @@
 /* Variants: exercises of a group refer to each other under "How to". An exercise may be in several groups */
 export const VARIANTS =
   `bank schraeg negbank engbank khbank;schraeg khschraeg schraegm;khbank khschraeg;brustm schraegm brustiso;kabelfly kabelflyu kabelflyo butterfly;schraegfly flachfly kabelfly
-liege liegehoch liegefuss liegeeng liegering liegegr scappush;dip dipring dipbank dipm;klimm chin klimmneu klimmband aktivhang;latzug latzugeng latein latm
+liege liegehoch liegefuss liegeeng liegering liegegr scappush pike pikehoch hspu;dip dipring dipbank dipm;klimm chin klimmneu klimmband aktivhang;latzug latzugeng latein latm
 rudern rudunter pendlay brustrud;khr kabelrud1;kabelrud kabelrudw kabelrud1 ruderm;tbar tbarbrust brustrud;invrow ruderring;shrug shrugkh;hyper goodm superman
-kreuz sumo rdl trapbar;rdl rdlkh rdl1 goodm;press presssitz khpress pushp;khpress khpressst arnold pressm;seit kabelseit revfly;frontheb fronthebk;revfly revbutter revkabel;aufrud aufrudk;pike pikehoch hspu
+kreuz sumo rdl trapbar;rdl rdlkh rdl1 goodm;press presssitz khpress pushp;khpress khpressst arnold pressm;seit kabelseit revfly;frontheb fronthebk;revfly revbutter revkabel;aufrud aufrudk
 aussen rotband aussenl innenrot;ytw yheb wallslide aktivhang;scappush punch wallslide;curl schraegcurl konz szcurl hammer zottman;lhcurl szcurl obcurl;hammer hammerx hammerk;scott scottsz scottm spider;kabelcurl bayes
 unterarm unterob unterhr wickler;skull skullkh kickback;ueberkopf trizk;triz trizseil triz1;knie front goblet hack;goblet cossack pistol;strecker sissy;presse presse1;ausfall ausfallr ausfallg ausfalls bss stepup
 beugersi beugerli beugerst nordic;thrust thrust1 bridge bridge1;abdukt abduktk bandgang seitbein clam;addukt adduktk copen;knieheb kniehebk kneiau;slraussen fersezug kneiau;wadest wadeein wadem wadepr;wadesi wadekn wandwad;tibwand tibsitz fersengang
@@ -11,9 +11,9 @@ beinheb kniehang toesbar;crunch crunchball bicycle crossc revcrunch;negcrunch si
 hang hang1;hueft couch;vorbeuge vorbsitz;taube taubrueck;waded wadedso;bruecke bridge;box boxsitz box1;swing swing1 swingus;clean cleanh;pushp jerk;slam slams rotwurf;weit vert;wandsitz wandwad`
     .split(/[;\n]/)
     .map(l => l.split(' '));
-/* Progressions: from easy to hard. A name with _ is a step of the same exercise (PROGRESSION_STEPS: name, instructions, image if none of its own), it is entered there with its weight */
+/* Progressions: from easy to hard, an exercise is only in one, so that its step has one number. Extra weight comes last because it can grow without end. A name with _ is a step of the same exercise (PROGRESSION_STEPS: name, instructions, image if none of its own), it is entered there with its weight */
 export const PROGRESSIONS =
-  `liegehoch liege liege_last;liege liegefuss;dipbank dip dip_last;dip dipring;pike pikehoch hspu;schraegm khschraeg khschraeg_pause
+  `liegehoch liege liegefuss liegering liege_last;dipbank dip dipring dip_last;pike pikehoch hspu;schraegm khschraeg khschraeg_pause
 klimmband klimm klimm_last;invrow_knie invrow invrow_hoch;superman hyper hyper_last;hang hang_last hang1;ytw yheb yheb_pause;shrugkh shrug shrug_pause
 seit seit_pause seit_halb;revbutter revfly revfly_pause;rotband aussen aussen_langsam;wallslide scappush scappush_hoch
 curl schraegcurl schraegcurl_langsam;scottm scott scott_langsam;hammer obcurl obcurl_langsam;trizk ueberkopf ueberkopf_pause;unterob unterob_langsam wickler

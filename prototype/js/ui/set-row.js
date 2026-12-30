@@ -32,7 +32,7 @@ export function setRow(it, i, j, e, G, l, cols) {
     nm = setName(it, j),
     pv = previousSet(it, j, l),
     end = G.at(-1).k.at(-1);
-  G.forEach(g => g.k.forEach(f => (s[f] ??= s[baseField(f)])));
+  G.forEach(g => g.k.forEach(f => (s[f] ??= s[baseField(f)] ?? 0)));
   if (typeof s.kg0 != 'string') s.kg0 = loadKey(s);
   const cell = (f, u) => {
       const on = view.pad?.s == s && view.pad.f == f,

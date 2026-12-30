@@ -1,7 +1,7 @@
 import { GROUPS } from '../data/muscles.js';
 import { GEAR_NAMES } from '../data/equipment.js';
 import { TYPES } from '../data/labels.js';
-import { EN } from '../core/language.js';
+import { EN, groupName } from '../core/language.js';
 import { escapeHtml } from '../core/format.js';
 import { MAX_NAME } from '../core/limits.js';
 import { state } from '../core/store.js';
@@ -43,7 +43,7 @@ Object.assign(DIALOGS, {
         .map(([k, l]) => `<option value="${k}" ${w(k, e?.t)}>${l}</option>`)
         .join(
           '',
-        )}</select>${da ? '<p class="sm mut" style="margin-top:4px">Fest, weil die Übung schon in Workouts vorkommt.</p>' : ''}<p class="sm mut" style="margin-top:12px">Gruppe</p><select class="in" id="ng" aria-label="Gruppe">${GROUPS.map(g => `<option value="${g}" ${w(g, e ? e.g : view.group)}>${g}</option>`).join('')}</select><p class="sm mut" style="margin-top:12px">Gerät</p><select class="in" id="nk" aria-label="Gerät"><option value="">Keine Angabe</option>${Object.entries(
+        )}</select>${da ? '<p class="sm mut" style="margin-top:4px">Fest, weil die Übung schon in Workouts vorkommt.</p>' : ''}<p class="sm mut" style="margin-top:12px">Gruppe</p><select class="in" id="ng" aria-label="Gruppe">${GROUPS.map(g => `<option value="${g}" ${w(g, e ? e.g : view.group)}>${groupName(g)}</option>`).join('')}</select><p class="sm mut" style="margin-top:12px">Gerät</p><select class="in" id="nk" aria-label="Gerät"><option value="">Keine Angabe</option>${Object.entries(
         GEAR_NAMES,
       )
         .map(([k, l]) => `<option value="${k}" ${w(k, e?.k)}>${l}</option>`)

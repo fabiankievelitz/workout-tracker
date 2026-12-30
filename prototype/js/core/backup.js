@@ -11,6 +11,7 @@ import { baseId } from './exercises.js';
 import { baseField, fields } from './sets.js';
 import { IMPORT_MODES } from './strong-import.js';
 
+/* What an export would add. Everything from the file is checked and rebuilt, because IDs and numbers later appear unescaped in the page */
 export function planRestore(text) {
   let x;
   try {
@@ -48,7 +49,7 @@ export function planRestore(text) {
   const E = i => builtIn(baseId(i)) || b.own.concat(own).find(o => o.id == baseId(i)),
     toSet = (e, s) => {
       const n = { k: ['w', 'd', 'p'].includes(s.k) ? s.k : 'a' };
-      for (const f of ['kg', 'kgR', 'r', 'rR', 'rT', 'rW', 's', 'sR', 'cm', 'min', 'km', 'rir', 'h'])
+      for (const f of ['kg', 'kgR', 'r', 'rR', 'rT', 'rW', 's', 'sR', 'cm', 'min', 'km', 'hm', 'lv', 'rir', 'h'])
         if (z(s[f])) n[f] = s[f];
       for (const [f] of fields(e)) if (f == baseField(f)) n[f] ??= 0;
       return n;
@@ -76,6 +77,10 @@ export function planRestore(text) {
       ];
     });
   const known = new Set(b.hist.map(h => h.id)),
+    inFile = new Set(W.map(h => h.id)),
+    newest = W.map(h => h.d)
+      .sort()
+      .at(-1),
     newWorkouts = [...new Map(W.filter(h => !known.has(h.id)).map(h => [h.id, h])).values()].sort(byDate),
     measured = k => {
       const { f, min, max } = MEASUREMENTS[k],
@@ -123,6 +128,8 @@ export function planRestore(text) {
       newWorkouts,
     ),
     neu: newWorkouts,
+    /* The file is a backup up to its newest workout, unless this device has older ones that are not in it */
+    until: newest && b.hist.every(h => h.d > newest || inFile.has(h.id)) ? newest : null,
     da: W.length - new Set(newWorkouts.map(h => h.id)).size,
     weg: dropped,
     own: own.filter(o => !da.has(o.id)),

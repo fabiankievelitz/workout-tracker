@@ -2,6 +2,24 @@
 
 The top section is the version of the current code. The number is written only here: the app, the APK and the release page read it from this file. One line per change, worded the way people notice it in the app, with the German line at the same position in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.3
+
+- New installations start in the language of the phone. Exercise and muscle names can have their own language, for example English names in the German app
+- Adding an exercise shows the best fit first, based on your week, your habits and your recovery
+- Goals in the settings steer the recommendations: muscle, strength or fitness, your split and muscle groups to focus on
+- The settings are a short list that opens submenus
+- Filter by muscle group and by strength, stretching, cardio or jumps. Sorting is now right above the list
+- Stretches only ask for the time and no longer count as training sets
+- Cardio shows your speed and takes meters climbed, incline or level
+- Progressions are one list, numbered from easy to hard
+- Drag an exercise or dialog down to close it
+- Clearer exercise images, with corrections for leg curls, the doorway chest stretch and the kettlebell halo
+- Fixed: deleting a custom exercise after going round in circles between linked exercises crashed the app. Swiping away a set and then quickly holding another exercise no longer moves or deletes the wrong thing. Charts are no longer cut off with very large type
+- Fixed: after restoring an export, the app no longer says right away that your workouts exist only on this device. Custom exercises you never did are no longer suggested
+- In German, "Fliegende" is now called "Butterfly"
+- The muscles of all exercises were compared with studies that measured muscle growth. 98 exercises now count differently, also in past workouts: squats hardly train the straight head of the quadriceps, the leg press fully trains the glutes
+- Exercise cues checked against further studies: for example land quietly after jumps, do not grip very wide in pull-ups, focus on the biceps in curls
+
 ## 0.2
 
 - Reminder to save an export when the last one was long ago, can be turned off in the settings

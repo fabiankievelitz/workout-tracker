@@ -2,10 +2,9 @@ import { ENGLISH } from '../data/english.js';
 import { MUSCLE_NAMES } from '../data/muscles.js';
 import { GEAR, GEAR_NAMES } from '../data/equipment.js';
 import { STRONG_NAMES, SHORT_NAMES } from '../data/strong-names.js';
-import { EN } from './language.js';
+import { EN, EXERCISES_EN, groupName } from './language.js';
 import { baseId } from './exercises.js';
 
-/* Filtered and sorted exercises with number of workouts n, last day d and frequency f (older ones count less). k = section */
 /* Every word of the input has to occur, in any order. The search covers the name, other names (English, from Strong, abbreviations), then group, equipment, variations and muscles.
  If there are few exact matches, similar ones are added (typos) */
 export const foldText = s => {
@@ -64,7 +63,7 @@ export function matchExercise(e, W, fuzzy = 0) {
   const id = baseId(e.id),
     B = [EN ? EN.t(e.n) : e.n],
     A = [
-      ...(!EN && ENGLISH?.ex[id] ? [englishName(id)] : []),
+      ...(!EXERCISES_EN && ENGLISH.ex[id] ? [englishName(id)] : []),
       ...(searchNames[id] || []),
       SHORT_NAMES[id],
       e.al,
@@ -72,7 +71,7 @@ export function matchExercise(e, W, fuzzy = 0) {
     C = fuzzy
       ? []
       : [
-          EN ? EN.t(e.g) : e.g,
+          EN ? EN.t(groupName(e.g)) : groupName(e.g),
           ...(GEAR[id] || [e.k]).map(k => GEAR_NAMES[k]).filter(Boolean),
           ...(e.v || []),
           ...(e.P || []).map(m => MUSCLE_NAMES[m]),

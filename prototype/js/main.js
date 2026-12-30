@@ -74,6 +74,11 @@ document.addEventListener('visibilitychange', () => {
 if (state.w) checkAlarm();
 /* Back button on Android: true if the app itself closed something */
 window.appBack = () => {
+  const menu = $('.sortm:popover-open');
+  if (menu) {
+    menu.hidePopover();
+    return true;
+  }
   if (view.stack.length) {
     backDialog();
     return true;
@@ -222,16 +227,16 @@ setInterval(() => {
 render();
 EN?.an();
 try {
-  if (sessionStorage.getItem('opt')) {
-    sessionStorage.removeItem('opt');
-    openDialog('opt');
-  }
+  const open = sessionStorage.getItem('opt');
+  sessionStorage.removeItem('opt');
+  open?.split(',').forEach(t => openDialog(t));
 } catch {}
 addEventListener('DOMContentLoaded', () => {
   loadBody();
   if (
     !IOS_BROWSER &&
     !settings.fertig &&
+    !view.stack.length &&
     !state.hist.length &&
     !state.bw.length &&
     !state.own.length &&
