@@ -14,6 +14,7 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für die App: dieselben Versio
 - Steigerungen sind eine Liste, nummeriert von leicht nach schwer
 - Übungen und Dialoge lassen sich zum Schließen nach unten ziehen
 - Klarere Bilder der Übungen, mit Korrekturen bei Beinbeugern, Brustdehnung am Türrahmen und Kettlebell Halo
+- Behoben: Wer im Kreis durch verlinkte Übungen ging und dann eine eigene löschte, brachte die App zum Absturz. Wer einen Satz wegwischte und gleich danach eine andere Übung festhielt, verschiebt oder löscht nichts Falsches mehr. Diagramme sind bei sehr großer Schrift nicht mehr abgeschnitten
 - „Fliegende“ heißen jetzt „Butterfly“
 
 ## 0.2

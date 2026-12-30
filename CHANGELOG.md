@@ -14,6 +14,7 @@ The top section is the version of the current code. The number is written only h
 - Progressions are one list, numbered from easy to hard
 - Drag an exercise or dialog down to close it
 - Clearer exercise images, with corrections for leg curls, the doorway chest stretch and the kettlebell halo
+- Fixed: deleting a custom exercise after going round in circles between linked exercises crashed the app. Swiping away a set and then quickly holding another exercise no longer moves or deletes the wrong thing. Charts are no longer cut off with very large type
 - In German, "Fliegende" is now called "Butterfly"
 
 ## 0.2

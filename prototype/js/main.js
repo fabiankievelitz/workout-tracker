@@ -236,6 +236,7 @@ addEventListener('DOMContentLoaded', () => {
   if (
     !IOS_BROWSER &&
     !settings.fertig &&
+    !view.stack.length &&
     !state.hist.length &&
     !state.bw.length &&
     !state.own.length &&

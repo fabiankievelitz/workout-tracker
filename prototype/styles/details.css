@@ -106,6 +106,9 @@
   overflow: visible;
   padding: 8px 0;
 }
+.wrapc .chip {
+  max-width: 100%;
+}
 .imp {
   display: block;
   padding: 12px 0;

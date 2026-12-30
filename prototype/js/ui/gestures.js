@@ -58,7 +58,9 @@ mainEl.addEventListener('pointerdown', ev => {
   if (hd) {
     g.m = 'wait';
     g.t = setTimeout(() => {
-      if (gesture == g) dragStart(g);
+      if (gesture != g) return;
+      if (isStale(g)) gesture = null;
+      else dragStart(g);
     }, 350);
     gesture = g;
   } else if (sr) {
@@ -66,6 +68,8 @@ mainEl.addEventListener('pointerdown', ev => {
     gesture = g;
   }
 });
+/* If the page is redrawn under the finger (a set just swiped away disappears), row and number no longer fit together: the gesture ends without effect */
+const isStale = g => !(g.hd || g.sr).isConnected;
 document.addEventListener('pointermove', ev => {
   const g = gesture;
   if (!g || ev.pointerId != g.id) return;
@@ -108,7 +112,7 @@ export function endGesture(ev) {
   if (!g || ev.pointerId != g.id) return;
   gesture = null;
   clearTimeout(g.t);
-  const ok = ev.type == 'pointerup';
+  const ok = ev.type == 'pointerup' && !isStale(g);
   if (g.m == 'swipe') {
     ignoreClickUntil = Date.now() + 300;
     const b = g.sr.parentNode,
@@ -270,6 +274,7 @@ export function dragStart(g) {
   glide(old);
 }
 export function dragEnd(g, ok) {
+  if (isStale(g)) return render();
   const it = state.w.items[g.hd.closest('.item').dataset.it],
     bl = blocks();
   if (ok) {
