@@ -4,23 +4,16 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für die App: dieselben Versio
 
 ## 0.3
 
-- Neue Installationen starten in der Sprache des Handys: Deutsch auf deutschen Handys, sonst Englisch. Wenn du die App schon benutzt, bleibt deine Sprache
-- Beim Hinzufügen einer Übung steht in einer einzigen Liste oben, was am besten passt: erst große Übungen, gegen Ende des Workouts kleine für Lücken in deiner Woche. Dabei zählt, was du oft machst und was sich noch erholen muss, auch innerhalb des Workouts. Die neue Sortierung „Passt am besten“ macht das auch bei einer Muskelgruppe oder einem Filter
-- Neu in den Einstellungen unter „Meine Ziele“: Muskelaufbau, Kraft oder fit bleiben, Ganzkörper, Ober- oder Unterkörper, im Wechsel oder Push, Pull, Beine, und Muskelgruppen als Schwerpunkt. Die Empfehlungen richten sich danach
-- Die Sortierung „Meine zuerst“ heißt jetzt „In letzter Zeit oft“. Die Auswahl beim Hinzufügen und die Seite Übungen merken sich ihre Sortierung getrennt. Sie steht jetzt direkt über der Liste statt im Filter
-- Im Filter stehen auch die Muskelgruppen, und Kettlebell, Band und Ball sind getrennt
-- Der Filter kann nur Kraft, Dehnen, Cardio oder Sprünge zeigen und merkt sich die Wahl
-- Dehnungen fragen nur noch nach der Zeit, starten mit einem Satz und ohne Pause und zählen nicht mehr als Trainingssätze für den Muskel. Füg so viele Sätze hinzu, wie du willst
-- Cardio zeigt dein Tempo, beim Laufen zum Beispiel in Minuten je Kilometer, auch als Diagramm. Dazu kommen die Höhenmeter oder am Gerät Steigung oder Stufe, die Wahl steht im Menü der Übung. Intervalle sind weitere Einträge
-- Der Kettlebell Halo hat vier Bilder, die den Weg um den Kopf zeigen
-- Außenrotation und Seitgang mit Band zeigen „Band“ statt „Körpergewicht“, und bei der Außenrotation ist ein- und beidarmig erklärt
-- Die kleinen Vorschaubilder zeigen die Übung an der Stelle, an der man sie am besten erkennt, einen Ausfallschritt also im Ausfallschritt statt stehend
-- Rudern, Latzug, Außenrotation und weitere Übungen sind von der Seite oder von vorn zu sehen, damit man die Bewegung erkennt. Die Figur steht mittig über dem Text
-- Beinbeuger: Das Polster liegt auf der richtigen Seite des Beins
-- Die Steigerung ist eine Liste, durchnummeriert von leicht nach schwer, beim Liegestütz zum Beispiel von erhöhten Händen bis zum Zusatzgewicht. Jeder Liegestütz führt jetzt zu allen anderen
-- Eine geöffnete Übung und jeden anderen Dialog kannst du zum Schließen nach unten ziehen. Zurück in der Übungsliste bist du an derselben Stelle wie vorher
-- Brustdehnung am Türrahmen: Der Unterarm liegt hinter dem Rahmen, drei Bilder zeigen den Weg in die Dehnung
-- Fliegende heißen jetzt Butterfly. Die Suche findet auch den alten Namen
+- Neue Installationen starten in der Sprache des Handys
+- Beim Hinzufügen steht oben, was am besten passt: nach deiner Woche, deinen Gewohnheiten und deiner Erholung
+- Ziele in den Einstellungen steuern die Empfehlungen: Muskelaufbau, Kraft oder fit bleiben, Aufteilung und Schwerpunkte
+- Filter nach Muskelgruppe und nach Kraft, Dehnen, Cardio oder Sprüngen. Die Sortierung steht jetzt direkt über der Liste
+- Dehnübungen fragen nur nach der Zeit und zählen nicht mehr als Trainingssätze
+- Cardio zeigt dein Tempo und nimmt Höhenmeter, Steigung oder Stufe auf
+- Steigerungen sind eine Liste, nummeriert von leicht nach schwer
+- Übungen und Dialoge lassen sich zum Schließen nach unten ziehen
+- Klarere Bilder der Übungen, mit Korrekturen bei Beinbeugern, Brustdehnung am Türrahmen und Kettlebell Halo
+- „Fliegende“ heißen jetzt „Butterfly“
 
 ## 0.2
 
