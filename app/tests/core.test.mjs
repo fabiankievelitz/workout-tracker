@@ -149,6 +149,13 @@ test('band exercises: the band is the resistance, not the body weight', async ()
 test('search finds the butterfly exercises by their old name', () => {
   assert.ok(matchExercise(exercise('kabelfly'), ['fliegende']));
 });
+test('an exercise is in one progression only, all push-ups refer to each other', async () => {
+  const { PROGRESSIONS, VARIANTS } = await import('../../prototype/js/data/progressions.js'), seen = new Map();
+  PROGRESSIONS.forEach((l, n) => l.forEach(i => { const id = i.split('_')[0]; assert.equal(seen.get(id) ?? n, n, id); seen.set(id, n); }));
+  const pushUps = allExercises().filter(e => /push-up|liegestütz/i.test(e.n)).map(e => e.id);
+  assert.equal(pushUps.length, 10);
+  assert.ok(VARIANTS.some(v => pushUps.every(id => v.includes(id))));
+});
 test('stretches: only the time, start with one set, no sets for the muscle', async () => {
   const { kindOf, isStretch } = await core('exercises'), { fields, formatSet } = await core('sets');
   const stretch = exercise('brustd'), hang = exercise('hang');

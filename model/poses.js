@@ -350,7 +350,7 @@ zeig('boxsitz','Sitzen|Flug|Landen|Aufrichten','acbd');zeig('box1','Absprung|Flu
  const kette=(id,ph,mehr,o={},a={})=>st(id,{...o,ger:[...(o.ger||P[id].ger||[]),...mehr]},{...P[id][ph],...a});
  P.cossack_fest=st('cossack',{offen:0,hand:'st',cam:[30,8],ger:[pfosten(.32,.50)]},{...P.cossack.b,L:{...P.cossack.b.L,g:[.32,1.02,.50],e:[1,-1,0]},R:{...P.cossack.b.R,g:[-.32,.92,.50],e:[1,-1,0]}});
  P.cossack_last=st('cossack',{offen:0,hand:'st',ger:[hoerner()]},{...P.cossack.b,L:{...P.cossack.b.L,g:[.375,.76,.24],e:[.3,-1,-.1]},R:{...P.cossack.b.R,g:[-.265,.76,.24],e:[.3,-1,-.1]}});
- P.liege_last=kette('liege','a',[aufBrust([0,.10,-.105],.16)]);
+ P.liege_last=kette('liege','a',[T=>T.scheibe(an(T,'brust',[0,.15,-.085]),T.app(T.R.brust,[0,.12,1]),.14)]);
  P.dip_last=kette('dip','a',[gurt(.50,.12)],{cam:[20,8]});
  P.klimm_last=kette('klimm','a',[gurt(.50,.14)],{cam:[78,4]});
  P.hang_last=kette('hang','a',[gurt(.50,.14)],{cam:[78,4]});

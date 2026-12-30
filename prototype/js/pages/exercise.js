@@ -26,8 +26,15 @@ export const TABS = [
   ['log', 'Verlauf'],
   ['how', 'Ausführung'],
 ];
-export const variantsOf = e =>
-  [...new Set(VARIANTS.filter(f => f.includes(baseId(e.id))).flat())].filter(id => id != baseId(e.id)).map(builtIn);
+const stepsOf = id => PROGRESSIONS.find(l => l.some(i => i.split('_')[0] == id));
+/* Without those that are already steps of the progression above */
+export const variantsOf = e => {
+  const id = baseId(e.id),
+    steps = stepsOf(id) || [];
+  return [...new Set(VARIANTS.filter(f => f.includes(id)).flat())]
+    .filter(x => x != id && !steps.includes(x))
+    .map(builtIn);
+};
 export const stepImage = i => PROGRESSION_STEPS[i][2] || i + '-a';
 export const stepExercise = i => builtIn(i.split('_')[0]);
 /* w: there is a harder step */

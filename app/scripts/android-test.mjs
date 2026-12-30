@@ -117,6 +117,8 @@ const inPlace = b => b.count == 1 && b.gap == 0;
 const alarms = () => (shell('dumpsys alarm').split('Removal history')[0].split('pending alarms')[1]?.match(/tag=\*walarm\*:de\.workouttracker\.app\/\.RestAlarmReceiver/g) || []).length;
 
 async function test() {
+  // An emulator stopped right after the last run may still have large type
+  shell('settings put system font_scale 1.0');
   // Update over an older version, with entries
   shell(`pm uninstall ${ID} || true`);
   adb('install', process.argv[2] || APK);

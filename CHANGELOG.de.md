@@ -16,6 +16,7 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für die App: dieselben Versio
 - Die kleinen Vorschaubilder zeigen die Übung an der Stelle, an der man sie am besten erkennt, einen Ausfallschritt also im Ausfallschritt statt stehend
 - Rudern, Latzug, Außenrotation und weitere Übungen sind von der Seite oder von vorn zu sehen, damit man die Bewegung erkennt. Die Figur steht mittig über dem Text
 - Beinbeuger: Das Polster liegt auf der richtigen Seite des Beins
+- Die Steigerung ist eine Liste, durchnummeriert von leicht nach schwer, beim Liegestütz zum Beispiel von erhöhten Händen bis zum Zusatzgewicht. Jeder Liegestütz führt jetzt zu allen anderen
 - Eine geöffnete Übung und jeden anderen Dialog kannst du zum Schließen nach unten ziehen
 - Brustdehnung am Türrahmen: Der Unterarm liegt hinter dem Rahmen, drei Bilder zeigen den Weg in die Dehnung
 - Fliegende heißen jetzt Butterfly. Die Suche findet auch den alten Namen
