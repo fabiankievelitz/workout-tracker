@@ -386,7 +386,7 @@ EXTRA(
 );
 EXTRA(
   'kabelfly',
-  'Fliegende am Kabel',
+  'Butterfly am Kabel',
   'Brust',
   'wr',
   [10, 15],
@@ -447,7 +447,7 @@ EXTRA(
 );
 EXTRA(
   'schraegfly',
-  'Fliegende auf der Schrägbank',
+  'Butterfly auf der Schrägbank',
   'Brust',
   'wr',
   [10, 15],
@@ -1930,7 +1930,7 @@ EXTRA(
 );
 EXTRA(
   'flachfly',
-  'Fliegende auf der Flachbank',
+  'Butterfly auf der Flachbank',
   'Brust',
   'wr',
   [10, 15],
@@ -1946,7 +1946,7 @@ EXTRA(
 );
 EXTRA(
   'kabelflyu',
-  'Fliegende am Kabel von unten nach oben',
+  'Butterfly am Kabel von unten nach oben',
   'Brust',
   'wr',
   [10, 15],
@@ -1961,7 +1961,7 @@ EXTRA(
 );
 EXTRA(
   'kabelflyo',
-  'Fliegende am Kabel von oben nach unten',
+  'Butterfly am Kabel von oben nach unten',
   'Brust',
   'wr',
   [10, 15],

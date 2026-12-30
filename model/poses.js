@@ -370,4 +370,8 @@ zeig('boxsitz','Sitzen|Flug|Landen|Aufrichten','acbd');zeig('box1','Absprung|Flu
  P.copen_knie=st('copen',{ger:[matte(-.60,.75),bankquer(-.44,.40,.35)]},{...P.copen.a,R:{...P.copen.a.R,f:[-.34,.50,-.56],kn:[1,0,-1]}});
  P.lsit_knie=st('lsit',{},{...P.lsit.a,f:[.06,.30,.34],kn:[0,1,.6],fp:35});}
 for(const p of Object.values(P))p.zeig??=p.b?[['a','Start'],['b','Ende']]:[['a','']];
+/* Thumbnail: the image that shows the exercise best, not the start. Usually the end position b, these are the exceptions */
+const MINI={a:'bank schraeg khbank khschraeg engbank negbank kabelfly kabelflyo butterfly kreuz sumo trapbar hyper stepup addukt ueberkopf trizk slam slams arnold ytw ausfallg box1',c:'box boxsitz halo',d:'clean cleanh zottman'};
+for(const[k,ids]of Object.entries(MINI))for(const i of ids.split(' '))P[i].mini=k;
+for(const p of Object.values(P))p.mini??=p.zeig.some(z=>z[0]=='b')?'b':p.zeig[0][0];
 })();

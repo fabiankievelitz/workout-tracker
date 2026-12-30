@@ -200,11 +200,17 @@ export const muscleChips = () => {
       : '')
   );
 };
-export const filterBar = () => {
+/* Small menu directly below the current sorting. As a popover it closes by itself on a tap next to it or with the back button */
+const sortMenu = sel => {
+  const id = sel ? 'sortd' : 'sortp',
+    so = currentSort();
+  return `<div class="sortc"><button popovertarget="${id}" aria-label="Sortieren">${sortNames().find(x => x[0] == so)[1]}</button><div id="${id}" class="sortm" popover>${sortNames()
+    .map(([k, l]) => button('sort:' + k, l, '', `aria-pressed="${k == so}"`))
+    .join('')}</div></div>`;
+};
+export const filterBar = sel => {
   const L = Object.entries(view.filters).filter(x => x[1] && x[0] != 'mus');
-  return `<div class="row"><input class="in grow" id="q" type="search" maxlength="${MAX_NAME}" placeholder="Übung suchen" aria-label="Übung suchen" value="${escapeHtml(view.query)}">${button('filt', 'Filter' + (L.length ? ` (${L.length})` : ''), 'sec')}</div><div style="margin:6px 0">${muscleChips()}</div><div class="row wrap sortrow">${L.map(([k, v]) => button(`fs:${k}:${v}`, FILTER_NAMES[k](v) + ' ✕', 'chip', `aria-pressed="true" aria-label="Filter ${FILTER_NAMES[k](v)} entfernen"`)).join('')}<select data-sort aria-label="Sortieren">${sortNames()
-    .map(([k, l]) => `<option value="${k}" ${k == currentSort() ? 'selected' : ''}>${l}</option>`)
-    .join('')}</select></div>`;
+  return `<div class="row"><input class="in grow" id="q" type="search" maxlength="${MAX_NAME}" placeholder="Übung suchen" aria-label="Übung suchen" value="${escapeHtml(view.query)}">${button('filt', 'Filter' + (L.length ? ` (${L.length})` : ''), 'sec')}</div><div style="margin:6px 0">${muscleChips()}</div><div class="row wrap sortrow">${L.map(([k, v]) => button(`fs:${k}:${v}`, FILTER_NAMES[k](v) + ' ✕', 'chip', `aria-pressed="true" aria-label="Filter ${FILTER_NAMES[k](v)} entfernen"`)).join('')}${sortMenu(sel)}</div>`;
 };
 export const libraryPage = () =>
   `${pageHead('Übungen', 'style="margin-bottom:14px"')}${filterBar()}<div id="lib">${libraryList()}</div>`;
@@ -230,13 +236,18 @@ export function keepScroll() {
         })();
     });
 }
-/* The sorting chosen above the list. Only the list is redrawn */
-export function setSort(v) {
-  state[sortKey()] = v;
-  save();
-  const sel = !!view.stack.length;
-  $(sel ? '#dlg #lib' : '#main #lib').innerHTML = libraryList(sel);
-}
+/* The menu opens with its right edge below the button and closes when the list is scrolled */
+document.addEventListener(
+  'beforetoggle',
+  e => {
+    if (!e.target.classList?.contains('sortm') || e.newState != 'open') return;
+    const r = e.target.previousElementSibling.getBoundingClientRect();
+    e.target.style.top = r.bottom + 'px';
+    e.target.style.right = document.documentElement.clientWidth - r.right + 'px';
+  },
+  true,
+);
+document.addEventListener('scroll', () => $('.sortm:popover-open')?.hidePopover(), true);
 export function refreshFilter() {
   if (view.tab == 'lib') render();
   if (!view.stack.length) return;
@@ -254,13 +265,22 @@ Object.assign(DIALOGS, {
   },
   pick: p =>
     dialogHead(p.swap != null ? 'Ersetzen durch' : 'Übung wählen') +
-    `<div class="db">${filterBar()}<div id="lib">${libraryList(true)}</div></div>${p.swap != null ? '' : `<div class="df">${button('addpick', view.picked.size ? `${view.picked.size} ${view.picked.size > 1 ? 'Übungen' : 'Übung'} hinzufügen` : 'Übungen antippen', 'pri', view.picked.size ? '' : 'disabled style="opacity:.5"')}</div>`}`,
+    `<div class="db">${filterBar(true)}<div id="lib">${libraryList(true)}</div></div>${p.swap != null ? '' : `<div class="df">${button('addpick', view.picked.size ? `${view.picked.size} ${view.picked.size > 1 ? 'Übungen' : 'Übung'} hinzufügen` : 'Übungen antippen', 'pri', view.picked.size ? '' : 'disabled style="opacity:.5"')}</div>`}`,
 });
 Object.assign(ACTIONS, {
   filt: () => openDialog('filt'),
   fs: (k, v) => {
     view.filters[k] = view.filters[k] == v ? '' : v;
     refreshFilter();
+  },
+  /* Only the list and the menu are redrawn */
+  sort: v => {
+    state[sortKey()] = v;
+    save();
+    const sel = !!view.stack.length,
+      w = sel ? dialogEl : mainEl;
+    w.querySelector('.sortc').outerHTML = sortMenu(sel);
+    w.querySelector('#lib').innerHTML = libraryList(sel);
   },
   fs0: () => {
     view.filters = {};

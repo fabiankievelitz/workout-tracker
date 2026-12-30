@@ -146,3 +146,6 @@ test('band exercises: the band is the resistance, not the body weight', async ()
   assert.equal(fields(rotation)[0][1], 'kg');
   assert.equal(formatSet(pullUp, set(0, 8)), 'Körpergewicht × 8');
 });
+test('search finds the butterfly exercises by their old name', () => {
+  assert.ok(matchExercise(exercise('kabelfly'), ['fliegende']));
+});

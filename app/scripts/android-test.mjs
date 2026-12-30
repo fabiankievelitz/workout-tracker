@@ -144,6 +144,17 @@ async function test() {
   await back(); await back();
   check('Back button closes dialogs', !await visible('dialog[open]'));
   await tap('nav button', 'Übungen');
+  await tap('.sortc > button');
+  const menu = () => js(`(() => { const r = document.querySelector('.sortm:popover-open')?.getBoundingClientRect(); return r && r.width < innerWidth * .7 && r.height < innerHeight * .5; })()`);
+  check('Sorting opens a small menu', await menu());
+  shot('2-sorting');
+  await back();
+  check('Back button closes only the menu', !await menu() && await title() == 'Übungen');
+  await tap('.sortc > button');
+  await tap('.sortm button', 'Name A bis Z');
+  check('Sorting is applied', !await menu() && (await state()).sort == 'az');
+  await tap('.sortc > button');
+  await tap('.sortm button', 'In letzter Zeit oft');
   await tap('[data-a="info:bank"]');
   check('Exercise shows its four images', await until(() => js(`(() => { const i = [...document.querySelectorAll('dialog .streif img')]; return i.length == 4 && i.every(x => x.naturalWidth); })()`)));
   shot('2-exercise');

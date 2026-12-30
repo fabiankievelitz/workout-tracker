@@ -159,16 +159,35 @@ main > .seg {
   gap: 8px;
   margin: -6px 0 -12px;
 }
-.sortrow select {
-  min-height: 44px;
+.sortc {
   margin-left: auto;
-  background: transparent;
-  border: 0;
+}
+.sortc > button {
   font-size: var(--f2);
   color: var(--mut);
-  text-align: right;
 }
-.sortrow option {
+.sortc > button::after {
+  content: ' ▾';
+}
+.sortm {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 4px 0;
+  border: 1px solid var(--rand);
+  border-radius: 12px;
   background: var(--bg);
   color: var(--ink);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.35);
+}
+.sortm button {
+  display: block;
+  width: 100%;
+  padding: 0 16px;
+  font-size: var(--f2);
+  text-align: left;
+}
+.sortm [aria-pressed='true'] {
+  color: var(--ac);
+  font-weight: 600;
 }

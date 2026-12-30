@@ -10,6 +10,8 @@ The top section is the version of the current code. The number is written only h
 - The filter has the muscle groups too, and kettlebell, band and ball are separate
 - The kettlebell halo has four images that show the way around the head
 - Band external rotation and banded side walk say "Band" instead of "Bodyweight", and the rotation explains one and two arms
+- The small preview images show the exercise at its most telling point, a lunge in the lunge instead of standing
+- In German, "Fliegende" is now called "Butterfly". The search still finds the old name
 
 ## 0.2
 

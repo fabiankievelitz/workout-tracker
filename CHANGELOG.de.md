@@ -10,6 +10,8 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für die App: dieselben Versio
 - Im Filter stehen auch die Muskelgruppen, und Kettlebell, Band und Ball sind getrennt
 - Der Kettlebell Halo hat vier Bilder, die den Weg um den Kopf zeigen
 - Außenrotation und Seitgang mit Band zeigen „Band“ statt „Körpergewicht“, und bei der Außenrotation ist ein- und beidarmig erklärt
+- Die kleinen Vorschaubilder zeigen die Übung an der Stelle, an der man sie am besten erkennt, einen Ausfallschritt also im Ausfallschritt statt stehend
+- Fliegende heißen jetzt Butterfly. Die Suche findet auch den alten Namen
 
 ## 0.2
 

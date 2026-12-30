@@ -19,7 +19,7 @@ const figur = async offen => {
 };
 // Which muscles work is only stated in the app (P, Q and T of the exercise)
 const { EXERCISES } = await import('../prototype/js/data/exercises.js'), alle = Object.fromEntries(EXERCISES.map(e => [e.id, [e.P || [], e.Q || [], e.T || []]]));
-const ev = await figur(false), posen = await ev(`return Object.fromEntries(Object.entries(FIGUR.posen).map(([i,p])=>[i,[!!p.offen,p.zeig.map(z=>z[0]).join(''),p.zeig.map(z=>z[1])]]))`);
+const ev = await figur(false), posen = await ev(`return Object.fromEntries(Object.entries(FIGUR.posen).map(([i,p])=>[i,[!!p.offen,p.zeig.map(z=>z[0]).join(''),p.zeig.map(z=>z[1]),p.mini]]))`);
 for (const i in posen) if (i.includes('_')) alle[i] = alle[i.split('_')[0]]; // Steps of a progression: exercise_step, muscles as in the exercise
 const ohne = Object.keys(alle).filter(i => !posen[i]); if (ohne.length) console.log('Ohne Stellung in poses.js:', ohne.join(', '));
 const liste = Object.keys(alle).filter(i => posen[i] && (!wahl.length || wahl.includes(i)));
@@ -28,7 +28,7 @@ const datei = u => Buffer.from(u.split(',')[1], 'base64'), foto = {}; let summe 
 const zeichnen = async (ev, i) => {
   const [h, k, ...z] = await ev(`window.G??=neu(1680,2100);const g=G;g.f.uebung('${i}',${JSON.stringify(alle[i][0])},${JSON.stringify(alle[i][1])},${JSON.stringify(alle[i][2])});const kasten=L=>{let x0=9e9,y0=9e9,x1=0,y1=0;for(const c of L){const d=c.getContext('2d').getImageData(0,0,1680,2100).data;for(let y=0;y<2100;y+=3)for(let x=0;x<1680;x+=3)if(d[(y*1680+x)*4]<238){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}}return[x0-24,y0-24,x1-x0+48,y1-y0+48]};
    const L=${JSON.stringify([...new Set(posen[i][1])])}.map(u=>{g.f.bild(u);return klein(g.c,1680,2100,'#fff')}),aus=(c,x0,y0,b,B,H)=>{const z=document.createElement('canvas');z.width=B;z.height=H;const x=z.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,B,H);x.imageSmoothingQuality='high';x.drawImage(c,-x0*B/b,-y0*B/b,1680*B/b,2100*B/b);return z.toDataURL('image/webp',.86)};
-   let[x0,y0,b,h]=kasten(L);const m=h*.62;if(b<m){x0-=(m-b)/2;b=m}const H=Math.round(840*h/b);const q=kasten([L[0]]),s=Math.max(q[2],q[3]);return[H,aus(L[0],q[0]-(s-q[2])/2,q[1]-(s-q[3])/2,s,132,132),...L.map(c=>aus(c,x0,y0,b,840,H))]`);
+   let[x0,y0,b,h]=kasten(L);const m=h*.62;if(b<m){x0-=(m-b)/2;b=m}const H=Math.round(840*h/b);const M=L[${[...new Set(posen[i][1])].indexOf(posen[i][3])}],q=kasten([M]),s=Math.max(q[2],q[3]);return[H,aus(M,q[0]-(s-q[2])/2,q[1]-(s-q[3])/2,s,132,132),...L.map(c=>aus(c,x0,y0,b,840,H))]`);
   foto[i] = [h, posen[i][1], posen[i][2]]; const F = [...new Set(posen[i][1])]; [k, ...z].forEach((u, n) => { if (!n && i.includes('_')) return; const d = datei(u); writeFileSync(join(ZIEL, 'images', `${i}${n ? '-' + F[n - 1] : ''}.webp`), d); summe += d.length; });
 };
 const topf = [false, true].map(o => liste.filter(i => posen[i][0] == o));
