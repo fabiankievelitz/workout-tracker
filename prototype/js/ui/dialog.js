@@ -1,5 +1,7 @@
 import { settings } from '../core/settings.js';
 import { state, save } from '../core/store.js';
+import { exercise } from '../core/exercises.js';
+import { findPlan, findTemplate } from '../core/plans.js';
 import { ACTIONS, DIALOGS } from './registry.js';
 import { view } from './view.js';
 import { $, dialogEl } from './dom.js';
@@ -32,7 +34,28 @@ export function focusPage(a) {
   const k = (inside && a.dataset.a) || view.focusKey;
   if (k && !focusAction($('#app'), k)) $('#main').focus({ preventScroll: true });
 }
+/* What a dialog shows can be deleted while it lies on the stack, even several times (exercises link to each other in circles, undo takes things back) */
+const GONE = {
+  info: s => !exercise(s.id),
+  bild: s => !exercise(s.id),
+  new: s => s.id && !exercise(s.id),
+  wo: s => !state.hist.some(h => h.id == s.id),
+  womenu: s => !state.hist.some(h => h.id == s.id),
+  plan: s => !findPlan(s.id),
+  pwahl: s => !findPlan(s.id),
+  ptag: s => !findTemplate(s.p, s.g),
+  pick: s => (s.tag && !findTemplate(...s.tag)) || (s.swap != null && !state.w?.items[s.swap]),
+};
+for (const t of ['menu', 'rest', 'halt', 'set', 'schb'])
+  GONE[t] = s => !state.w?.items[s.i] || (s.j != null && !state.w.items[s.i].sets[s.j]);
+/* These dialogs disappear, the ones between stay */
+function dropGone() {
+  const gone = view.stack.filter(s => GONE[s.t]?.(s));
+  if (gone.some(s => s.tag)) view.picked.clear();
+  if (gone.length) view.stack = view.stack.filter(s => !gone.includes(s));
+}
 export function renderDialog() {
+  dropGone();
   document.body.append($('#toast'));
   if (!view.stack.length) {
     if (dialogEl.open) {

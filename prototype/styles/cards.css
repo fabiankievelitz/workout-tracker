@@ -97,7 +97,7 @@ dialog {
 }
 .xl > span > :last-child {
   color: var(--mut);
-  white-space: nowrap;
+  text-align: right;
 }
 .prb {
   display: inline-flex;

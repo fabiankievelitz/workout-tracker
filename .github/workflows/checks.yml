@@ -58,6 +58,29 @@ jobs:
       - run: npm run web
       - run: npm run web:test
 
+  menus:
+    name: Menus
+    runs-on: windows-latest # Edge, like web
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      # On the way to main every button on every screen, otherwise a selection
+      - run: npm run menu:test
+        env:
+          JOBS: 4
+          ALL: ${{ (github.event_name == 'push' || github.base_ref == 'main') && '1' || '' }}
+          LIMIT: ${{ (github.event_name == 'push' || github.base_ref == 'main') && '300' || '40' }}
+          ROUNDS: ${{ (github.event_name == 'push' || github.base_ref == 'main') && '20' || '4' }}
+
   android:
     name: Android app
     runs-on: ubuntu-latest

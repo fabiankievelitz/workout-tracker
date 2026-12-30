@@ -219,11 +219,14 @@ Object.assign(ACTIONS, {
     dialogEl.querySelector('.db').scrollTop = y;
   },
   ki: () => openDialog('ki'),
-  liz: () =>
+  liz: () => {
+    const from = view.stack.at(-1);
     fetch('licenses.txt')
       .then(r => (r.ok ? r.text() : Promise.reject()))
-      .then(txt => openDialog('liz', { txt }))
-      .catch(() => showToast('Lizenzen konnten nicht geladen werden')),
+      /* Only if you have not moved on while it was loading */
+      .then(txt => view.stack.at(-1) == from && openDialog('liz', { txt }))
+      .catch(() => showToast('Lizenzen konnten nicht geladen werden'));
+  },
   neu: () => openDialog('neu'),
   defweg: () => {
     const b = damaged;

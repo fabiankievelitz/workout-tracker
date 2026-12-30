@@ -6,6 +6,17 @@ import { daysBetween } from '../core/week.js';
 import { $ } from './dom.js';
 import { button } from './parts.js';
 
+/* Measured, because the letters are larger with a large type setting on the phone */
+const labelWidth = L => {
+  document.body.insertAdjacentHTML(
+    'beforeend',
+    `<svg class="ch" style="position:absolute;visibility:hidden">${L.map(l => `<text>${l}</text>`).join('')}</svg>`,
+  );
+  const box = document.body.lastElementChild,
+    w = Math.max(...[...box.children].map(t => t.getComputedTextLength()));
+  box.remove();
+  return Math.ceil(w);
+};
 /* w = what the average stands for, empty for single entries */
 export const chartHead = (v, u, l, w) =>
   `<b>${formatNumber(v >= 1000 ? Math.round(v) : Math.round(v * 10) / 10)} ${u}</b><span class="sm mut">${w ? `<span>${w}</span> · ` : ''}<span>${l}</span></span>`;
@@ -53,7 +64,7 @@ export function chart(pts, u, id, { oben = '', was = 'Durchschnitt', bal } = {})
     b += st;
   }
   const T = Array.from({ length: Math.round((b - a) / st) + 1 }, (_, i) => a + i * st),
-    L = Math.max(...T.map(k => formatNumber(k).length)) * 7.3 + 10,
+    L = labelWidth(T.map(formatNumber)) + 10,
     f = (W - L) / n0,
     g = Math.min(40, f * 0.76),
     Y = k => B - ((k - a) / (b - a)) * (B - 8),

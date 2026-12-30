@@ -14,6 +14,7 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für die App: dieselben Versio
 - Steigerungen sind eine Liste, nummeriert von leicht nach schwer
 - Übungen und Dialoge lassen sich zum Schließen nach unten ziehen
 - Klarere Bilder der Übungen, mit Korrekturen bei Beinbeugern, Brustdehnung am Türrahmen und Kettlebell Halo
+- Behoben: Wer im Kreis durch verlinkte Übungen ging und dann eine eigene löschte, brachte die App zum Absturz. Wer einen Satz wegwischte und gleich danach eine andere Übung festhielt, verschiebt oder löscht nichts Falsches mehr. Diagramme sind bei sehr großer Schrift nicht mehr abgeschnitten
 - „Fliegende“ heißen jetzt „Butterfly“
 - Die Muskeln aller Übungen sind mit Studien abgeglichen, die Muskelwachstum gemessen haben. 98 Übungen zählen jetzt anders, auch in alten Workouts: Kniebeugen trainieren den geraden Kopf des Quadrizeps kaum, die Beinpresse trainiert das Gesäß voll
 - Hinweise zur Ausführung mit weiteren Studien abgeglichen: zum Beispiel nach Sprüngen leise landen, beim Klimmzug nicht sehr breit greifen, beim Curl auf den Bizeps achten
