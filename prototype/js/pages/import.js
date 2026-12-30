@@ -1,3 +1,4 @@
+import { groupName } from '../core/language.js';
 import { builtIn } from '../data/exercises.js';
 import { GROUPS } from '../data/muscles.js';
 import { escapeHtml, formatDate, setCount, workoutCount, byDate } from '../core/format.js';
@@ -111,7 +112,7 @@ Object.assign(DIALOGS, {
         .filter(y => y[1].length)
         .map(
           ([g, l]) =>
-            `<optgroup label="${g}">${l.map(e => `<option value="${e.id}" ${(x.opt ? x.w == -1 : !x.weg) && e.id == x.ziel ? 'selected' : ''}>${escapeHtml(e.n)}</option>`).join('')}</optgroup>`,
+            `<optgroup label="${groupName(g)}">${l.map(e => `<option value="${e.id}" ${(x.opt ? x.w == -1 : !x.weg) && e.id == x.ziel ? 'selected' : ''}>${escapeHtml(e.n)}</option>`).join('')}</optgroup>`,
         )
         .join('')}</select>`;
     const row = (x, y = '') =>

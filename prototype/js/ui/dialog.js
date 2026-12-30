@@ -7,6 +7,7 @@ import { button, dialogHead } from './parts.js';
 import { positionToast } from './toast.js';
 import { render } from './page.js';
 import { updateEdges } from './gestures.js';
+import { dialogClass, hideBelow, rememberScroll, restoreScroll } from './dialog-below.js';
 
 export const placeToast = () => {
   (dialogEl.open ? dialogEl : document.body).append($('#toast'));
@@ -41,26 +42,8 @@ export function renderDialog() {
     return;
   }
   const s = view.stack.at(-1);
-  dialogEl.className = [
-    'menu',
-    'womenu',
-    'halt',
-    'rest',
-    'set',
-    'end',
-    'weg',
-    'timer',
-    'mess',
-    'filt',
-    'leeren',
-    'sich',
-    'pwahl',
-    'vsave',
-    'schb',
-    'notiz',
-  ].includes(s.t)
-    ? 'short'
-    : '';
+  hideBelow();
+  dialogEl.className = dialogClass(s);
   dialogEl.innerHTML = DIALOGS[s.t](s);
   if (!dialogEl.open) dialogEl.showModal();
   if (!focusAction(dialogEl, s.fok)) $('#dt').focus({ preventScroll: true });
@@ -72,6 +55,7 @@ export const openDialog = (t, o = {}) => {
     view.pad = null;
     render();
   }
+  rememberScroll();
   view.stack.push({ t, ...o });
   renderDialog();
 };
@@ -108,6 +92,7 @@ dialogEl.addEventListener('cancel', e => {
 export const backDialog = () => {
   if (view.stack.pop()?.tag) view.picked.clear();
   renderDialog();
+  restoreScroll(dialogEl, view.stack.at(-1));
 };
 export const closeDialogs = () => {
   view.stack = [];

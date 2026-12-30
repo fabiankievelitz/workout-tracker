@@ -1,11 +1,13 @@
-import { SHARES, MUSCLE_TREE } from '../data/muscles.js';
+import { SHARES, MUSCLE_TREE, MUSCLE_VOLUME } from '../data/muscles.js';
 import { GEAR } from '../data/equipment.js';
 import { HARD_EXERCISES } from '../data/plans.js';
-import { daysAgo, parseDate, formatDate } from './format.js';
+import { daysAgo, parseDate, formatDate, clone } from './format.js';
 import { state } from './store.js';
-import { allExercises, hasLoad, baseId } from './exercises.js';
-import { effort, datedItems, weightedSets } from './muscle-load.js';
+import { allExercises, exercise, hasLoad, baseId } from './exercises.js';
+import { BEST_DAYS, effort, datedItems, weightedSets } from './muscle-load.js';
+import { countSets } from './stats.js';
 import { doneItems } from './workout.js';
+import { bodyPart, focusSets, focusTest, focusWeight, goal, todaysParts } from './goals.js';
 
 /* state.pl = plans {id, n name, w workouts per week, t:[{id, n, items:[{e exercise, n sets}]}]}. state.vl = templates, single workouts in the same form as in a plan. findPlan('vl') wraps them so that editing and starting work the same for both. state.akt = plan on the training page.
  Workouts from a plan remember pl:[plan, workout], which tells what is next.
@@ -81,7 +83,8 @@ export const rangeLabel = x => {
     f = d => formatDate(d, { day: 'numeric', month: 'short', ...(j && { year: 'numeric' }) });
   return `${f(x.von)} bis ${f(x.bis)}`;
 };
-export function suggestExercises(o, n = 3, except = []) {
+/* Exercises by how much they fill the gaps in o, the best first. m() = the muscles it helps */
+function suggestions(o, except = []) {
   const W = new Set(state.hist.flatMap(h => h.items.map(i => baseId(i.e)))),
     gearOf = e => GEAR[e.id] || [e.k],
     G = new Set(
@@ -89,13 +92,15 @@ export function suggestExercises(o, n = 3, except = []) {
         .filter(e => W.has(e.id))
         .flatMap(gearOf),
     ),
+    inFocus = focusTest(),
     c = {},
-    z = {},
-    R = [];
+    z = {};
   for (const m in o) c[m] = weightedSets(o[m]);
   WEEK_MUSCLES.forEach(x => x.m.forEach(m => (z[m] = 1 / x.m.length)));
-  const gap = m => (z[m] ? z[m] * Math.max(0, 1 - (c[m] || 0) / WEEK_SHORT) : 0);
-  const L = allExercises().filter(
+  const gap = m =>
+    z[m] ? focusWeight(inFocus(m)) * z[m] * Math.max(0, 1 - (c[m] || 0) / focusSets(WEEK_SHORT, inFocus(m))) : 0;
+  return allExercises()
+    .filter(
       e =>
         !e.weg &&
         hasLoad(e) &&
@@ -103,34 +108,157 @@ export function suggestExercises(o, n = 3, except = []) {
         !['Mobilität', 'Athletik', 'Cardio'].includes(e.g) &&
         !except.includes(e.id) &&
         (W.has(e.id) || !HARD_EXERCISES.has(e.id)),
-    ),
-    st = e => [
-      [e.P, SHARES.p],
-      [e.Q, SHARES.q],
-      [e.T, SHARES.t],
-    ];
-  while (R.length < n) {
-    let b = null,
-      bp = 0.2;
-    for (const e of L) {
-      if (R.some(x => x.e == e)) continue;
+    )
+    .map(e => {
       let p = 0;
-      st(e).forEach(([l, f]) => (l || []).forEach(m => (p += f * gap(m))));
-      p -= 0.3 * e.P.filter(m => c[m] > WEEK_FULL).length;
+      [
+        [e.P, SHARES.p],
+        [e.Q, SHARES.q],
+        [e.T, SHARES.t],
+      ].forEach(([l, f]) => (l || []).forEach(m => (p += f * gap(m))));
+      p -= 0.3 * e.P.filter(m => c[m] > focusSets(WEEK_FULL, inFocus(m))).length;
       p *= (W.has(e.id) ? 1.3 : 1) * (gearOf(e).some(k => G.has(k)) ? 1.15 : 1);
-      if (p > bp) {
-        b = e;
-        bp = p;
-      }
-    }
-    if (!b) break;
-    R.push({
-      e: b,
-      m: WEEK_MUSCLES.filter(x => x.m.some(m => [...b.P, ...(b.Q || [])].includes(m) && gap(m) > 0))
-        .slice(0, 3)
-        .map(x => x.n),
-    });
-    st(b).forEach(([l, f]) => (l || []).forEach(m => (c[m] = (c[m] || 0) + 3 * f)));
+      return {
+        e,
+        p,
+        m: () =>
+          WEEK_MUSCLES.filter(x => x.m.some(m => [...e.P, ...(e.Q || [])].includes(m) && gap(m) > 0))
+            .slice(0, 3)
+            .map(x => x.n),
+      };
+    })
+    .sort((a, b) => b.p - a.p);
+}
+/* n exercises for the gaps in o, each counted with 3 sets before the next is chosen */
+export function suggestExercises(o, n = 3, except = []) {
+  const R = [],
+    sum = clone(o);
+  while (R.length < n) {
+    const b = suggestions(sum, [...except, ...R.map(x => x.e.id)])[0];
+    if (!(b?.p > 0.2)) break;
+    R.push({ e: b.e, m: b.m() });
+    [
+      [b.e.P, 'p'],
+      [b.e.Q, 'q'],
+      [b.e.T, 't'],
+    ].forEach(([l, k]) => (l || []).forEach(m => ((sum[m] ??= { p: 0, q: 0, t: 0 })[k] += 3)));
+  }
+  return R;
+}
+/* Weight of a muscle: cube root of its volume. With the volume itself the legs would always win, and one large muscle (leg extension)
+ would count more than several smaller ones (bench press). Parts share the weight of their muscle */
+const MUSCLE_WEIGHT = Object.fromEntries(
+  WEEK_MUSCLES.flatMap(x => {
+    const v = Math.cbrt(x.m.reduce((a, m) => a + MUSCLE_VOLUME[m], 0));
+    return x.m.map(m => [m, v / x.m.length]);
+  }),
+);
+const shares = e =>
+  [
+    [e.P, SHARES.p],
+    [e.Q, SHARES.q],
+    [e.T, SHARES.t],
+  ].flatMap(([l, f]) => (l || []).filter(m => MUSCLE_WEIGHT[m]).map(m => [m, f]));
+/* Size of an exercise: how much muscle works, each with its share. Many and large muscles make it high, so a squat is far above a curl */
+export const exerciseSize = e => shares(e).reduce((a, [m, f]) => a + f * MUSCLE_WEIGHT[m], 0);
+/* Similarity of two exercises from 0 to 1: how far the same muscles work with the same shares */
+export function similarity(a, b) {
+  const load = e => Object.fromEntries(shares(e).map(([m, f]) => [m, f * MUSCLE_WEIGHT[m]])),
+    dot = (x, y) => Object.keys(x).reduce((s, m) => s + x[m] * (y[m] || 0), 0),
+    [x, y] = [load(a), load(b)];
+  return dot(x, y) / Math.sqrt(dot(x, x) * dot(y, y)) || 0;
+}
+const SIMILAR = 0.8;
+/* Recovery. How tired a muscle still is, 0 to 1: TIRED_SETS weighted hard sets tire it fully, TIRED_DAYS = what is left of that after 0, 1 and 2 days.
+ After hard sets strength is mostly back after 48 hours, in the squat after up to 72 (https://pubmed.ncbi.nlm.nih.gov/28965198, https://pubmed.ncbi.nlm.nih.gov/30779596) */
+const TIRED_SETS = 3;
+const TIRED_DAYS = [1, 0.8, 0.4];
+/* The same within the workout, so that muscles alternate: what is left right after an exercise, after one other and after two or more others */
+const TIRED_EXERCISES = [1, 0.7, 0.5];
+/* past = sets of the last days, items = exercises of this workout in their order */
+export function tiredMuscles(past, items = []) {
+  const t = {},
+    add = (I, left) => {
+      const o = effort(I);
+      for (const m in o) t[m] = Math.min(1, (t[m] || 0) + left * Math.min(1, weightedSets(o[m]) / TIRED_SETS));
+    };
+  TIRED_DAYS.forEach((left, n) =>
+    add(
+      past.filter(i => i.d == daysAgo(n)),
+      left,
+    ),
+  );
+  items.forEach((i, n) => add([i], TIRED_EXERCISES[Math.min(items.length - 1 - n, 2)]));
+  return t;
+}
+/* 1 = rested. The most tired muscle limits the exercise, assisting ones only with their share */
+export const freshness = (e, tired) => Math.min(1, ...shares(e).map(([m, f]) => 1 - f * (tired[m] || 0)));
+/* Recommendations while adding to a workout. past = sets of the week, items = exercises of this workout, allowed = limits the choice.
+ Score = what of the exercise is still open this week / size ^ late. late grows with the sets of this workout: at the start large exercises win,
+ toward the end small ones that fill a gap. The exercise you do most counts three times, the others in proportion. Tired muscles lower the score, less than half recovered it is left out.
+ The goal in the settings changes the numbers, muscles in focus count more, and a split leaves only the parts whose turn it is (goals.js) */
+export function recommend(past, items, n = 8, allowed = () => true) {
+  const G = goal(),
+    inFocus = focusTest(),
+    parts = todaysParts(items),
+    o = effort([...past, ...items]),
+    open = Object.fromEntries(
+      Object.keys(MUSCLE_WEIGHT).map(m => [
+        m,
+        Math.max(0, 1 - (o[m] ? weightedSets(o[m]) : 0) / focusSets(G.sets, inFocus(m))),
+      ]),
+    ),
+    close = e => shares(e).forEach(([m, f]) => (open[m] *= 1 - f)),
+    used = new Set(items.map(i => baseId(i.e))),
+    times = {},
+    from = daysAgo(BEST_DAYS),
+    usual = state.hist
+      .slice(-10)
+      .map(countSets)
+      .sort((a, b) => a - b),
+    done = items.reduce((a, i) => a + i.sets.filter(s => s.k != 'w').length, 0) / (usual[usual.length >> 1] || 15),
+    late = G.small[0] + (G.small[1] - G.small[0]) * Math.min(1, done),
+    tired = tiredMuscles(past, items),
+    R = [];
+  state.hist.forEach(h => {
+    if (h.d >= from) new Set(h.items.map(i => baseId(i.e))).forEach(id => (times[id] = (times[id] || 0) + 1));
+  });
+  const most = Math.max(5, ...Object.values(times));
+  items.forEach(i => close(exercise(i.e)));
+  const L = allExercises().filter(
+    e =>
+      !e.weg &&
+      hasLoad(e) &&
+      e.P?.length &&
+      !['Mobilität', 'Athletik', 'Cardio'].includes(e.g) &&
+      !used.has(e.id) &&
+      allowed(e) &&
+      (!parts || ['', ...parts].includes(bodyPart(e))) &&
+      (times[e.id] || !HARD_EXERCISES.has(e.id)),
+  );
+  while (R.length < n) {
+    const C = L.filter(e => !R.includes(e))
+      .map(e => {
+        const size = exerciseSize(e),
+          gain = shares(e).reduce((a, [m, f]) => a + f * MUSCLE_WEIGHT[m] * focusWeight(inFocus(m)) * open[m], 0),
+          often = times[e.id] || 0,
+          fresh = freshness(e, tired);
+        return {
+          e,
+          often: often * fresh,
+          fits: fresh >= 0.5 && gain > 0.2 * size,
+          p: fresh * (gain / size ** late) * (1 + (G.often * often) / most),
+        };
+      })
+      .filter(x => x.fits)
+      .sort((a, b) => b.p - a.p);
+    if (!C.length) break;
+    /* The best one stands for its kind: if you do a similar exercise more often, that one is suggested */
+    const best = C.filter(x => x == C[0] || similarity(x.e, C[0].e) >= SIMILAR).sort(
+      (a, b) => b.often - a.often || b.p - a.p,
+    )[0].e;
+    R.push(best);
+    close(best);
   }
   return R;
 }

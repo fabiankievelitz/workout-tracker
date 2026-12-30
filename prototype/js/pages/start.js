@@ -1,3 +1,4 @@
+import { groupName } from '../core/language.js';
 import { PAGES } from '../ui/registry.js';
 import { workoutPage } from './workout.js';
 import { FIRST_TEMPLATES } from '../data/plans.js';
@@ -53,7 +54,7 @@ export function weekCard(withEmpty) {
     G = groupLoads(o)
       .filter(x => x.v < WEEK_SHORT)
       .sort((a, b) => a.v - b.v)
-      .map(x => x.g),
+      .map(x => groupName(x.g)),
     L = (G.length ? G : shortMuscles(o).map(x => x.n)).slice(0, 3).map(x => `<span>${x}</span>`);
   return `<div class="haupt"${withEmpty ? '' : ' style="margin-top:24px"'}><button class="hw" data-a="woche"><span class="row sp sm mut"><span><span>Letzte 7 Tage</span>, <span>${workoutCount(n)}</span></span>${ICONS.vor}</span>${n && L.length ? `<span class="hl kl">Zeit für ${L.length > 1 ? L.slice(0, -1).join(', ') + ' und ' + L.at(-1) : L[0]}</span>` : `<span class="hl">${n ? 'Alles gut abgedeckt' : 'Zeit für dein nächstes Workout'}</span>`}<span class="hz">${groupBar(o)}<span>${bodyMap(heatFill(o, WEEK_FULL), '', '', 2)}</span></span></button>${withEmpty ? emptyWorkoutButton('pri') : ''}</div>`;
 }

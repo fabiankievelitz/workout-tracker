@@ -48,7 +48,7 @@ export function planRestore(text) {
   const E = i => builtIn(baseId(i)) || b.own.concat(own).find(o => o.id == baseId(i)),
     toSet = (e, s) => {
       const n = { k: ['w', 'd', 'p'].includes(s.k) ? s.k : 'a' };
-      for (const f of ['kg', 'kgR', 'r', 'rR', 'rT', 'rW', 's', 'sR', 'cm', 'min', 'km', 'rir', 'h'])
+      for (const f of ['kg', 'kgR', 'r', 'rR', 'rT', 'rW', 's', 'sR', 'cm', 'min', 'km', 'hm', 'lv', 'rir', 'h'])
         if (z(s[f])) n[f] = s[f];
       for (const [f] of fields(e)) if (f == baseField(f)) n[f] ??= 0;
       return n;

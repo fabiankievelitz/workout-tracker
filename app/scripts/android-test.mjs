@@ -117,6 +117,8 @@ const inPlace = b => b.count == 1 && b.gap == 0;
 const alarms = () => (shell('dumpsys alarm').split('Removal history')[0].split('pending alarms')[1]?.match(/tag=\*walarm\*:de\.workouttracker\.app\/\.RestAlarmReceiver/g) || []).length;
 
 async function test() {
+  // An emulator stopped right after the last run may still have large type
+  shell('settings put system font_scale 1.0');
   // Update over an older version, with entries
   shell(`pm uninstall ${ID} || true`);
   adb('install', process.argv[2] || APK);
@@ -139,14 +141,51 @@ async function test() {
   check('History opens', await title() == 'Verlauf');
   await tap('[data-a="opt"]');
   check('Settings show the version', await js(`document.querySelector('#dlg').innerText.includes('Version ${versions()[0][0]}')`));
+  await tap('[data-a="ueber"]');
   await tap('[data-a="liz"]');
   check('Licenses open', await until(() => js(`document.querySelector('#dlg').textContent.includes('SIL OPEN FONT LICENSE')`)));
-  await back(); await back();
+  await back(); await back(); await back();
   check('Back button closes dialogs', !await visible('dialog[open]'));
   await tap('nav button', 'Übungen');
+  await tap('.sortc > button');
+  const menu = () => js(`(() => { const r = document.querySelector('.sortm:popover-open')?.getBoundingClientRect(); return r && r.width < innerWidth * .7 && r.height < innerHeight * .5; })()`);
+  check('Sorting opens a small menu', await menu());
+  shot('2-sorting');
+  await back();
+  check('Back button closes only the menu', !await menu() && await title() == 'Übungen');
+  await tap('.sortc > button');
+  await tap('.sortm button', 'Name A bis Z');
+  check('Sorting is applied', !await menu() && (await state()).sort == 'az');
+  await tap('.sortc > button');
+  await tap('.sortm button', 'In letzter Zeit oft');
   await tap('[data-a="info:bank"]');
   check('Exercise shows its four images', await until(() => js(`(() => { const i = [...document.querySelectorAll('dialog .streif img')]; return i.length == 4 && i.every(x => x.naturalWidth); })()`)));
   shot('2-exercise');
+  // Dragging the dialog down closes it, a short drag does not. Real touches, from the head and from the content
+  const opened = () => js(`document.querySelector('#dlg').open`);
+  const drag = async (y, by, ms) => { const p = v => Math.round(v * scale), x = await js('innerWidth / 2'); shell(`input swipe ${p(x)} ${p(y + top)} ${p(x)} ${p(y + by + top)} ${ms}`); await wait(700); };
+  const headY = await js(`(() => { const r = document.querySelector('#dlg .dh').getBoundingClientRect(); return r.top + 14; })()`);
+  await drag(headY, 60, 900);
+  check('A short drag leaves the dialog open', await opened() && await js(`!document.querySelector('#dlg').style.transform`));
+  await drag(headY, 90, 60);
+  check('A short quick flick leaves the dialog open', await opened() && await js(`!document.querySelector('#dlg').style.transform`));
+  await drag(headY + 200, 400, 500);
+  check('Dragging the content down closes the dialog', !await opened() && await title() == 'Übungen');
+  await tap('[data-a="info:bank"]');
+  await drag(headY + 500, -300, 400);
+  const inside = await js(`document.querySelector('#dlg .db').scrollTop`);
+  await drag(headY + 200, 150, 400);
+  check('Scrolled content scrolls instead of closing', inside > 0 && await opened() && await js(`document.querySelector('#dlg .db').scrollTop`) < inside);
+  await drag(headY, 400, 500);
+  check('Dragging the head closes the dialog', !await opened());
+  // An exercise opened from another dialog: that one is behind it during the drag and stays where it was
+  await tap('[data-a="info:bank"]');
+  await tap('#dlg button', 'Ausführung');
+  await tap('#dlg .db .li[data-a^="info:"]');
+  await js(`(window.behind = 0, new MutationObserver(() => { const b = document.querySelector('.below .db'); if (b) behind = b.scrollTop; }).observe(document.querySelector('#dlg'), { attributes: true }))`);
+  await drag(headY, 400, 500);
+  const scrolled = await js(`document.querySelector('#dlg .db').scrollTop`);
+  check('The dialog below is visible while dragging and keeps its position', await opened() && await js(`document.querySelector('#dt').textContent`) == 'Bankdrücken' && scrolled > 0 && await js('behind') == scrolled && !await js(`!!document.querySelector('.below')`), scrolled + ' px');
   await back();
 
   // Workout

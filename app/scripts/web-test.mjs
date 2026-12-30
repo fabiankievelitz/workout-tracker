@@ -36,16 +36,19 @@ try {
   const tippe = a => js(`(()=>{const d=document.querySelector('#dlg'),b=document.createElement('button');b.dataset.a='${a}';(d.open?d:document.body).append(b);b.click();b.remove()})()`);
   const START = `document.querySelector('#main')?.innerText.includes('Leeres Workout starten')`;
 
-  await cdp('Emulation.setUserAgentOverride', { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1' });
+  const phone = language => cdp('Emulation.setUserAgentOverride', { acceptLanguage: language, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1' });
   await cdp('Page.addScriptToEvaluateOnNewDocument', { source: `window.__csp=[];document.addEventListener('securitypolicyviolation',e=>__csp.push(e.effectiveDirective+' '+e.blockedURI));if(localStorage.home)navigator.standalone=true` });
 
+  await phone('de-AT');
   await cdp('Page.navigate', { url: adresse });
-  pruefe('Starts', await bis(START, 10000));
+  pruefe('Starts, in German on a German phone', await bis(START, 10000));
   pruefe('Home Screen hint in Safari', await js(`document.body.innerText.includes('Erst zum Home-Bildschirm')`));
   pruefe(`All ${bilder} images stored for offline use`, await bis(`caches.open('bilder').then(c=>c.keys()).then(k=>k.length==${bilder})`, 40000));
+  await phone('fr-FR'); await cdp('Page.reload'); await warte(500);
+  pruefe('Starts in English on any other phone', await bis(`document.querySelector('#main')?.innerText.includes('Start empty workout')`, 8000), await js('document.body.innerText.slice(0,200)'));
   await js(`localStorage.home=1;localStorage['wt-proto-1']=JSON.stringify({hist:[],own:[],bw:[],gr:[],rest:{},w:null,set:{fertig:true}})`);
   await cdp('Page.reload'); await warte(500);
-  pruefe('Opens a second time', await bis(START, 8000));
+  pruefe('Opens a second time, older data without a language stays German', await bis(START, 8000));
   pruefe('No violation of the security policy', !(await js('__csp.length')), await js('__csp.join()'));
   pruefe('Connections to other addresses blocked', await js(`fetch('https://example.com/',{mode:'no-cors'}).then(()=>false,()=>true)`));
   pruefe('Foreign script blocked', await js(`(()=>{const s=document.createElement('script');s.textContent='window.__boese=1';document.body.append(s);return!window.__boese})()`));
@@ -60,14 +63,14 @@ try {
   server.closeAllConnections(); await new Promise(r => server.close(r));
   await cdp('Page.reload'); await warte(500);
   pruefe('Opens without network', await bis(START, 8000));
-  await tippe('opt');
+  await tippe('opt'); await tippe('daten');
   pruefe('Reports "ready for offline use"', await bis(`document.querySelector('#dlg').innerText.includes('Offline bereit')`, 15000));
-  const [[nummer, , neues]] = versions(); // the app starts in German
-  const zeigt = await js(`document.querySelector('#dlg').innerText.includes('Version ${nummer}')`); await tippe('neu');
+  await tippe('back'); const [[nummer, , neues]] = versions(); // the stored data makes the app German
+  const zeigt = await js(`document.querySelector('#dlg').innerText.includes('Version ${nummer}')`); await tippe('ueber'); await tippe('neu');
   pruefe(`Shows version ${nummer} and the update notes`, zeigt && await js(`document.querySelector('#dlg').innerText.includes(${JSON.stringify(neues.at(-1))})`));
   await tippe('back'); await tippe('liz');
   pruefe('Shows the license texts', await bis(`['SIL OPEN FONT LICENSE', 'Drifty Co.', 'END OF TERMS AND CONDITIONS'].every(x => document.querySelector('#dlg').textContent.includes(x))`, 5000));
-  await tippe('back');
+  await tippe('back'); await tippe('back'); await tippe('daten');
   const boese = JSON.stringify({ hist: [{ id: 'w1', d: '2026-01-05', dur: 60, items: [{ e: 'o1', sets: [{ k: 'a', kg: 50, r: 5 }] }] }], own: [{ id: 'o1', n: '<img src=x onerror=window.__boese=1>', t: 'wr', g: 'Brust' }] });
   await js(`(()=>{const d=new DataTransfer;d.items.add(new File([${JSON.stringify(boese)}],'x.json'));const i=document.querySelector('#impf');i.files=d.files;i.dispatchEvent(new Event('change',{bubbles:true}))})()`);
   await bis(`!!document.querySelector('[data-a=sichdo]')`, 5000); await js(`document.querySelector('[data-a=sichdo]').click()`);

@@ -2,15 +2,20 @@ import { settings } from '../core/settings.js';
 import { daysAgo, clone, escapeHtml, isoDate, formatTime, formatNumber } from '../core/format.js';
 import { KG, fromKg, formatKg, signedKgUnit } from '../core/units.js';
 import { state, setRest } from '../core/store.js';
-import { exercise, canHold, hasLoad, sidesFactor, baseId } from '../core/exercises.js';
+import { exercise, canHold, hasLoad, isBand, sidesFactor, baseId } from '../core/exercises.js';
 import {
   convertSet,
   baseField,
   columns,
+  formatPace,
+  formatSet,
   eachKg,
   itemExercise,
   fields,
+  canClimb,
   canSplitSides,
+  climbField,
+  levelUnit,
   loadKey,
   withSides,
   makeSet,
@@ -106,15 +111,17 @@ export function itemCard(it, i) {
     n = it.sets.filter(s => s.k == 'a').length,
     th = `${thumb(e)}`;
   if (isClosed(it, i))
-    return `<div class="item" data-fk="i${objectId(it)}" data-it="${i}"><div class="hr"><button class="hd" data-a="act:${i}" aria-expanded="false">${thumb(e, 'info:' + e.id)}<span class="grow"><b>${escapeHtml(e.kurz || e.n)}</b><br><span class="sm mut">${d} von ${n} Sätzen${e.halt ? `, ${holdSeconds(it)} s halten` : ''}</span></span><span style="color:var(--ac)">${CHECK_ICON}</span></button></div></div>`;
+    return `<div class="item" data-fk="i${objectId(it)}" data-it="${i}"><div class="hr"><button class="hd" data-a="act:${i}" aria-expanded="false">${thumb(e, 'info:' + e.id)}<span class="grow"><b>${escapeHtml(e.kurz || e.n)}</b><br><span class="sm mut">${e.t == 'cardio' && n == 1 ? formatSet(e, it.sets[0]) : `${d} von ${n} Sätzen`}${e.halt ? `, ${holdSeconds(it)} s halten` : ''}</span></span><span style="color:var(--ac)">${CHECK_ICON}</span></button></div></div>`;
   const G = columns(e),
-    cols = `grid-template-columns:var(--e) minmax(0,1fr) ${G.map(g => (g.k.length > 2 ? 'var(--pr3)' : g.k.length > 1 ? 'var(--pr)' : 'minmax(64px,.9fr)')).join(' ')} var(--e)`,
+    cols = `grid-template-columns:var(--e) minmax(0,1fr) ${G.map(g => (g.k.length > 2 ? 'var(--pr3)' : g.k.length > 1 ? 'var(--pr)' : G.length > 2 ? 'minmax(0,1fr)' : 'minmax(64px,.9fr)')).join(' ')} var(--e)`,
     sg = !d && suggest(e),
-    fa = it.sets.find(s => s.k == 'a');
-  return `<div class="item" data-fk="i${objectId(it)}" data-it="${i}"><div class="hr"><button class="hd" data-a="info:${e.id}">${th}<span class="grow"><b>${escapeHtml(e.kurz || e.n)}</b>${e.halt && it.sets.length ? `<br><span class="sm mut">${holdSeconds(it)} s halten</span>` : ''}</span></button>${state.w.edit ? '' : `<button class="pz" data-a="pz:${i}" aria-label="Pause: ${restText(e)}, ändern">${ICONS.clock}${restText(e)}</button>`}<button class="mo" data-a="menu:${i}" aria-label="Mehr zu ${escapeHtml(e.n)}">${ICONS.more}</button></div>
- <div class="bd">${sg && fa ? `<div class="tip" data-fk="t${objectId(it)}"><div class="row sp"><b>Steigern auf ${e.t == 'wr' ? formatKg(sg.kg) + ' ' + KG : signedKgUnit(sg.kg)}?</b>${fa.kg === sg.kg ? '<span class="sm">übernommen</span>' : button(`take:${i}:${sg.kg}`, 'Übernehmen', 'txt')}</div><p class="sm">${sg.why}</p></div>` : ''}
- ${it.sets.length ? `<div class="tb th0" data-fk="h${objectId(it)}" style="${cols}"><span>Satz</span><span>Zuletzt</span>${G.map(g => `<span>${g.u}</span>`).join('')}<span></span></div>` : ''}${it.sets.map((s, j) => setRow(it, i, j, e, G, l, cols)).join('')}
- <div class="adds" data-fk="a${objectId(it)}">${button(`add:${i}:a`, '+ Satz')}${hasLoad(e) ? button(`add:${i}:w`, '+ Aufwärmsatz') : ''}</div></div></div>`;
+    fa = it.sets.find(s => s.k == 'a'),
+    sum = f => it.sets.reduce((a, s) => a + (s[f] || 0), 0),
+    pace = e.t == 'cardio' && formatPace(e, { min: sum('min'), km: sum('km') });
+  return `<div class="item" data-fk="i${objectId(it)}" data-it="${i}"><div class="hr"><button class="hd" data-a="info:${e.id}">${th}<span class="grow"><b>${escapeHtml(e.kurz || e.n)}</b>${e.halt && it.sets.length ? `<br><span class="sm mut">${holdSeconds(it)} s halten</span>` : ''}${pace ? `<br><span class="sm mut">${pace}</span>` : ''}</span></button>${state.w.edit ? '' : `<button class="pz" data-a="pz:${i}" aria-label="Pause: ${restText(e)}, ändern">${ICONS.clock}${restText(e)}</button>`}<button class="mo" data-a="menu:${i}" aria-label="Mehr zu ${escapeHtml(e.n)}">${ICONS.more}</button></div>
+ <div class="bd">${sg && fa ? `<div class="tip" data-fk="t${objectId(it)}"><div class="row sp"><b>Steigern auf ${e.t == 'wr' || isBand(e) ? formatKg(sg.kg) + ' ' + KG : signedKgUnit(sg.kg)}?</b>${fa.kg === sg.kg ? '<span class="sm">übernommen</span>' : button(`take:${i}:${sg.kg}`, 'Übernehmen', 'txt')}</div><p class="sm">${sg.why}</p></div>` : ''}
+ ${it.sets.length ? `<div class="tb th0" data-fk="h${objectId(it)}" style="${cols}"><span>${e.t == 'cardio' ? '' : 'Satz'}</span><span>Zuletzt</span>${G.map(g => `<span>${g.u}</span>`).join('')}<span></span></div>` : ''}${it.sets.map((s, j) => setRow(it, i, j, e, G, l, cols)).join('')}
+ <div class="adds" data-fk="a${objectId(it)}">${button(`add:${i}:a`, e.t == 'cardio' ? '+ Intervall' : '+ Satz')}${hasLoad(e) ? button(`add:${i}:w`, '+ Aufwärmsatz') : ''}</div></div></div>`;
 }
 export const linkButton = (i, on) =>
   `<button class="lk" data-fk="l${objectId(state.w.items[i])}" data-a="${on ? 'unlink' : 'link'}:${i}" aria-pressed="${on}" aria-label="${on ? 'Supersatz lösen' : 'Mit der Übung darüber zum Supersatz verbinden'}">${ICONS.link}${on ? 'Supersatz' : ''}</button>`;
@@ -173,13 +180,23 @@ Object.assign(DIALOGS, {
     return (
       dialogHead(escapeHtml(e.n)) +
       `<div class="db me">
- ${canSplitSides(e) || h ? '<span class="lab">So wird geloggt</span>' : ''}${
+ ${canSplitSides(e) || canClimb(e) || h ? '<span class="lab">So wird geloggt</span>' : ''}${
    canSplitSides(e)
      ? `<div class="seg" role="group" aria-label="Links und rechts">${[
          ['Zusammen', 0],
          ['Je Seite getrennt', 1],
        ]
          .map(([t, u]) => button(`uni:${i}:${u}`, t, '', `aria-pressed="${!!e.uni == !!u}"`))
+         .join('')}</div>`
+     : ''
+ }
+ ${
+   canClimb(e)
+     ? `<div class="seg" role="group" aria-label="Schwierigkeit">${[
+         ['Höhenmeter', 'hm'],
+         [levelUnit(e) == 'Stufe' ? 'Stufe' : 'Steigung', 'lv'],
+       ]
+         .map(([t, f]) => button(`climb:${i}:${f}`, t, '', `aria-pressed="${climbField(e) == f}"`))
          .join('')}</div>`
      : ''
  }
@@ -413,6 +430,20 @@ Object.assign(ACTIONS, {
     render();
   },
   /* In the running workout the app remembers the choice for next time. Suggested weights are converted, typed and completed ones stay. When editing, the choice only applies to this entry, and all numbers stay */
+  /* The numbers mean something else, so the new field starts at 0 */
+  climb: (i, f) => {
+    const it = state.w.items[i];
+    if (climbField(itemExercise(it)) == f) return;
+    if (!state.w.edit) (state.climb ??= {})[it.e] = f;
+    it.sets.forEach(s => {
+      delete s.hm;
+      delete s.lv;
+      s[f] = 0;
+    });
+    view.pad = null;
+    render();
+    renderDialog();
+  },
   uni: (i, x) => {
     const it = state.w.items[i],
       e = exercise(it.e),

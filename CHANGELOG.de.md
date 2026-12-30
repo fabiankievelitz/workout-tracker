@@ -2,6 +2,22 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für die App: dieselben Versionen, Zeile für Zeile.
 
+## 0.3
+
+- Neue Installationen starten in der Sprache des Handys. Namen von Übungen und Muskeln können eine eigene Sprache haben, zum Beispiel englische Namen in der deutschen App
+- Beim Hinzufügen steht oben, was am besten passt: nach deiner Woche, deinen Gewohnheiten und deiner Erholung
+- Ziele in den Einstellungen steuern die Empfehlungen: Muskelaufbau, Kraft oder fit bleiben, Aufteilung und Schwerpunkte
+- Die Einstellungen sind eine kurze Liste mit Untermenüs
+- Filter nach Muskelgruppe und nach Kraft, Dehnen, Cardio oder Sprüngen. Die Sortierung steht jetzt direkt über der Liste
+- Dehnübungen fragen nur nach der Zeit und zählen nicht mehr als Trainingssätze
+- Cardio zeigt dein Tempo und nimmt Höhenmeter, Steigung oder Stufe auf
+- Steigerungen sind eine Liste, nummeriert von leicht nach schwer
+- Übungen und Dialoge lassen sich zum Schließen nach unten ziehen
+- Klarere Bilder der Übungen, mit Korrekturen bei Beinbeugern, Brustdehnung am Türrahmen und Kettlebell Halo
+- „Fliegende“ heißen jetzt „Butterfly“
+- Die Muskeln aller Übungen sind mit Studien abgeglichen, die Muskelwachstum gemessen haben. 98 Übungen zählen jetzt anders, auch in alten Workouts: Kniebeugen trainieren den geraden Kopf des Quadrizeps kaum, die Beinpresse trainiert das Gesäß voll
+- Hinweise zur Ausführung mit weiteren Studien abgeglichen: zum Beispiel nach Sprüngen leise landen, beim Klimmzug nicht sehr breit greifen, beim Curl auf den Bizeps achten
+
 ## 0.2
 
 - Erinnerung an den Export, wenn der letzte lange her ist, in den Einstellungen abschaltbar

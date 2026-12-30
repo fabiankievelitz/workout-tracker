@@ -55,7 +55,7 @@ A plan says which workout is next, regardless of the weekday. A template is a si
 ### Bring your history from Strong
 
 1. In Strong: Settings, export data
-2. Here: settings (slider icon at the top right), "Choose Strong file"
+2. Here: settings (slider icon at the top right), "Data", "Choose Strong file"
 3. Answer the open questions, check the mapping, save. Nothing is dropped silently, and importing the same file again skips what is already there
 
 <picture><img src="docs/images/import.webp" alt="Import button in the settings, open questions, recognized exercises"></picture>
@@ -66,7 +66,7 @@ A plan says which workout is next, regardless of the weekday. A template is a si
 
 **iPhone (iOS 17.5 or newer):** open <https://workout-tracker.fabiankievelitz.workers.dev> in Safari, then Share and "Add to Home Screen". After that it also runs offline. The end of a rest only reports while the app is open and the screen is on.
 
-The app starts in German unless you pick another language in the first setup step. You can change it any time in the settings.
+The app starts in the language of your phone: German on German phones, English on all others. You can change it in the first setup step or any time in the settings.
 
 Save an export now and then, it is the backup of your entries.
 
@@ -159,13 +159,13 @@ For your own version on Cloudflare, change the name in `app/wrangler.jsonc` and 
 
 ```mermaid
 flowchart LR
-  I[Issue] --> B[Branch] -->|pull request<br>all tests| R["release/0.2"]
+  I[Issue] --> B[Branch] -->|pull request<br>all tests| R["release/0.3"]
   R -->|pull request<br>all tests| M[main]
   M --> T["All tests"] --> W["Web app online"] --> G["Release 0.2<br>APK, source, notes"]
 ```
 
 1. Open an issue
-2. Create a branch for it and a pull request into the current release branch, for example `release/0.2`. Whatever users notice gets a line at the top of [CHANGELOG.md](CHANGELOG.md) and the German one in [CHANGELOG.de.md](CHANGELOG.de.md)
+2. Create a branch for it and a pull request into the current release branch, for example `release/0.3`. Whatever users notice gets a line at the top of [CHANGELOG.md](CHANGELOG.md) and the German one in [CHANGELOG.de.md](CHANGELOG.de.md)
 3. When the version is done: a pull request from the release branch into `main`
 
 Changes that only touch the README, `docs/` or the workflows skip the release branch: pull request straight into `main`, no new version.

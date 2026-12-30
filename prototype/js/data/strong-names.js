@@ -211,4 +211,14 @@ export const STRONG_PATTERNS = [
   [/rotat/i, 'rotband'],
   [/y\W?t\W?w/i, 'ytw'],
 ];
-export const SHORT_NAMES = { rdl: 'RDL', press: 'OHP', bss: 'BSS', bank: 'Benchpress' };
+export const SHORT_NAMES = {
+  rdl: 'RDL',
+  press: 'OHP',
+  bss: 'BSS',
+  bank: 'Benchpress',
+  kabelfly: 'Fliegende',
+  schraegfly: 'Fliegende',
+  flachfly: 'Fliegende',
+  kabelflyu: 'Fliegende',
+  kabelflyo: 'Fliegende',
+};
