@@ -1,5 +1,5 @@
 import { settings } from '../core/settings.js';
-import { daysAgo, clone, escapeHtml, isoDate, formatTime, formatNumber } from '../core/format.js';
+import { daysAgo, clone, escapeHtml, isoDate, formatTime, formatNumber, setCount } from '../core/format.js';
 import { KG, fromKg, formatKg, signedKgUnit } from '../core/units.js';
 import { state, setRest } from '../core/store.js';
 import { exercise, canHold, hasLoad, isBand, sidesFactor, baseId } from '../core/exercises.js';
@@ -129,10 +129,13 @@ export function workoutPage() {
   const w = state.w;
   if (w.edit) w.items.forEach(i => i.sets.forEach(s => (s.done = true)));
   const D = doneItems(),
-    bl = blocks();
-  return `${w.edit ? `<div class="top row sp"><div><h1 style="font-size:var(--f5)">Bearbeiten</h1></div>${button('editx', 'Abbrechen', 'txt')}${button('edits', 'Speichern')}</div><div class="edh"><label><span class="sm mut">Datum</span><input class="in" type="date" data-ed="d" value="${w.d}" max="${isoDate(new Date())}"></label>${w.lose ? '' : `<label><span class="sm mut">Dauer in Minuten</span><input class="in" inputmode="numeric" data-ed="dur" value="${w.dur}"></label>`}</div>` : `<div class="top row sp"><div><h1 id="clock">${formatTime((Date.now() - w.t) / 1000)}</h1></div>${button('finish', 'Beenden')}</div>`}
- <div class="live"><div><span class="sm mut">Volumen</span><b>${formatNumber(Math.round(fromKg(volumeOf(D, w.edit ? w.d : daysAgo(0)))))} ${KG}</b></div><div><span class="sm mut">Sätze</span><b>${D.reduce((n, i) => n + i.sets.filter(s => s.k != 'w').length, 0)}</b></div><button data-a="body" aria-label="Trainierte Muskeln ansehen">${bodyMap(heatFill(effort()), '', '', true)}</button></div>
- <div id="live">${bl.map((b, n) => `${n && !(isClosed(w.items[b[0]], b[0]) && isClosed(w.items[b[0] - 1], b[0] - 1)) ? linkButton(b[0], false) : ''}<div class="blk ${b.length > 1 ? 'ss' : ''}">${b.map((i, k) => (k ? linkButton(i, true) : '') + itemCard(w.items[i], i)).join('')}</div>`).join('') || '<p class="mut" style="padding:24px 0">Noch leer. Wähl die erste Übung aus, deine letzten Werte sind dann schon eingetragen.</p>'}</div><div data-fk="end" style="margin-top:16px">${button('pick', 'Übung hinzufügen', w.items.length ? 'sec' : 'pri', 'style="width:100%"')}${w.edit ? '' : `<div style="margin-top:18px">${noteHtml(w)}${button('notiz', w.note?.trim() ? 'Notiz ändern' : 'Notiz hinzufügen', 'txt', 'style="padding:0"')}</div>`}${w.edit ? button('wdel', w.lose ? 'Eintrag löschen' : 'Workout löschen', 'txt', 'style="width:100%;margin-top:14px;color:var(--del)"') : ''}</div>`;
+    bl = blocks(),
+    vol = `${formatNumber(Math.round(fromKg(volumeOf(D, w.edit ? w.d : daysAgo(0)))))} ${KG}`,
+    sets = D.reduce((n, i) => n + i.sets.filter(s => s.k != 'w').length, 0),
+    figure = `<button data-a="body" aria-label="Trainierte Muskeln ansehen">${bodyMap(heatFill(effort()), '', '', true)}</button>`;
+  return `${w.edit ? `<div class="top row sp"><div><h1 style="font-size:var(--f5)">Bearbeiten</h1></div>${button('editx', 'Abbrechen', 'txt')}${button('edits', 'Speichern')}</div><div class="edh"><label><span class="sm mut">Datum</span><input class="in" type="date" data-ed="d" value="${w.d}" max="${isoDate(new Date())}"></label>${w.lose ? '' : `<label><span class="sm mut">Dauer in Minuten</span><input class="in" inputmode="numeric" data-ed="dur" value="${w.dur}"></label>`}</div>` : `<div class="top row live"><div class="grow"><h1 id="clock">${formatTime((Date.now() - w.t) / 1000)}</h1><span class="sm mut"><span>${vol}</span> · <span>${setCount(sets)}</span></span></div>${figure}${button('finish', 'Beenden')}</div>`}
+ ${w.edit ? `<div class="live edl"><div><span class="sm mut">Volumen</span><b>${vol}</b></div><div><span class="sm mut">Sätze</span><b>${sets}</b></div>${figure}</div>` : ''}
+ <div id="live">${bl.map((b, n) => `${n && !(isClosed(w.items[b[0]], b[0]) && isClosed(w.items[b[0] - 1], b[0] - 1)) ? linkButton(b[0], false) : ''}<div class="blk ${b.length > 1 ? 'ss' : ''}">${b.map((i, k) => (k ? linkButton(i, true) : '') + itemCard(w.items[i], i)).join('')}</div>`).join('')}</div><div data-fk="end" style="margin-top:16px">${button('pick', 'Übung hinzufügen', w.items.length ? 'sec' : 'pri', 'style="width:100%"')}${w.edit ? '' : `<div style="margin-top:18px">${noteHtml(w)}${button('notiz', w.note?.trim() ? 'Notiz ändern' : 'Notiz hinzufügen', 'txt', 'style="padding:0"')}</div>`}${w.edit ? button('wdel', w.lose ? 'Eintrag löschen' : 'Workout löschen', 'txt', 'style="width:100%;margin-top:14px;color:var(--del)"') : ''}</div>`;
 }
 /* Start a workout with ready exercises, weights and reps come from last time */
 export function startWith(L, pl) {

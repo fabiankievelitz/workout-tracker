@@ -281,3 +281,13 @@ test('holds: one entry in the list, comes like last time, compared only with the
   assert.deepEqual([looseText(looseToday().items[0]), looseVariant('liege'), workout.likeLastTime('liege')], [['8, 7 Wdh.', '3 s halten'], 'liege~h', 'liege']);
   store.state.hist = before;
 });
+test('muscle groups in volume: share of the best week, untrained is 0', async () => {
+  const { groupVolumes, timeRange } = await core('week'), { bestVolumes } = await core('muscle-load');
+  const before = store.state.hist, w = store.state.w;
+  const day = (n, kg) => ({ id: 'v' + n, d: daysAgo(n), dur: 30, items: [{ e: 'curl', sets: [{ ...set(kg, 10), kgR: kg, rR: 10 }] }] });
+  store.state.w = null; store.state.hist = [day(20, 20), day(0, 10)];
+  const R = bestVolumes('w'), arms = n => groupVolumes(timeRange(1, n).o, R).find(x => x.g == 'Arme').v;
+  assert.ok(arms(2) > 0 && Math.abs(arms(0) / arms(2) - 0.5) < 0.01);
+  assert.equal(groupVolumes(timeRange(1, 0).o, R).find(x => x.g == 'Beine').v, 0);
+  store.state.hist = before; store.state.w = w;
+});

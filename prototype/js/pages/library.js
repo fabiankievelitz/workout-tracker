@@ -1,3 +1,4 @@
+import { looseChoice } from './loose.js';
 import { PAGES } from '../ui/registry.js';
 import { KINDS } from '../data/labels.js';
 import { GROUPS, MUSCLE_TREE } from '../data/muscles.js';
@@ -276,7 +277,7 @@ Object.assign(DIALOGS, {
   },
   pick: p =>
     dialogHead(p.swap != null ? 'Ersetzen durch' : 'Übung wählen') +
-    `<div class="db">${filterBar(true)}<div id="lib">${libraryList(true)}</div></div>${p.swap != null || p.lose ? '' : `<div class="df">${button('addpick', view.picked.size ? `${view.picked.size} ${view.picked.size > 1 ? 'Übungen' : 'Übung'} hinzufügen` : 'Übungen antippen', 'pri', view.picked.size ? '' : 'disabled style="opacity:.5"')}</div>`}`,
+    `<div class="db">${looseChoice(p)}${filterBar(true)}<div id="lib">${libraryList(true)}</div></div>${p.swap != null || p.lose ? '' : `<div class="df">${button('addpick', view.picked.size ? `${view.picked.size} ${view.picked.size > 1 ? 'Übungen' : 'Übung'} hinzufügen` : 'Übungen antippen', 'pri', view.picked.size ? '' : 'disabled style="opacity:.5"')}</div>`}`,
 });
 Object.assign(ACTIONS, {
   filt: () => openDialog('filt'),

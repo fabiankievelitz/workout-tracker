@@ -19,6 +19,7 @@ import {
   WEEK_FULL,
   missingMuscles,
   groupLoads,
+  groupVolumes,
   shortMuscles,
   timeRange,
   suggestExercises,
@@ -119,15 +120,23 @@ export const groupBar = (o, z) =>
     .join(
       '',
     )}<span class="gb gm"><i style="visibility:hidden;height:0"></i><span style="margin:0;transform:none;display:block"><span>${setCount(WEEK_SHORT)}</span></span></span></span>`;
+/* In volume there is no guide value, so no line and nothing in bold */
+const volumeBar = (o, R) =>
+  `<span class="gs gz ov">${groupVolumes(o, R)
+    .map(
+      x =>
+        `<span class="gb"><span>${groupName(x.g)}</span><i><b style="width:${100 * x.v}%"></b></i><span class="r">${Math.round(100 * x.v)} %</span></span>`,
+    )
+    .join('')}</span>`;
 export const muscleList = L => L.map(n => `<span>${n}</span>`).join(', ');
-/* What falls short and which exercises fit. a(id) = button behind the suggestion, without a no suggestions */
-export function gapsHtml(o, except, a) {
+/* What falls short and which exercises fit. a(id) = button behind the suggestion, without a no suggestions. R = best weeks if the load is shown in volume. What falls short always follows the sets, only they have a guide value */
+export function gapsHtml(o, except, a, R) {
   const L = shortMuscles(o),
     V = L.length && a ? suggestExercises(o, 3, except) : [];
   return (
-    `<h2>Muskelgruppen</h2><p class="sm mut" style="margin-bottom:8px">Sätze pro Woche, Durchschnitt der großen Muskeln. Der Strich ist der Richtwert.</p>${groupBar(o, 1)}` +
+    `<h2>Muskelgruppen</h2><p class="sm mut" style="margin-bottom:8px">${R ? 'Volumen pro Woche im Vergleich zu deiner besten Woche, Durchschnitt der großen Muskeln.' : 'Sätze pro Woche, Durchschnitt der großen Muskeln. Der Strich ist der Richtwert.'}</p>${R ? volumeBar(o, R) : groupBar(o, 1)}` +
     (L.length
-      ? `<h2>Kommt zu kurz</h2><p class="sm mut" style="margin-bottom:8px">${`Unter ${WEEK_SHORT} umgerechneten Sätzen pro Woche. Ein Richtwert, kein Muss.`}</p><div class="mg" style="margin:0"><div>${L.map(x => `<span class="kz"><span>${x.n}</span> · ${formatNumber(x.v)}</span>`).join('')}</div></div>${V.length ? `<p class="lab" style="margin-top:16px">Dazu passt</p>${V.map(v => suggestionRow(v, a(v.e.id))).join('')}` : ''}`
+      ? `<h2>Kommt zu kurz</h2><p class="sm mut" style="margin-bottom:8px">${`Unter ${WEEK_SHORT} umgerechneten Sätzen pro Woche. Ein Richtwert, kein Muss.`}</p><div class="mg" style="margin:0"><div>${L.map(x => `<span class="kz"><span>${x.n}</span> · ${R ? formatLoad(x.m.reduce((a, m) => a + (o[m]?.v || 0), 0) / x.m.length) : formatNumber(x.v)}</span>`).join('')}</div></div>${V.length ? `<p class="lab" style="margin-top:16px">Dazu passt</p>${V.map(v => suggestionRow(v, a(v.e.id))).join('')}` : ''}`
       : '<div class="tip" style="margin-top:16px"><b>Alle großen Muskeln sind abgedeckt.</b></div>')
   );
 }

@@ -24,6 +24,10 @@
   margin: 4px 0 16px;
   text-wrap: balance;
 }
+.hw .hl {
+  font-size: var(--f4);
+  margin-bottom: 12px;
+}
 :lang(en) .hl.kl span {
   text-transform: lowercase;
 }
@@ -86,6 +90,9 @@ dialog .gb i {
   margin-left: -1px;
   background: var(--mut);
   box-shadow: 0 0 0 1px var(--bg);
+}
+.ov .gb i::after {
+  display: none;
 }
 .gm {
   font-size: var(--f1);

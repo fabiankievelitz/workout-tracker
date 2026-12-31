@@ -1,6 +1,7 @@
 import { daysAgo, escapeHtml } from '../core/format.js';
 import { KG, toKg } from '../core/units.js';
 import { baseId, canHold, exercise } from '../core/exercises.js';
+import { state } from '../core/store.js';
 import { baseField, fieldText, isWhole, makeSet } from '../core/sets.js';
 import { sessionsOf } from '../core/stats.js';
 import { addLoose, looseFields, looseStart, looseText, looseToday, repeatLoose } from '../core/loose.js';
@@ -14,9 +15,17 @@ import { render } from '../ui/page.js';
 import { thumb } from '../ui/photos.js';
 import { lowestValue, stepValue } from '../ui/number-pad.js';
 
-/* Single sets without a workout. A link below the start button, after the first set of a day the exercises of today instead */
-export const looseLink = () =>
-  looseToday() ? '' : button('lose', 'Einzelnen Satz eintragen', 'txt', 'style="width:100%;margin:4px 0 -8px"');
+/* Single sets without a workout. The choice stands above the exercises as long as the workout is empty. s = the open list, s.leer = the empty workout put aside */
+export const looseChoice = s =>
+  s.leer || (state.w && !state.w.edit && !state.w.items.length && !state.w.note?.trim() && s.swap == null && !s.tag)
+    ? `<div class="seg" role="group" aria-label="Wie trainierst du?" style="margin-bottom:12px">${[
+        ['Workout am Stück', 0],
+        ['Sätze über den Tag', 1],
+      ]
+        .map(([t, l]) => button('amtag:' + l, t, '', `aria-pressed="${!!s.lose == !!l}"`))
+        .join('')}</div>`
+    : '';
+/* After the first set of a day the start page lists the exercises of today */
 export function looseSection() {
   const h = looseToday();
   return h
@@ -68,6 +77,19 @@ Object.assign(ACTIONS, {
     clearSearch();
     view.picked.clear();
     openDialog('pick', { lose: 1 });
+  },
+  amtag: l => {
+    const s = view.stack.at(-1);
+    if (!!s.lose == !!+l) return;
+    if (+l) Object.assign(s, { lose: 1, leer: state.w });
+    state.w = +l ? null : s.leer;
+    if (!+l) {
+      delete s.lose;
+      delete s.leer;
+    }
+    view.picked.clear();
+    render();
+    renderDialog();
   },
   /* The message about the set before would cover the fields */
   satz: id => {
