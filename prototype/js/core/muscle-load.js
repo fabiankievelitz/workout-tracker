@@ -131,4 +131,4 @@ export const bestVolumes = je => {
 };
 export const volumeShare = (o, R, m) => (o[m]?.v > 0 ? o[m].v / Math.max(R[m] || 0, o[m].v) : 0);
 export const formatLoad = v => formatNumber(Math.round(fromKg(v))) + ' ' + KG;
-export const byVolume = () => settings.bel == 'v';
+export const byVolume = () => settings.mass == 'v';

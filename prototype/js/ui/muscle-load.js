@@ -37,10 +37,10 @@ import { bodyMap, heatColor, heatFill } from './figure.js';
 /* Switch between sets and volume. Plans and templates have no weights and therefore only sets */
 export const measureChoice = () =>
   `<div class="seg" role="group" aria-label="Belastung messen in" style="margin:4px 0 10px">${[
-    ['v', 'Volumen'],
     ['s', 'Sätze'],
+    ['v', 'Volumen'],
   ]
-    .map(([k, l]) => button('mass:' + k, l, '', `aria-pressed="${settings.bel == k}"`))
+    .map(([k, l]) => button('mass:' + k, l, '', `aria-pressed="${settings.mass == k}"`))
     .join('')}</div>`;
 export function volumeMap(o, { je, label, mitte }) {
   const R = bestVolumes(je),
@@ -178,7 +178,7 @@ Object.assign(ACTIONS, {
     $('#mn').scrollIntoView({ block: 'nearest' });
   },
   mass: k => {
-    settings.bel = k;
+    settings.mass = k;
     save();
     const y = dialogEl.querySelector('.db').scrollTop;
     renderDialog();

@@ -178,7 +178,7 @@ async function run(name, s) {
   };
   try {
     await cdp('Emulation.setDeviceMetricsOverride', { width: s.width || 390, height: s.width ? 568 : 844, deviceScaleFactor: 1, mobile: true });
-    const set = JSON.stringify({ bel: 'v', lang: s.lang, einheit: 'kg', theme: 'light', pause: 180, wach: true, glocke: true, impuls: true, erinnern: true, ...(!s.setup && { fertig: true }), ...s.set });
+    const set = JSON.stringify({ mass: 's', lang: s.lang, einheit: 'kg', theme: 'light', pause: 180, wach: true, glocke: true, impuls: true, erinnern: true, ...(!s.setup && { fertig: true }), ...s.set });
     const data = s.damaged ? `localStorage['wt-proto-1']='{"hist": broken'` : s.setup ? '' : `${s.empty ? `localStorage['wt-proto-1']='{"hist":[],"own":[],"bw":[],"gr":[],"pl":[],"vl":[],"rest":{},"w":null}'` : sample};{const s=JSON.parse(localStorage['wt-proto-1']);s.pl??=[];s.vl??=[];s.own??=[];${s.data || ''}s.set=${set};localStorage['wt-proto-1']=JSON.stringify(s)}`;
     const large = s.large ? `addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent=':root{--f1:19.5px!important;--f2:21px!important;--f3:24px!important;--f4:27px!important;--f5:33px!important;--f6:42px!important}';document.head.append(s)});` : '';
     if (process.env.SLOW) await cdp('Emulation.setCPUThrottlingRate', { rate: +process.env.SLOW });
