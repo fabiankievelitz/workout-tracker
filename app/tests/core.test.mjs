@@ -12,7 +12,7 @@ fill({
 });
 const { exercise } = await core('exercises'), store = await core('store'), { state, save, onSave } = store;
 const { oneRepMax, volumeOfSet, records } = await core('stats'), workout = await core('workout');
-const { platesFor } = await core('equipment'), { planImport } = await core('strong-import');
+const { platesFor, nextPlateLoad } = await core('equipment'), { planImport } = await core('strong-import');
 const { planRestore, backupReminder } = await core('backup'), { matchExercise } = await core('search'), { effort } = await core('muscle-load');
 const { recommend, suggestExercises, exerciseSize, similarity, tiredMuscles, freshness } = await core('week'), { allExercises } = await core('exercises');
 const { settings } = await core('settings'), { daysAgo } = await core('format');
@@ -42,6 +42,10 @@ test('plates: fewest per side, otherwise the nearest possible weights', () => {
   const plates = [25, 20, 15, 10, 5, 2.5, 1.25];
   assert.deepEqual(platesFor(100, 20, plates), { L: [25, 15] });
   assert.deepEqual(platesFor(101, 20, plates), { unter: 100, ueber: 102.5 });
+  const next = (v, st, P = plates) => nextPlateLoad(v, st, 20, P);
+  assert.deepEqual([next(100, 2.5), next(100, -2.5), next(101, 2.5), next(101, -2.5)], [102.5, 97.5, 102.5, 100]);
+  assert.deepEqual([next(100, 2.5, [20, 10, 5]), next(100, -2.5, [20, 10, 5])], [110, 90]);
+  assert.deepEqual([next(21, -2.5), next(20, -2.5), next(15, 2.5), next(20, 2.5, [])], [20, null, 20, null]);
 });
 test('muscles: main 1 set, assisting and stabilizing apart', () => {
   const o = effort([{ e: 'bank', d: '2026-05-01', sets: [set(80, 8, { rir: 1 })] }]);
@@ -235,4 +239,30 @@ test('editing an old workout keeps the weight of a stretch and leaves untouched 
   assert.deepEqual(workout.editSets(item), [{ k: 'a', kg: 5, kgR: 5, s: 40, sR: 30 }]);
   const run = { e: 'lauf', sets: [{ k: 'a', min: 30, km: 5 }] };
   assert.deepEqual(workout.editSets(workout.editItem(run)), run.sets);
+});
+test('holds: one entry in the list, comes like last time, compared only with the same setting', async () => {
+  const { visibleExercises } = await core('exercises'), { lastFor, lastVariant, records } = await core('stats');
+  const before = store.state.hist, day = (d, e, s) => ({ id: d, d, dur: 40, items: [{ e, sets: [s] }] });
+  store.state.hist = [day('2026-05-01', 'liege', set(0, 20)), day('2026-05-03', 'liege~h', set(0, 8, { h: 3 }))];
+  assert.equal(visibleExercises().filter(e => e.id.startsWith('liege~') || e.id == 'liege').length, 1);
+  assert.equal(lastVariant('liege'), 'liege~h');
+  assert.deepEqual([lastFor(exercise('liege')).sets[0].r, lastFor(exercise('liege~h')).sets[0].r], [20, 8]);
+  assert.ok(records([{ e: 'liege~h', sets: [set(0, 9, { h: 3 })] }], store.state.hist, '2026-05-05').some(x => x.old == 8));
+  store.state.hist.push(day('2026-05-05', 'liege', set(0, 21)));
+  assert.equal(lastVariant('liege'), 'liege');
+  store.state.hist = before;
+});
+test('muscle groups in volume: share of the best week, untrained is 0', async () => {
+  const { groupVolumes, timeRange } = await core('week'), { bestVolumes } = await core('muscle-load');
+  const before = store.state.hist, w = store.state.w;
+  const day = (n, kg) => ({ id: 'v' + n, d: daysAgo(n), dur: 30, items: [{ e: 'curl', sets: [{ ...set(kg, 10), kgR: kg, rR: 10 }] }] });
+  store.state.w = null; store.state.hist = [day(20, 20), day(0, 10)];
+  const R = bestVolumes('w'), arms = n => groupVolumes(timeRange(1, n).o, R).find(x => x.g == 'Arme').v;
+  assert.ok(arms(2) > 0 && Math.abs(arms(0) / arms(2) - 0.5) < 0.01);
+  assert.equal(groupVolumes(timeRange(1, 0).o, R).find(x => x.g == 'Beine').v, 0);
+  store.state.hist = before; store.state.w = w;
+});
+test('times show hours from one hour on', async () => {
+  const { formatTime } = await core('format');
+  assert.deepEqual([59, 3599, 3600, 5702, 25210].map(formatTime), ['0:59', '59:59', '1:00:00', '1:35:02', '7:00:10']);
 });

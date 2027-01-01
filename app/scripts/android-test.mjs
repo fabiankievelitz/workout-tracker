@@ -124,7 +124,7 @@ async function test() {
   adb('install', process.argv[2] || APK);
   await restart();
   await js(`localStorage.clear();${readFileSync(join(app, 'scripts/sample-data.js'), 'utf8')};
-    { const x = JSON.parse(localStorage.getItem('${KEY}')); x.set = { bel: 'v', lang: 'de', einheit: 'kg', theme: 'light', pause: 180, wach: true, glocke: true, impuls: true }; localStorage.setItem('${KEY}', JSON.stringify(x)); } 1`);
+    { const x = JSON.parse(localStorage.getItem('${KEY}')); x.set = { mass: 's', lang: 'de', einheit: 'kg', theme: 'light', pause: 180, wach: true, glocke: true, impuls: true }; localStorage.setItem('${KEY}', JSON.stringify(x)); } 1`);
   await js('location.reload()').catch(() => {});
   await wait(5500); // the WebView writes its storage to disk with a delay
   await restart();

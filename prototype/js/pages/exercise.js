@@ -80,6 +80,16 @@ export const sidesNote = (e, h) =>
   sidesFactor(e) > 1 && h.some(x => isPerSide(x.sets) != loggedPerSide(h))
     ? `<p class="sm mut" style="margin:8px 0">${loggedPerSide(h) ? 'Gewichte je Seite, zusammen geloggte zählen halb.' : 'Gewichte zusammen, je Seite geloggte zählen doppelt.'}</p>`
     : '';
+/* With and without holds have their own records and history. The switch appears once the exercise was done with a hold */
+const holdChoice = e =>
+  e.halt || (canHold(e) && sessionsOf(e.id + '~h').length)
+    ? `<div class="seg" role="group" aria-label="Halten" style="margin-bottom:12px">${[
+        ['Ohne Halten', baseId(e.id)],
+        ['Mit Halten', baseId(e.id) + '~h'],
+      ]
+        .map(([t, id]) => button('hinfo:' + id, t, '', `aria-pressed="${e.id == id}"`))
+        .join('')}</div>`
+    : '';
 Object.assign(TAB_VIEWS, {
   sum: (e, h) => `<div class="lo">${photoStrip(e, h.length)}</div>
  <h2>Rekorde</h2>${sidesNote(e, h)}${
@@ -123,7 +133,7 @@ Object.assign(TAB_VIEWS, {
          )
          .join('')}`
      : ''
- }${e.v?.length ? `<h2>Kleine Abwandlungen</h2><p>${e.v.join(', ')}</p>` : ''}${canHold(e) && !e.halt ? '<p class="sm mut" style="margin-top:14px">Auch mit Halten (Iso) möglich: im Workout über das Menü ⋮ der Übung.</p>' : ''}${canHold(e) && (e.halt || sessionsOf(e.id + '~h').length) ? button('info:' + (e.halt ? baseId(e.id) : e.id + '~h'), e.halt ? 'Zur Übung ohne Halten' : 'Zur Übung mit Halten', 'sec', 'style="width:100%;margin-top:14px"') : ''}`,
+ }${e.v?.length ? `<h2>Kleine Abwandlungen</h2><p>${e.v.join(', ')}</p>` : ''}${canHold(e) && !holdChoice(e) ? '<p class="sm mut" style="margin-top:14px">Auch mit Halten (Iso) möglich: im Workout über das Menü ⋮ der Übung.</p>' : ''}`,
 });
 Object.assign(DIALOGS, {
   stufe: ({ st }) => {
@@ -141,13 +151,17 @@ Object.assign(DIALOGS, {
       k = (s.tab ??= h.length ? 'sum' : 'how');
     return (
       dialogHead(escapeHtml(e.n)) +
-      `<div class="tabs" role="tablist">${TABS.map(([x, l]) => button('dtab:' + x, l, '', `role="tab" aria-selected="${x == k}"`)).join('')}</div><div class="db" role="tabpanel">${TAB_VIEWS[k](e, h)}${isOwn(e) ? (e.weg ? `<p class="sm mut" style="margin-top:20px">Diese Übung ist ausgeblendet und fehlt in der Auswahl.</p>${button('oshow:' + baseId(e.id), 'Wieder einblenden', 'sec', 'style="width:100%;margin-top:8px"')}` : '') + button('new:' + baseId(e.id), 'Übung bearbeiten', 'sec', 'style="width:100%;margin-top:14px"') : ''}</div>`
+      `<div class="tabs" role="tablist">${TABS.map(([x, l]) => button('dtab:' + x, l, '', `role="tab" aria-selected="${x == k}"`)).join('')}</div><div class="db" role="tabpanel">${holdChoice(e)}${TAB_VIEWS[k](e, h)}${isOwn(e) ? (e.weg ? `<p class="sm mut" style="margin-top:20px">Diese Übung ist ausgeblendet und fehlt in der Auswahl.</p>${button('oshow:' + baseId(e.id), 'Wieder einblenden', 'sec', 'style="width:100%;margin-top:8px"')}` : '') + button('new:' + baseId(e.id), 'Übung bearbeiten', 'sec', 'style="width:100%;margin-top:14px"') : ''}</div>`
     );
   },
 });
 Object.assign(ACTIONS, {
   stufe: st => openDialog('stufe', { st }),
   info: id => openDialog('info', { id }),
+  hinfo: id => {
+    view.stack.at(-1).id = id;
+    renderDialog();
+  },
   dtab: k => {
     const s = view.stack.at(-1);
     if (!s || s.tab == k) return;

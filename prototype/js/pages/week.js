@@ -59,7 +59,7 @@ Object.assign(DIALOGS, {
     return (
       dialogHead('Muskeln') +
       `<div class="db"><div class="seg" role="group" aria-label="Zeitraum">${SPAN_NAMES.map(([k, l]) => button(`mzeit:${k}:0`, l, '', `aria-pressed="${k == z}"`)).join('')}</div><div class="row sp" style="margin:10px 0 4px">${z == 'a' ? '<span></span>' : pf(n + 1, 'Früher', '‹', (n + 1) * W >= historyWeeks())}<span style="text-align:center"><b>${n ? rangeLabel(x) : { w: 'Letzte 7 Tage', m: 'Letzte 4 Wochen', q: 'Letzte 3 Monate', j: 'Letzte 12 Monate', a: 'Seit dem ersten Workout' }[z]}</b><br><span class="sm mut">${n ? '' : `<span>${rangeLabel(x)}</span>, `}<span>${workoutCount(x.n)}</span></span></span>${z == 'a' ? '<span></span>' : pf(n - 1, 'Später', '›', !n)}</div>${z == 'w' ? '' : `<p class="sm mut" style="text-align:center">${byVolume() ? 'Volumen' : 'Sätze'} im Durchschnitt je Woche${x.kurz && z != 'a' ? ', gerechnet ab deinem ersten Workout' : ''}</p>`}
- ${muscleMap(x.o, { je: 'w', voll: WEEK_FULL, label: 'Muskeln nach Sätzen je Woche in diesem Zeitraum', leer: z == 'w' && !n ? 'In den letzten 7 Tagen gibt es noch kein Workout.' : 'In diesem Zeitraum gibt es kein Workout.', mitte: t + gapsHtml(x.o, [], n ? null : id => button('info:' + id, 'Info', 'txt')) })}${da ? '' : t}</div>`
+ ${muscleMap(x.o, { je: 'w', voll: WEEK_FULL, label: 'Muskeln nach Sätzen je Woche in diesem Zeitraum', leer: z == 'w' && !n ? 'In den letzten 7 Tagen gibt es noch kein Workout.' : 'In diesem Zeitraum gibt es kein Workout.', mitte: t + gapsHtml(x.o, [], n ? null : id => button('info:' + id, 'Info', 'txt'), byVolume() && bestVolumes('w')) })}${da ? '' : t}</div>`
     );
   },
 });

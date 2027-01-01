@@ -54,6 +54,16 @@ export function addThirdLevel(o) {
   return o;
 }
 state.own.forEach(addThirdLevel);
+/* A test version before 0.3.1 kept sets spread over the day as entries without a duration. They become normal workouts with the average duration */
+if (state.hist.some(h => h.lose)) {
+  const D = state.hist.filter(h => h.dur > 0).map(h => h.dur),
+    avg = Math.round(D.reduce((a, b) => a + b, 0) / D.length) || 60;
+  [...state.hist, state.w, state.w?.park].forEach(h => {
+    if (!h?.lose) return;
+    delete h.lose;
+    h.dur = avg;
+  });
+}
 /* Earlier versions brought invented sample data. Only that data had the IDs s…, m1 and c1, own workouts start with w. It is dropped at the start and when reading old exports.
  Its body weight was first stored without a mark (demo), then the value in its place counts */
 export const isDemo = h => /^(s\d+|m1|c1)$/.test(h.id);

@@ -23,15 +23,7 @@ export const isUsed = id =>
   [...state.hist, state.w, state.w?.park, ...state.pl.flatMap(p => p.t), ...state.vl].some(h =>
     h?.items.some(i => baseId(i.e) == id),
   );
-export const visibleExercises = () =>
-  allExercises()
-    .filter(e => !e.weg)
-    .concat(
-      [...new Set(state.hist.flatMap(h => h.items.map(i => i.e)))]
-        .filter(id => id.endsWith('~h'))
-        .map(exercise)
-        .filter(e => e && !e.weg),
-    );
+export const visibleExercises = () => allExercises().filter(e => !e.weg);
 /* Kind for the filter. Hangs are in the group mobility but are trained with extra weight like strength */
 const HANGS = ['hang', 'hang1'];
 export const kindOf = e =>

@@ -2,6 +2,14 @@
 
 The top section is the version of the current code. The number is written only here: the app, the APK and the release page read it from this file. One line per change, worded the way people notice it in the app, with the German line at the same position in [CHANGELOG.de.md](CHANGELOG.de.md).
 
+## 0.3.1
+
+- Long workouts: if one ran unusually long, you can save your average duration when finishing. The clock now shows hours
+- Every exercise is listed once, with or without a hold like last time. Records stay separate, and a switch on its page shows both
+- Plate calculator: change the weight right there. Bars and plates are now edited in the settings
+- More room on the start page and at the top of the workout
+- Muscles are shown in sets by default, like the recommendations. If you choose volume, the start page follows
+
 ## 0.3
 
 - New installations start in the language of the phone. Exercise and muscle names can have their own language, for example English names in the German app
