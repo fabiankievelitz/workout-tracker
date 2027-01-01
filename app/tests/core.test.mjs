@@ -240,45 +240,16 @@ test('editing an old workout keeps the weight of a stretch and leaves untouched 
   const run = { e: 'lauf', sets: [{ k: 'a', min: 30, km: 5 }] };
   assert.deepEqual(workout.editSets(workout.editItem(run)), run.sets);
 });
-test('single sets: one entry per day, taking back removes it, no starting point for the next workout', async () => {
-  const { addLoose, looseStart, looseText, looseToday, repeatLoose } = await core('loose'), { lastFor } = await core('stats');
-  const before = store.state.hist, n = before.length, last = lastFor(pullUp);
-  const first = addLoose('klimm', set(0, 8)), second = repeatLoose(0), press = addLoose('curl', { ...set(12, 10), kgR: 12, rR: 10 });
-  addLoose('klimm', set(5, 5));
-  assert.equal(store.state.hist.length, n + 1);
-  assert.deepEqual(looseToday().items.map(looseText), [['8, 8 Wdh.', '+5 kg × 5'], ['12 kg × 10 je Seite']]);
-  assert.deepEqual([looseStart(pullUp).kg, looseStart(pullUp).r], [5, 5]);
-  assert.deepEqual(lastFor(pullUp), last);
-  press.undo(); second.undo();
-  assert.deepEqual(looseToday().items.map(i => i.sets.length), [2]);
-  first.undo(); addLoose('klimm', set(0, 3)).undo();
-  assert.deepEqual(looseToday().items[0].sets, [set(5, 5)]);
-  store.state.hist = before;
-});
-test('single sets tire the muscles but are no workout, an export keeps them', async () => {
-  const { addLoose, looseToday } = await core('loose'), { timeRange, weekWorkouts, realWorkouts, weekEffort } = await core('week');
-  const before = store.state.hist, w = store.state.w;
-  store.state.hist = []; store.state.w = null;
-  for (let i = 0; i < 3; i++) addLoose('klimm', set(0, 8));
-  assert.deepEqual([weekWorkouts().length, realWorkouts(weekWorkouts()).length, timeRange(1, 0).n], [1, 0, 0]);
-  assert.ok(weekEffort().lat.p == 3 && freshness(pullUp, tiredMuscles([{ ...looseToday().items[0], d: daysAgo(0) }])) < 0.5);
-  const file = JSON.stringify(store.state), entry = looseToday();
-  store.state.hist = [];
-  assert.deepEqual(planRestore(file).neu, [entry]);
-  store.state.hist = before; store.state.w = w;
-});
 test('holds: one entry in the list, comes like last time, compared only with the same setting', async () => {
-  const { visibleExercises } = await core('exercises'), { lastFor, records } = await core('stats'), { looseText, looseVariant, addLoose, looseToday } = await core('loose');
+  const { visibleExercises } = await core('exercises'), { lastFor, lastVariant, records } = await core('stats');
   const before = store.state.hist, day = (d, e, s) => ({ id: d, d, dur: 40, items: [{ e, sets: [s] }] });
   store.state.hist = [day('2026-05-01', 'liege', set(0, 20)), day('2026-05-03', 'liege~h', set(0, 8, { h: 3 }))];
   assert.equal(visibleExercises().filter(e => e.id.startsWith('liege~') || e.id == 'liege').length, 1);
-  assert.equal(workout.likeLastTime('liege'), 'liege~h');
+  assert.equal(lastVariant('liege'), 'liege~h');
   assert.deepEqual([lastFor(exercise('liege')).sets[0].r, lastFor(exercise('liege~h')).sets[0].r], [20, 8]);
   assert.ok(records([{ e: 'liege~h', sets: [set(0, 9, { h: 3 })] }], store.state.hist, '2026-05-05').some(x => x.old == 8));
   store.state.hist.push(day('2026-05-05', 'liege', set(0, 21)));
-  assert.equal(workout.likeLastTime('liege'), 'liege');
-  addLoose('liege~h', set(0, 8, { h: 3 })); addLoose('liege~h', set(0, 7, { h: 3 }));
-  assert.deepEqual([looseText(looseToday().items[0]), looseVariant('liege'), workout.likeLastTime('liege')], [['8, 7 Wdh.', '3 s halten'], 'liege~h', 'liege']);
+  assert.equal(lastVariant('liege'), 'liege');
   store.state.hist = before;
 });
 test('muscle groups in volume: share of the best week, untrained is 0', async () => {

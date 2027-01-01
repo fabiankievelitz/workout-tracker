@@ -49,8 +49,6 @@ export const groupVolumes = (o, R) =>
 /* Muscles that matter and do not occur at all: only an outline on the large figure */
 export const missingMuscles = o => new Set(WEEK_MUSCLES.filter(x => !x.m.some(m => o[m])).flatMap(x => x.m));
 export const weekWorkouts = () => state.hist.filter(h => h.d >= daysAgo(6) && h.d <= daysAgo(0));
-/* Single sets spread over the day are not a workout */
-export const realWorkouts = L => L.filter(h => !h.lose);
 export const weekEffort = () =>
   effort(
     weekWorkouts()
@@ -80,7 +78,7 @@ export function timeRange(W, n) {
   return {
     von: ab,
     bis: until,
-    n: realWorkouts(L).length,
+    n: L.length,
     kurz: ab > from && W > 1,
     o: effort(
       L.flatMap(datedItems)
@@ -238,7 +236,7 @@ export function recommend(past, items, n = 8, allowed = () => true) {
     used = new Set(items.map(i => baseId(i.e))),
     times = {},
     from = daysAgo(BEST_DAYS),
-    usual = realWorkouts(state.hist)
+    usual = state.hist
       .slice(-10)
       .map(countSets)
       .sort((a, b) => a - b),

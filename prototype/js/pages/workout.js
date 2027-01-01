@@ -26,6 +26,7 @@ import {
 } from '../core/sets.js';
 import { lastFor, volumeOf } from '../core/stats.js';
 import { effort } from '../core/muscle-load.js';
+import { longWorkouts } from '../core/strong-import.js';
 import { roundLoad } from '../core/equipment.js';
 import {
   addItem,
@@ -133,9 +134,9 @@ export function workoutPage() {
     vol = `${formatNumber(Math.round(fromKg(volumeOf(D, w.edit ? w.d : daysAgo(0)))))} ${KG}`,
     sets = D.reduce((n, i) => n + i.sets.filter(s => s.k != 'w').length, 0),
     figure = `<button data-a="body" aria-label="Trainierte Muskeln ansehen">${bodyMap(heatFill(effort()), '', '', true)}</button>`;
-  return `${w.edit ? `<div class="top row sp"><div><h1 style="font-size:var(--f5)">Bearbeiten</h1></div>${button('editx', 'Abbrechen', 'txt')}${button('edits', 'Speichern')}</div><div class="edh"><label><span class="sm mut">Datum</span><input class="in" type="date" data-ed="d" value="${w.d}" max="${isoDate(new Date())}"></label>${w.lose ? '' : `<label><span class="sm mut">Dauer in Minuten</span><input class="in" inputmode="numeric" data-ed="dur" value="${w.dur}"></label>`}</div>` : `<div class="top row live"><div class="grow"><h1 id="clock">${formatTime((Date.now() - w.t) / 1000)}</h1><span class="sm mut"><span>${vol}</span> · <span>${setCount(sets)}</span></span></div>${figure}${button('finish', 'Beenden')}</div>`}
+  return `${w.edit ? `<div class="top row sp"><div><h1 style="font-size:var(--f5)">Bearbeiten</h1></div>${button('editx', 'Abbrechen', 'txt')}${button('edits', 'Speichern')}</div><div class="edh"><label><span class="sm mut">Datum</span><input class="in" type="date" data-ed="d" value="${w.d}" max="${isoDate(new Date())}"></label><label><span class="sm mut">Dauer in Minuten</span><input class="in" inputmode="numeric" data-ed="dur" value="${w.dur}"></label></div>` : `<div class="top row live"><div class="grow"><h1 id="clock">${formatTime((Date.now() - w.t) / 1000)}</h1><span class="sm mut"><span>${vol}</span> · <span>${setCount(sets)}</span></span></div>${figure}${button('finish', 'Beenden')}</div>`}
  ${w.edit ? `<div class="live edl"><div><span class="sm mut">Volumen</span><b>${vol}</b></div><div><span class="sm mut">Sätze</span><b>${sets}</b></div>${figure}</div>` : ''}
- <div id="live">${bl.map((b, n) => `${n && !(isClosed(w.items[b[0]], b[0]) && isClosed(w.items[b[0] - 1], b[0] - 1)) ? linkButton(b[0], false) : ''}<div class="blk ${b.length > 1 ? 'ss' : ''}">${b.map((i, k) => (k ? linkButton(i, true) : '') + itemCard(w.items[i], i)).join('')}</div>`).join('')}</div><div data-fk="end" style="margin-top:16px">${button('pick', 'Übung hinzufügen', w.items.length ? 'sec' : 'pri', 'style="width:100%"')}${w.edit ? '' : `<div style="margin-top:18px">${noteHtml(w)}${button('notiz', w.note?.trim() ? 'Notiz ändern' : 'Notiz hinzufügen', 'txt', 'style="padding:0"')}</div>`}${w.edit ? button('wdel', w.lose ? 'Eintrag löschen' : 'Workout löschen', 'txt', 'style="width:100%;margin-top:14px;color:var(--del)"') : ''}</div>`;
+ <div id="live">${bl.map((b, n) => `${n && !(isClosed(w.items[b[0]], b[0]) && isClosed(w.items[b[0] - 1], b[0] - 1)) ? linkButton(b[0], false) : ''}<div class="blk ${b.length > 1 ? 'ss' : ''}">${b.map((i, k) => (k ? linkButton(i, true) : '') + itemCard(w.items[i], i)).join('')}</div>`).join('')}</div><div data-fk="end" style="margin-top:16px">${button('pick', 'Übung hinzufügen', w.items.length ? 'sec' : 'pri', 'style="width:100%"')}${w.edit ? '' : `<div style="margin-top:18px">${noteHtml(w)}${button('notiz', w.note?.trim() ? 'Notiz ändern' : 'Notiz hinzufügen', 'txt', 'style="padding:0"')}</div>`}${w.edit ? button('wdel', 'Workout löschen', 'txt', 'style="width:100%;margin-top:14px;color:var(--del)"') : ''}</div>`;
 }
 /* Start a workout with ready exercises, weights and reps come from last time */
 export function startWith(L, pl) {
@@ -169,6 +170,11 @@ export function startWith(L, pl) {
   render();
   mainEl.scrollTop = 0;
 }
+/* Average duration if this workout ran unusually long, for example with sets spread over the day. Same rule as when importing from Strong */
+const averageIfLong = () => {
+  const { lang, mittel } = longWorkouts([{ dur: minutesUntil(lastDone() || Date.now()) }]);
+  return lang.length ? mittel : 0;
+};
 export const REST_CHOICES = [0, 30, 60, 90, 120, 150, 180, 240, 300];
 Object.assign(DIALOGS, {
   /* At the top how the exercise is logged, below what only concerns this workout. Moving leaves the menu open so that it can go several places */
@@ -255,11 +261,12 @@ Object.assign(DIALOGS, {
       n = L.filter(s => !s.done).length,
       zu = w.items.flatMap(i => i.sets.map(s => [exercise(i.e), looksTooHeavy(i, s)])).filter(x => x[1]),
       sp = lastDone(),
+      avg = da && averageIfLong(),
       W = 'style="width:100%;margin-top:6px"';
     return (
       dialogHead('Workout beenden?') +
-      `<div class="db"><p>${da ? (n ? (n == 1 ? '1 offener Satz wird nicht gespeichert.' : `${n} offene Sätze werden nicht gespeichert.`) : 'Alle Sätze sind erledigt.') : 'Noch kein Satz erledigt, es wird nichts gespeichert.'}</p>${sp ? '<p style="margin-top:8px">Dein letzter Satz ist schon länger her. Wann war das Workout zu Ende?</p>' : ''}${zu.length ? `<div class="tip" style="margin-top:12px"><b>Bitte prüfen</b>${zu.map(([e, z]) => `<p class="sm">${escapeHtml(e.n)}: ${formatKg(z.v)} ${KG}</p>`).join('')}</div>` : ''}</div>
- <div class="df">${!da ? button('back', 'Weiter trainieren', 'pri') : sp ? button('save:1', `Beim letzten Satz, ${minutesUntil(sp)} min`, 'pri') + button('save', `Erst jetzt, ${minutesUntil(Date.now())} min`, 'sec', W) : button('save', 'Beenden und speichern', 'pri')}${da && n ? button('saveall', 'Alle abhaken und speichern', 'sec', W) : ''}${button('discard', 'Workout verwerfen', 'txt', W)}</div>`
+      `<div class="db"><p>${da ? (n ? (n == 1 ? '1 offener Satz wird nicht gespeichert.' : `${n} offene Sätze werden nicht gespeichert.`) : 'Alle Sätze sind erledigt.') : 'Noch kein Satz erledigt, es wird nichts gespeichert.'}</p>${avg ? '<p style="margin-top:8px">Das Workout lief ungewöhnlich lange. Welche Dauer soll gespeichert werden?</p>' : sp ? '<p style="margin-top:8px">Dein letzter Satz ist schon länger her. Wann war das Workout zu Ende?</p>' : ''}${zu.length ? `<div class="tip" style="margin-top:12px"><b>Bitte prüfen</b>${zu.map(([e, z]) => `<p class="sm">${escapeHtml(e.n)}: ${formatKg(z.v)} ${KG}</p>`).join('')}</div>` : ''}</div>
+ <div class="df">${!da ? button('back', 'Weiter trainieren', 'pri') : avg ? button('save:2', `Durchschnitt, ${avg} min`, 'pri') + (sp ? button('save:1', `Beim letzten Satz, ${minutesUntil(sp)} min`, 'sec', W) : '') + button('save', `${sp ? 'Erst jetzt' : 'Volle Zeit'}, ${minutesUntil(Date.now())} min`, 'sec', W) : sp ? button('save:1', `Beim letzten Satz, ${minutesUntil(sp)} min`, 'pri') + button('save', `Erst jetzt, ${minutesUntil(Date.now())} min`, 'sec', W) : button('save', 'Beenden und speichern', 'pri')}${da && n ? button('saveall', 'Alle abhaken und speichern', 'sec', W) : ''}${button('discard', 'Workout verwerfen', 'txt', W)}</div>`
     );
   },
 });
@@ -517,13 +524,15 @@ Object.assign(ACTIONS, {
     delSet(it, it.sets[j]);
   },
   saveall: () => {
+    const how = averageIfLong() ? 2 : 1;
     state.w.items.forEach(i => i.sets.forEach(s => (s.done = true)));
-    ACTIONS.save(1);
+    ACTIONS.save(how);
   },
-  save: early => {
+  /* how: 1 = until the last set, 2 = average duration, otherwise until now */
+  save: how => {
     stopStopwatch();
     const w = state.w,
-      dur = minutesUntil((early && lastDone()) || Date.now()),
+      dur = (how == 2 && averageIfLong()) || minutesUntil((how && lastDone()) || Date.now()),
       items = w.items.map(i => ({ e: i.e, sets: i.sets.filter(s => s.done).map(plainSet) })).filter(i => i.sets.length);
     if (!items.length) {
       ACTIONS.discard();

@@ -14,7 +14,7 @@ import {
   plainSet,
   isPerSide,
 } from './sets.js';
-import { lastFor, lastVariant } from './stats.js';
+import { lastFor } from './stats.js';
 import { nextLoad } from './equipment.js';
 
 /* Progression only if the data is clear: same load in all working sets, all at the upper target, last set with RIR >= 1 */
@@ -39,12 +39,6 @@ export function suggest(e) {
 }
 /* Sets of an exercise that was never done. Stretches and cardio start with one, more with the button */
 export const firstSets = e => (e.t == 'cardio' || isStretch(e) ? 1 : 3);
-/* Chosen in the list: comes with or without holds like in the last workout */
-export const likeLastTime = id =>
-  lastVariant(
-    id,
-    state.hist.filter(h => !h.lose),
-  );
 export function addItem(id) {
   const e = exercise(id),
     l = lastFor(e),

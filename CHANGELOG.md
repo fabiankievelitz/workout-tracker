@@ -4,11 +4,11 @@ The top section is the version of the current code. The number is written only h
 
 ## 0.3.1
 
-- Log single sets spread over the day, for example pull-ups: start an empty workout and choose "Sets through the day". No timer, no finishing. The start page lists them under "Today", + logs the same set again. They count for your muscles, recovery and records, but not as a workout
+- Sets spread over the day: leave a workout open as long as you like. If it ran unusually long, you can save your average duration when finishing
 - The exercise list shows every exercise once. An exercise with a hold is no longer a second entry, it comes the way you did it last time. Previous values and records with and without a hold stay apart
 - Plate calculator: change the weight right there with minus and plus. It takes up less of the screen, and your bars and plates are edited in the settings, one tap away
 - More room: less explaining text on the start page, and the top of the workout is a single row
-- Muscles over time: with volume chosen, the muscle groups below the map show volume too, compared with your best week
+- Muscles: with volume chosen, the start page and the muscle groups below the map show volume too, compared with your best week
 
 ## 0.3
 

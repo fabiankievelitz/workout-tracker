@@ -45,7 +45,6 @@ export function todaysParts(items) {
   if (n < 0) {
     const last = days.map(() => '');
     state.hist.forEach(h => {
-      if (h.lose) return;
       const d = dayOf(h.items, days);
       if (d >= 0 && h.d > last[d]) last[d] = h.d;
     });

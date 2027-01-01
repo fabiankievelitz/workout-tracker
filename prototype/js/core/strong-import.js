@@ -185,7 +185,7 @@ export function planImport(text) {
 }
 /* Forgot to finish: workouts longer than double the usual duration (median). mittel = average of all others, dw = chosen option */
 export function longWorkouts(newWorkouts) {
-  const da = state.hist.filter(h => !h.lose).map(h => h.dur),
+  const da = state.hist.map(h => h.dur),
     D = newWorkouts
       .map(w => w.dur)
       .concat(da)

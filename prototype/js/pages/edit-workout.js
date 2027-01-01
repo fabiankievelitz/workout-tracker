@@ -42,7 +42,6 @@ Object.assign(ACTIONS, {
       edit: id,
       d: h.d,
       dur: h.dur,
-      ...(h.lose && { lose: 1 }),
       items: h.items.map(editItem),
       act: i != null ? +i : null,
       park: state.w,
@@ -59,13 +58,13 @@ Object.assign(ACTIONS, {
     const w = state.w,
       items = w.items.map(i => ({ e: i.e, sets: editSets(i) })).filter(i => i.sets.length);
     if (!items.length) {
-      showToast(w.lose ? 'Ein Eintrag braucht mindestens einen Satz' : 'Ein Workout braucht mindestens einen Satz');
+      showToast('Ein Workout braucht mindestens einen Satz');
       return;
     }
     let h = state.hist.find(x => x.id == w.edit);
     const before = h && clone(h);
-    if (!h) state.hist.push((h = { id: w.edit, ...(w.lose && { lose: 1 }) }));
-    Object.assign(h, { d: w.d, ...(!w.lose && { dur: w.dur }), items });
+    if (!h) state.hist.push((h = { id: w.edit }));
+    Object.assign(h, { d: w.d, dur: w.dur, items });
     state.hist.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
     state.w = w.park || null;
     view.pad = null;
@@ -88,7 +87,7 @@ Object.assign(ACTIONS, {
     view.pad = null;
     endEdit(w);
     showToast(
-      w.lose ? 'Eintrag gelöscht' : 'Workout gelöscht',
+      'Workout gelöscht',
       h &&
         (() => {
           state.hist.push(h);

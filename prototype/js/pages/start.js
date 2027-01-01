@@ -6,29 +6,20 @@ import { escapeHtml, workoutCount } from '../core/format.js';
 import { state, damaged } from '../core/store.js';
 import { backupReminder } from '../core/backup.js';
 import { exercise } from '../core/exercises.js';
-import {
-  WEEK_SHORT,
-  WEEK_FULL,
-  groupLoads,
-  weekWorkouts,
-  realWorkouts,
-  shortMuscles,
-  weekEffort,
-} from '../core/week.js';
+import { WEEK_SHORT, groupLoads, weekWorkouts, shortMuscles, weekEffort } from '../core/week.js';
 import { nextTemplate, findPlan } from '../core/plans.js';
 import { IOS_BROWSER } from '../core/platform.js';
 import { ICONS } from '../ui/icons.js';
 import { button, pageHead, emptyWorkoutButton, listRow } from '../ui/parts.js';
 import { offlineText, updateTip } from '../ui/offline.js';
-import { bodyMap, heatFill } from '../ui/figure.js';
-import { groupBar } from '../ui/muscle-load.js';
+import { bodyMap } from '../ui/figure.js';
+import { weekLoad } from '../ui/muscle-load.js';
 import { workoutList } from '../ui/workout-cards.js';
-import { looseSection } from './loose.js';
 import { readyRow, templateList, templateRow } from './plans.js';
 
 export function startPage() {
   const vp = planCard();
-  return `${pageHead('Training')}${vp || weekCard(1)}${looseSection()}
+  return `${pageHead('Training')}${vp || weekCard(1)}
  ${IOS_BROWSER ? `<div class="tip" style="margin-top:16px"><p class="sm"><b>Erst zum Home-Bildschirm hinzufügen.</b> <span>Tippe in Safari auf Teilen, dann auf „Zum Home-Bildschirm“. Öffne sie dort einmal mit Internet, danach läuft sie auch ohne Netz, und deine Einträge sind besser vor dem automatischen Löschen durch Safari geschützt.</span></p><p class="sm">Einträge von hier kommen dort nicht automatisch an. Nimm sie mit „Export speichern“ und „Export einlesen“ mit.</p></div>` : ''}
  ${damaged ? `<div class="tip" style="margin-top:16px"><p class="sm"><b>Deine bisherigen Daten sind nicht lesbar.</b> Sie sind als Kopie aufgehoben, nichts davon wurde überschrieben.</p><div class="row" style="gap:16px">${button('defex', 'Kopie speichern', 'txt', 'style="padding:0"')}${button('defweg', 'Kopie löschen', 'txt', 'style="padding:0"')}</div></div>` : ''}${updateTip()}${backupTip()}${vp ? weekCard() : ''}${templatesSection()}<p class="sm mut" data-off="" style="margin-top:8px">${offlineText()}</p>${state.hist.length ? `<h2>Zuletzt</h2>${workoutList()}` : ''}`;
 }
@@ -59,12 +50,13 @@ export function weekCard(withEmpty) {
       ? `<div class="haupt"><span class="hl" style="margin:0 0 8px">Bereit für dein erstes Workout</span><p class="mut">Deine Eingaben werden auf diesem Gerät gespeichert.</p>${emptyWorkoutButton('pri')}</div>`
       : '';
   const o = weekEffort(),
-    n = realWorkouts(weekWorkouts()).length,
+    { bars, fill } = weekLoad(o),
+    n = weekWorkouts().length,
     G = groupLoads(o)
       .filter(x => x.v < WEEK_SHORT)
       .sort((a, b) => a.v - b.v)
       .map(x => groupName(x.g)),
     L = (G.length ? G : shortMuscles(o).map(x => x.n)).slice(0, 3).map(x => `<span>${x}</span>`);
-  return `<div class="haupt"${withEmpty ? '' : ' style="margin-top:24px"'}><button class="hw" data-a="woche"><span class="row sp sm mut"><span><span>Letzte 7 Tage</span>, <span>${workoutCount(n)}</span></span>${ICONS.vor}</span>${n && L.length ? `<span class="hl kl">Zeit für ${L.length > 1 ? L.slice(0, -1).join(', ') + ' und ' + L.at(-1) : L[0]}</span>` : `<span class="hl">${n ? 'Alles gut abgedeckt' : 'Zeit für dein nächstes Workout'}</span>`}<span class="hz">${groupBar(o)}<span>${bodyMap(heatFill(o, WEEK_FULL), '', '', 2)}</span></span></button>${withEmpty ? emptyWorkoutButton('pri') : ''}</div>`;
+  return `<div class="haupt"${withEmpty ? '' : ' style="margin-top:24px"'}><button class="hw" data-a="woche"><span class="row sp sm mut"><span><span>Letzte 7 Tage</span>, <span>${workoutCount(n)}</span></span>${ICONS.vor}</span>${n && L.length ? `<span class="hl kl">Zeit für ${L.length > 1 ? L.slice(0, -1).join(', ') + ' und ' + L.at(-1) : L[0]}</span>` : `<span class="hl">${n ? 'Alles gut abgedeckt' : 'Zeit für dein nächstes Workout'}</span>`}<span class="hz">${bars}<span>${bodyMap(fill, '', '', 2)}</span></span></button>${withEmpty ? emptyWorkoutButton('pri') : ''}</div>`;
 }
 PAGES.train = () => (state.w ? workoutPage() : startPage());

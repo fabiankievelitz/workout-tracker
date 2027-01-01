@@ -6,7 +6,6 @@ import { state } from '../core/store.js';
 import { exercise } from '../core/exercises.js';
 import { roundedNumber, needsBodyWeight, recordsOf, countSets, volumeOf } from '../core/stats.js';
 import { effort, datedItems } from '../core/muscle-load.js';
-import { realWorkouts } from '../core/week.js';
 import { ACTIONS, DIALOGS } from '../ui/registry.js';
 import { view } from '../ui/view.js';
 import { mainEl } from '../ui/dom.js';
@@ -52,9 +51,7 @@ export function historyPage() {
       : `<div class="mut">${i + 1}</div>`;
   }).join('');
   const m0 = HISTORY_METRICS.find(x => x[0] == view.historyMetric),
-    pts = realWorkouts(state.hist)
-      .map(h => ({ d: h.d, v: m0[2](h) }))
-      .filter(p => p.v > 0);
+    pts = state.hist.map(h => ({ d: h.d, v: m0[2](h) })).filter(p => p.v > 0);
   const top = `${pageHead('Verlauf')}<div class="seg" style="margin:14px 0 18px">${[
     ['wo', 'Workouts'],
     ['cal', 'Kalender'],
@@ -135,8 +132,8 @@ Object.assign(DIALOGS, {
       );
     }
     return (
-      dialogHead(h.lose ? 'Einzelne Sätze' : 'Workout') +
-      `<div class="db"><p class="gr">${workoutName(h)}</p><span class="cd">${formatDate(h.d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span><div class="big">${workoutFigures(h)}</div>${kg}<div class="row" style="gap:8px;margin-top:16px">${button('nochmal:' + h.id, 'Wiederholen', 'sec', 'style="flex:1"')}${button('vsave:' + h.id, 'Als Vorlage', 'sec', 'style="flex:1"')}</div>${button('edit:' + h.id, h.lose ? 'Sätze bearbeiten' : 'Workout bearbeiten', 'sec', 'style="width:100%;margin-top:8px"')}
+      dialogHead('Workout') +
+      `<div class="db"><p class="gr">${workoutName(h)}</p><span class="cd">${formatDate(h.d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span><div class="big">${workoutFigures(h)}</div>${kg}<div class="row" style="gap:8px;margin-top:16px">${button('nochmal:' + h.id, 'Wiederholen', 'sec', 'style="flex:1"')}${button('vsave:' + h.id, 'Als Vorlage', 'sec', 'style="flex:1"')}</div>${button('edit:' + h.id, 'Workout bearbeiten', 'sec', 'style="width:100%;margin-top:8px"')}
  ${da ? `<h2>Notiz</h2>${noteHtml(h)}${button('notiz:' + h.id, 'Notiz ändern', 'txt', 'style="padding:0"')}` : button('notiz:' + h.id, 'Notiz hinzufügen', 'txt', 'style="width:100%;margin-top:8px"')}
  <h2>Rekorde</h2>${recordRows || '<p class="mut">Diesmal keine neuen Bestwerte.</p>'}
  ${Object.keys(o).length ? `<h2>Trainierte Muskeln</h2>${muscleMap(o, { je: 'h' })}` : ''}

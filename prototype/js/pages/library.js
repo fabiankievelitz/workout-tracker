@@ -1,4 +1,3 @@
-import { looseChoice } from './loose.js';
 import { PAGES } from '../ui/registry.js';
 import { KINDS } from '../data/labels.js';
 import { GROUPS, MUSCLE_TREE } from '../data/muscles.js';
@@ -14,8 +13,7 @@ import { effort, datedItems } from '../core/muscle-load.js';
 import { weekWorkouts, suggestExercises, recommend, tiredMuscles, freshness } from '../core/week.js';
 import { findPlan, planItems, findTemplate } from '../core/plans.js';
 import { hasGoals } from '../core/goals.js';
-import { addItem, firstSets, likeLastTime } from '../core/workout.js';
-import { looseVariant } from '../core/loose.js';
+import { addItem, firstSets } from '../core/workout.js';
 import { foldText, matchExercise } from '../core/search.js';
 import { ACTIONS, DIALOGS } from '../ui/registry.js';
 import { clearSearch, view } from '../ui/view.js';
@@ -120,7 +118,7 @@ export function findExercises() {
   state.hist.forEach(h =>
     new Set(h.items.map(i => baseId(i.e))).forEach(id => {
       const w = (W[id] ??= { n: 0, d: '', f: 0 });
-      if (!h.lose) w.n++;
+      w.n++;
       if (h.d > w.d) w.d = h.d;
       w.f += Math.exp((+parseDate(h.d) - Date.now()) / 864e5 / 30);
     }),
@@ -277,7 +275,7 @@ Object.assign(DIALOGS, {
   },
   pick: p =>
     dialogHead(p.swap != null ? 'Ersetzen durch' : 'Übung wählen') +
-    `<div class="db">${looseChoice(p)}${filterBar(true)}<div id="lib">${libraryList(true)}</div></div>${p.swap != null || p.lose ? '' : `<div class="df">${button('addpick', view.picked.size ? `${view.picked.size} ${view.picked.size > 1 ? 'Übungen' : 'Übung'} hinzufügen` : 'Übungen antippen', 'pri', view.picked.size ? '' : 'disabled style="opacity:.5"')}</div>`}`,
+    `<div class="db">${filterBar(true)}<div id="lib">${libraryList(true)}</div></div>${p.swap != null ? '' : `<div class="df">${button('addpick', view.picked.size ? `${view.picked.size} ${view.picked.size > 1 ? 'Übungen' : 'Übung'} hinzufügen` : 'Übungen antippen', 'pri', view.picked.size ? '' : 'disabled style="opacity:.5"')}</div>`}`,
 });
 Object.assign(ACTIONS, {
   filt: () => openDialog('filt'),
@@ -310,11 +308,10 @@ Object.assign(ACTIONS, {
     openDialog('pick');
   },
   tog: id => {
-    if (view.stack.at(-1)?.lose) return ACTIONS.satz(looseVariant(id));
     const z = view.stack.at(-1)?.swap;
     if (z != null) {
       closeDialogs();
-      if (baseId(state.w.items[z].e) != id) swapEx(z, likeLastTime(id));
+      if (baseId(state.w.items[z].e) != id) swapEx(z, lastVariant(id));
       return;
     }
     view.picked.has(id) ? view.picked.delete(id) : view.picked.add(id);
@@ -325,14 +322,14 @@ Object.assign(ACTIONS, {
   addpick: () => {
     const z = view.stack.at(-1).tag;
     if (z) {
-      findTemplate(...z).items.push(...[...view.picked].map(likeLastTime).map(e => ({ e, n: firstSets(exercise(e)) })));
+      findTemplate(...z).items.push(...[...view.picked].map(lastVariant).map(e => ({ e, n: firstSets(exercise(e)) })));
       view.picked.clear();
       view.stack.pop();
       refreshPlan();
       return;
     }
     const n = state.w.items.length;
-    [...view.picked].forEach(id => addItem(likeLastTime(id)));
+    [...view.picked].forEach(id => addItem(lastVariant(id)));
     view.picked.clear();
     if (state.w.edit && state.w.items.length > n) state.w.act = n;
     closeDialogs();

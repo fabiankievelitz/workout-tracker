@@ -38,7 +38,6 @@ export function focusPage(a) {
 const GONE = {
   info: s => !exercise(s.id),
   bild: s => !exercise(s.id),
-  satz: s => !exercise(s.id),
   new: s => s.id && !exercise(s.id),
   wo: s => !state.hist.some(h => h.id == s.id),
   womenu: s => !state.hist.some(h => h.id == s.id),
