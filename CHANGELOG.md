@@ -4,11 +4,11 @@ The top section is the version of the current code. The number is written only h
 
 ## 0.3.1
 
-- Sets spread over the day: leave a workout open as long as you like. If it ran unusually long, you can save your average duration when finishing. The workout clock now shows hours
-- The exercise list shows every exercise once. An exercise with a hold is no longer a second entry, it comes the way you did it last time. Previous values and records with and without a hold stay apart, a switch on the page of the exercise shows both
-- Plate calculator: change the weight right there with minus and plus. It takes up less of the screen, and your bars and plates are edited in the settings, one tap away
-- More room: less explaining text on the start page, the ready-made templates shrink to one row if you train without templates, and the top of the workout is a single row
-- Muscles are shown in sets by default, like the recommendations. With volume chosen, the start page and the muscle groups below the map show volume too, compared with your best week
+- Long workouts: if one ran unusually long, you can save your average duration when finishing. The clock now shows hours
+- Every exercise is listed once, with or without a hold like last time. Records stay separate, and a switch on its page shows both
+- Plate calculator: change the weight right there. Bars and plates are now edited in the settings
+- More room on the start page and at the top of the workout
+- Muscles are shown in sets by default, like the recommendations. If you choose volume, the start page follows
 
 ## 0.3
 
