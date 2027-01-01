@@ -2,6 +2,14 @@
 
 Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für die App: dieselben Versionen, Zeile für Zeile.
 
+## 0.3.1
+
+- Lange Workouts: Lief eins ungewöhnlich lange, kannst du beim Beenden deine durchschnittliche Dauer speichern. Die Uhr zeigt jetzt Stunden an
+- Jede Übung steht nur noch einmal in der Liste, mit oder ohne Halten wie beim letzten Mal. Rekorde bleiben getrennt, ein Umschalter auf ihrer Seite zeigt beides
+- Scheibenrechner: Gewicht direkt dort ändern. Stangen und Scheiben bearbeitest du jetzt in den Einstellungen
+- Mehr Platz auf der Startseite und oben im Workout
+- Muskeln werden standardmäßig in Sätzen gezeigt, passend zu den Empfehlungen. Wählst du Volumen, zieht die Startseite mit
+
 ## 0.3
 
 - Neue Installationen starten in der Sprache des Handys. Namen von Übungen und Muskeln können eine eigene Sprache haben, zum Beispiel englische Namen in der deutschen App

@@ -18,7 +18,9 @@ export const formatDate = (s, o = { weekday: 'short', day: 'numeric', month: 'sh
   (dateFormats[LOCALE + JSON.stringify(o)] ??= new Intl.DateTimeFormat(LOCALE, o)).format(parseDate(s));
 export const formatTime = t => {
   t = Math.max(0, Math.round(t));
-  return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+  const two = x => String(x).padStart(2, '0'),
+    h = Math.floor(t / 3600);
+  return (h ? h + ':' + two(Math.floor((t % 3600) / 60)) : Math.floor(t / 60)) + ':' + two(t % 60);
 };
 export const roundTo = (v, s) => Math.round(v / s) * s;
 export const clone = o => JSON.parse(JSON.stringify(o));

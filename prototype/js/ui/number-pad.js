@@ -5,37 +5,16 @@ import { KG, LB, fromKg, toKg } from '../core/units.js';
 import { state, save, setRest } from '../core/store.js';
 import { exercise, baseId } from '../core/exercises.js';
 import { baseField, itemExercise, fields, linkedFields, nextField, isWhole, fieldText } from '../core/sets.js';
-import { GEAR_KINDS, PLATES, ownedWeights, usesPlates, nextLoad, platesFor, barWeight } from '../core/equipment.js';
+import { PLATES, ownedWeights, usesPlates, nextLoad, platesFor, nextPlateLoad, barWeight } from '../core/equipment.js';
 import { ACTIONS, DIALOGS } from './registry.js';
 import { view } from './view.js';
-import { $, dialogEl, animate, reducedMotion, popSet } from './dom.js';
+import { $, animate, reducedMotion, popSet } from './dom.js';
 import { ICONS, CHECK_ICON, PLATE_ICON } from './icons.js';
 import { button, dialogHead } from './parts.js';
 import { openDialog, renderDialog } from './dialog.js';
 import { render } from './page.js';
 import { toggleSet, stopStopwatch } from './set-actions.js';
 
-/* Selection of a list. Dumbbells can be entered as a series, from, to, step */
-export const gearChoice = a => {
-  const L = ownedWeights(a),
-    A = GEAR_KINDS[a],
-    f = (id, t) =>
-      `<input class="in" id="g${id}" inputmode="decimal" autocomplete="off" placeholder="${t}" aria-label="${A.n}: ${t}" style="min-width:0${a == 'kh' ? ';padding:0 8px' : ''}">`;
-  return `<div class="chips wrapc">${[...new Set(A.std.concat(L))]
-    .sort((x, y) => (A.ab ? y - x : x - y))
-    .map(p => button(`gt:${a}:${p}`, formatNumber(p), 'chip', `aria-pressed="${L.includes(p)}"`))
-    .join(
-      '',
-    )}</div><div class="row" style="gap:8px;margin-top:4px">${a == 'kh' ? f(a, 'von') + f('bis', 'bis') + f('st', 'Schritt') : f(a, 'Andere in ' + KG)}${button('gadd:' + a, 'Hinzufügen', 'sec')}</div>`;
-};
-export const setGear = (a, n) => {
-  settings[a + KG] = n;
-  save();
-  if (!view.stack.length) return;
-  const y = dialogEl.querySelector('.db').scrollTop;
-  renderDialog();
-  dialogEl.querySelector('.db').scrollTop = y;
-};
 export const PLATE_COLORS = LB
   ? { 45: '#2f6fc4', 35: '#e0b21c', 25: '#3a9a56', 10: '#e8e8e6' }
   : { 25: '#cf3a34', 20: '#2f6fc4', 15: '#e0b21c', 10: '#3a9a56', 5: '#e8e8e6' };
@@ -180,17 +159,16 @@ Object.assign(DIALOGS, {
       e = exercise(it.e),
       v = fromKg(it.sets[j][f]),
       bar = barWeight(e),
-      P = ownedWeights('pl'),
-      x = platesFor(v, bar, P),
-      Z = x.L && [...new Set(x.L)].map(p => [x.L.filter(y => y == p).length, p]);
+      x = platesFor(v, bar, ownedWeights('pl')),
+      Z = x.L && [...new Set(x.L)].map(p => [x.L.filter(y => y == p).length, p]),
+      step = (n, t, l) =>
+        button('schp:' + n, t, 'sec', `aria-label="${l}" ${plateStep(i, j, f, n) == null ? 'disabled' : ''}`);
     return (
-      dialogHead('Scheiben') +
-      `<div class="db"><p class="sm mut">${escapeHtml(e.n)}</p><p class="gr">${formatNumber(v)} ${KG}</p>${
+      dialogHead(escapeHtml(e.n)) +
+      `<div class="db plates"><div class="row">${step(-1, '−', 'verringern')}<p class="gr">${formatNumber(v)} ${KG}</p>${step(1, '+', 'erhöhen')}</div>${
         x.L
           ? platesImage(x.L) +
-            (Z.length
-              ? `<p class="sm mut">Auf jede Seite</p><p style="font-size:var(--f4);font-weight:600">${Z.map(([n, p]) => `${n} × ${formatNumber(p)}`).join(', ')}</p>`
-              : '<p>Nur die Stange.</p>')
+            `<p class="each">${Z.length ? `<span class="sm mut">Auf jede Seite</span> <b>${Z.map(([n, p]) => `${n} × ${formatNumber(p)}`).join(', ')}</b>` : 'Nur die Stange.'}</p>`
           : `<div class="tip" style="margin-top:10px"><b>${x.unter == null ? 'Leichter als die Stange.' : 'Geht mit deinen Scheiben nicht genau.'}</b><div class="row wrap" style="gap:18px">${[
               x.unter,
               x.ueber,
@@ -199,16 +177,22 @@ Object.assign(DIALOGS, {
               .map(y => button('schn:' + y, `${formatNumber(y)} ${KG} nehmen`, 'txt'))
               .join('')}</div></div>`
       }
- <span class="lab" style="margin-top:18px">Stange für diese Übung</span><div class="chips wrapc">${ownedWeights('ba')
+ <span class="lab" style="margin-top:12px">Stange in ${KG}</span><div class="chips wrapc">${ownedWeights('ba')
    .slice()
    .sort((a, b) => b - a)
    .concat(0)
-   .map(s => button('schs:' + s, s ? `${formatNumber(s)} ${KG}` : 'Ohne', 'chip', `aria-pressed="${s == bar}"`))
-   .join('')}</div>
- <span class="lab" style="margin-top:14px">Meine Scheiben</span>${gearChoice('pl')}${button('geraet', 'Meine Stangen ändern', 'txt', 'style="padding:0;margin-top:8px"')}</div>`
+   .map(s => button('schs:' + s, s ? formatNumber(s) : 'Ohne', 'chip', `aria-pressed="${s == bar}"`))
+   .join('')}</div>${button('geraet', 'Stangen und Scheiben ändern', 'txt', 'style="padding:0"')}</div>`
     );
   },
 });
+/* The weight one step further that the plates allow, in the displayed unit */
+function plateStep(i, j, f, n) {
+  const it = state.w.items[i],
+    e = itemExercise(it),
+    st = fields(e).find(x => x[0] == f)[2] * (LB ? 2 : 1);
+  return nextPlateLoad(fromKg(it.sets[j][f]), n * st, barWeight(exercise(it.e)), ownedWeights('pl'));
+}
 Object.assign(ACTIONS, {
   schn: v => {
     const { i, j, f } = view.stack.at(-1),
@@ -218,6 +202,11 @@ Object.assign(ACTIONS, {
     if (f == 'kg' && s.kgR != null) s.kgR = s.kg;
     render();
     renderDialog();
+  },
+  schp: n => {
+    const { i, j, f } = view.stack.at(-1),
+      v = plateStep(i, j, f, +n);
+    if (v != null) ACTIONS.schn(v);
   },
   schs: n => {
     const e = exercise(state.w.items[view.stack.at(-1).i].e);

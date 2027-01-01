@@ -4,7 +4,7 @@ import { HARD_EXERCISES } from '../data/plans.js';
 import { daysAgo, parseDate, formatDate, clone } from './format.js';
 import { state } from './store.js';
 import { allExercises, exercise, hasLoad, isOwn, baseId } from './exercises.js';
-import { BEST_DAYS, effort, datedItems, weightedSets } from './muscle-load.js';
+import { BEST_DAYS, effort, datedItems, volumeShare, weightedSets } from './muscle-load.js';
 import { countSets } from './stats.js';
 import { doneItems } from './workout.js';
 import { bodyPart, focusSets, focusTest, focusWeight, goal, todaysParts } from './goals.js';
@@ -36,6 +36,15 @@ export const groupLoads = o =>
   Object.keys(MUSCLE_TREE).map(g => {
     const L = weekMuscles(o).filter(x => x.g == g);
     return { g, v: Math.round((10 * L.reduce((a, x) => a + x.v, 0)) / L.length) / 10 };
+  });
+/* The same in volume: share of the best week so far, 0 to 1. R from bestVolumes */
+export const groupVolumes = (o, R) =>
+  Object.keys(MUSCLE_TREE).map(g => {
+    const L = WEEK_MUSCLES.filter(x => x.g == g);
+    return {
+      g,
+      v: L.reduce((a, x) => a + x.m.reduce((b, m) => b + volumeShare(o, R, m), 0) / x.m.length, 0) / L.length,
+    };
   });
 /* Muscles that matter and do not occur at all: only an outline on the large figure */
 export const missingMuscles = o => new Set(WEEK_MUSCLES.filter(x => !x.m.some(m => o[m])).flatMap(x => x.m));

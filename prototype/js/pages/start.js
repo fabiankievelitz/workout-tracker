@@ -6,14 +6,14 @@ import { escapeHtml, workoutCount } from '../core/format.js';
 import { state, damaged } from '../core/store.js';
 import { backupReminder } from '../core/backup.js';
 import { exercise } from '../core/exercises.js';
-import { WEEK_SHORT, WEEK_FULL, groupLoads, weekWorkouts, shortMuscles, weekEffort } from '../core/week.js';
+import { WEEK_SHORT, groupLoads, weekWorkouts, shortMuscles, weekEffort } from '../core/week.js';
 import { nextTemplate, findPlan } from '../core/plans.js';
 import { IOS_BROWSER } from '../core/platform.js';
 import { ICONS } from '../ui/icons.js';
 import { button, pageHead, emptyWorkoutButton, listRow } from '../ui/parts.js';
 import { offlineText, updateTip } from '../ui/offline.js';
-import { bodyMap, heatFill } from '../ui/figure.js';
-import { groupBar } from '../ui/muscle-load.js';
+import { bodyMap } from '../ui/figure.js';
+import { weekLoad } from '../ui/muscle-load.js';
 import { workoutList } from '../ui/workout-cards.js';
 import { readyRow, templateList, templateRow } from './plans.js';
 
@@ -30,8 +30,17 @@ const backupTip = () => {
     : '';
 };
 export const TEMPLATES_SHOWN = 4;
+/* Who trains without templates only sees one row for the ready-made ones after this many workouts */
+const TEMPLATES_SHORT = 5;
 export const templatesSection = () =>
-  `<div class="row sp" style="margin:24px 0 4px"><h2 style="margin:0">Vorlagen</h2>${button('vneu', '+ Neue', 'txt', 'aria-label="Neue Vorlage"')}</div>${state.vl.length ? '' : '<p class="sm mut" style="margin-bottom:8px">Ein einzelnes Workout, das du mit einem Tippen startest. Nimm eine fertige Vorlage, stell eine zusammen oder speichere ein gemachtes Workout.</p>'}<div class="vl">${(state.vl.length ? templateList().slice(0, TEMPLATES_SHOWN).map(templateRow) : FIRST_TEMPLATES.map(readyRow)).join('')}${listRow('vorl', state.vl.length ? 'Meine und fertige Vorlagen' : 'Alle fertigen Vorlagen')}</div><div class="vl" style="margin-top:8px">${listRow('plaene', state.pl.length ? 'Meine und fertige Pläne' : 'Plan auswählen oder anlegen', state.pl.length ? '' : 'Mehrere Workouts für die ganze Woche, der Reihe nach.')}</div>`;
+  !state.vl.length && state.hist.length >= TEMPLATES_SHORT ? templatesShort() : templatesFull();
+const templatesHead = () =>
+  `<div class="row sp" style="margin:24px 0 4px"><h2 style="margin:0">Vorlagen</h2>${button('vneu', '+ Neue', 'txt', 'aria-label="Neue Vorlage"')}</div>`;
+const planRow = () => listRow('plaene', state.pl.length ? 'Meine und fertige Pläne' : 'Plan auswählen oder anlegen');
+const templatesShort = () =>
+  `${templatesHead()}<div class="vl">${listRow('vorl', 'Fertige Vorlagen')}${planRow()}</div>`;
+const templatesFull = () =>
+  `${templatesHead()}<div class="vl">${(state.vl.length ? templateList().slice(0, TEMPLATES_SHOWN).map(templateRow) : FIRST_TEMPLATES.map(readyRow)).join('')}${listRow('vorl', state.vl.length ? 'Meine und fertige Vorlagen' : 'Alle fertigen Vorlagen')}</div><div class="vl" style="margin-top:8px">${planRow()}</div>`;
 export function planCard() {
   const p = findPlan(state.akt),
     t = p && p.t.length && nextTemplate(p);
@@ -47,15 +56,16 @@ export function planCard() {
 export function weekCard(withEmpty) {
   if (!state.hist.length)
     return withEmpty
-      ? `<div class="haupt"><span class="hl" style="margin:0 0 8px">Bereit für dein erstes Workout</span><p class="mut">Nach dem ersten Workout siehst du hier Volumen, Rekorde und trainierte Muskeln. Deine Eingaben werden auf diesem Gerät gespeichert.</p>${emptyWorkoutButton('pri')}</div>`
+      ? `<div class="haupt"><span class="hl" style="margin:0 0 8px">Bereit für dein erstes Workout</span><p class="mut">Deine Eingaben werden auf diesem Gerät gespeichert.</p>${emptyWorkoutButton('pri')}</div>`
       : '';
   const o = weekEffort(),
+    { bars, fill } = weekLoad(o),
     n = weekWorkouts().length,
     G = groupLoads(o)
       .filter(x => x.v < WEEK_SHORT)
       .sort((a, b) => a.v - b.v)
       .map(x => groupName(x.g)),
     L = (G.length ? G : shortMuscles(o).map(x => x.n)).slice(0, 3).map(x => `<span>${x}</span>`);
-  return `<div class="haupt"${withEmpty ? '' : ' style="margin-top:24px"'}><button class="hw" data-a="woche"><span class="row sp sm mut"><span><span>Letzte 7 Tage</span>, <span>${workoutCount(n)}</span></span>${ICONS.vor}</span>${n && L.length ? `<span class="hl kl">Zeit für ${L.length > 1 ? L.slice(0, -1).join(', ') + ' und ' + L.at(-1) : L[0]}</span>` : `<span class="hl">${n ? 'Alles gut abgedeckt' : 'Zeit für dein nächstes Workout'}</span>`}<span class="hz">${groupBar(o)}<span>${bodyMap(heatFill(o, WEEK_FULL), '', '', 2)}</span></span></button>${withEmpty ? emptyWorkoutButton('pri') : ''}</div>`;
+  return `<div class="haupt"${withEmpty ? '' : ' style="margin-top:24px"'}><button class="hw" data-a="woche"><span class="row sp sm mut"><span><span>Letzte 7 Tage</span>, <span>${workoutCount(n)}</span></span>${ICONS.vor}</span>${n && L.length ? `<span class="hl kl">Zeit für ${L.length > 1 ? L.slice(0, -1).join(', ') + ' und ' + L.at(-1) : L[0]}</span>` : `<span class="hl">${n ? 'Alles gut abgedeckt' : 'Zeit für dein nächstes Workout'}</span>`}<span class="hz">${bars}<span>${bodyMap(fill, '', '', 2)}</span></span></button>${withEmpty ? emptyWorkoutButton('pri') : ''}</div>`;
 }
 PAGES.train = () => (state.w ? workoutPage() : startPage());

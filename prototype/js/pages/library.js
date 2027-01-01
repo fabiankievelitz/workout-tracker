@@ -8,7 +8,7 @@ import { MAX_NAME } from '../core/limits.js';
 import { state, save } from '../core/store.js';
 import { allExercises, visibleExercises, isOwn, exercise, baseId, kindOf } from '../core/exercises.js';
 import { formatSet } from '../core/sets.js';
-import { lastSession } from '../core/stats.js';
+import { lastVariant, sessionsOf } from '../core/stats.js';
 import { effort, datedItems } from '../core/muscle-load.js';
 import { weekWorkouts, suggestExercises, recommend, tiredMuscles, freshness } from '../core/week.js';
 import { findPlan, planItems, findTemplate } from '../core/plans.js';
@@ -66,11 +66,11 @@ function byFit(L, sections) {
   const items = selection().tag ? null : state.w.items,
     tired = items ? tiredMuscles(weekWorkouts().flatMap(datedItems), items) : {},
     top = bestPicks(new Set(L.map(x => x.e.id))).map(e => L.find(x => x.e.id == e.id)),
-    score = x => (items?.some(i => i.e == x.e.id) ? -1 : x.f * freshness(x.e, tired)),
+    score = x => (items?.some(i => baseId(i.e) == x.e.id) ? -1 : x.f * freshness(x.e, tired)),
     R = [
       ...top,
       ...L.filter(x => !top.includes(x)).sort(
-        (a, b) => +!a.n - +!b.n || score(b) - score(a) || a.e.n.localeCompare(b.e.n, LOCALE),
+        (a, b) => +!a.d - +!b.d || score(b) - score(a) || a.e.n.localeCompare(b.e.n, LOCALE),
       ),
     ];
   return sections ? R.sort((a, b) => a.k - b.k) : R.map(x => ({ ...x, k: 0 }));
@@ -116,7 +116,7 @@ export function findExercises() {
     so = currentSort(),
     A = (a, b) => a.e.n.localeCompare(b.e.n, LOCALE);
   state.hist.forEach(h =>
-    new Set(h.items.map(i => i.e)).forEach(id => {
+    new Set(h.items.map(i => baseId(i.e))).forEach(id => {
       const w = (W[id] ??= { n: 0, d: '', f: 0 });
       w.n++;
       if (h.d > w.d) w.d = h.d;
@@ -178,9 +178,10 @@ export function libraryList(sel) {
     (s && r.length && !exact ? '<p class="mut" style="margin-top:14px">Kein genauer Treffer.</p>' : '') +
     r
       .map(({ e, n, k, z }, i) => {
-        const l = lastSession(e.id),
+        const v = exercise(lastVariant(e.id)),
+          l = sessionsOf(v.id).at(-1),
           on = view.picked.has(e.id) && view.stack.at(-1)?.swap == null;
-        return `${(s || view.filters.mus || so != 'passt') && (i == 0 || k != r[i - 1].k) ? `<h2 style="margin:${i ? 28 : 14}px 0 4px">${t[k]}</h2>` : ''}<div class="li">${thumbButton(e)}<button class="grow" data-a="${sel ? 'tog' : 'info'}:${e.id}" ${sel ? `aria-pressed="${on}"` : ''}><b>${z ? highlight(EN ? EN.t(e.n) : e.n, z.r) : escapeHtml(e.n)}</b><br><span class="sm mut">${z?.x.length ? z.x.map(y => highlight(...y)).join(' · ') + ' · ' : ''}<span>${so == 'anz' && n ? workoutCount(n) + ', ' : ''}${l ? `zuletzt ${formatSet(e, l.sets.filter(s => s.k == 'a')[0])}, ${formatDate(l.d, { day: 'numeric', month: 'short' })}` : groupName(e.g)}</span></span></button>${sel ? (on ? `<span style="color:var(--ac)">${CHECK_ICON}</span>` : '') + button('info:' + e.id, 'Info', 'txt') : ''}</div>`;
+        return `${(s || view.filters.mus || so != 'passt') && (i == 0 || k != r[i - 1].k) ? `<h2 style="margin:${i ? 28 : 14}px 0 4px">${t[k]}</h2>` : ''}<div class="li">${thumbButton(v)}<button class="grow" data-a="${sel ? 'tog:' + e.id : 'info:' + v.id}" ${sel ? `aria-pressed="${on}"` : ''}><b>${z ? highlight(EN ? EN.t(e.n) : e.n, z.r) : escapeHtml(e.n)}</b><br><span class="sm mut">${z?.x.length ? z.x.map(y => highlight(...y)).join(' · ') + ' · ' : ''}<span>${so == 'anz' && n ? workoutCount(n) + ', ' : ''}${l ? `zuletzt ${formatSet(v, l.sets.filter(s => s.k == 'a')[0])}, ${formatDate(l.d, { day: 'numeric', month: 'short' })}` : groupName(e.g)}</span></span></button>${sel ? (on ? `<span style="color:var(--ac)">${CHECK_ICON}</span>` : '') + button('info:' + v.id, 'Info', 'txt') : ''}</div>`;
       })
       .join('') +
     `<div style="padding:16px 0">${r.length ? '' : '<p class="mut" style="margin-bottom:10px">Nichts gefunden.</p>'}${button('new', s && !exact ? `„${escapeHtml(s)}“ anlegen` : 'Eigene Übung anlegen')}</div>`
@@ -310,7 +311,7 @@ Object.assign(ACTIONS, {
     const z = view.stack.at(-1)?.swap;
     if (z != null) {
       closeDialogs();
-      swapEx(z, id);
+      if (baseId(state.w.items[z].e) != id) swapEx(z, lastVariant(id));
       return;
     }
     view.picked.has(id) ? view.picked.delete(id) : view.picked.add(id);
@@ -321,14 +322,14 @@ Object.assign(ACTIONS, {
   addpick: () => {
     const z = view.stack.at(-1).tag;
     if (z) {
-      findTemplate(...z).items.push(...[...view.picked].map(e => ({ e, n: firstSets(exercise(e)) })));
+      findTemplate(...z).items.push(...[...view.picked].map(lastVariant).map(e => ({ e, n: firstSets(exercise(e)) })));
       view.picked.clear();
       view.stack.pop();
       refreshPlan();
       return;
     }
     const n = state.w.items.length;
-    view.picked.forEach(addItem);
+    [...view.picked].forEach(id => addItem(lastVariant(id)));
     view.picked.clear();
     if (state.w.edit && state.w.items.length > n) state.w.act = n;
     closeDialogs();

@@ -3,7 +3,7 @@ import { groupName } from '../core/language.js';
 import { READY_PLANS } from '../data/plans.js';
 import { settings } from '../core/settings.js';
 import { escapeHtml, setCount, formatNumber } from '../core/format.js';
-import { state, save } from '../core/store.js';
+import { state } from '../core/store.js';
 import {
   FULL_SETS,
   effort,
@@ -19,6 +19,7 @@ import {
   WEEK_FULL,
   missingMuscles,
   groupLoads,
+  groupVolumes,
   shortMuscles,
   timeRange,
   suggestExercises,
@@ -30,6 +31,7 @@ import { view } from './view.js';
 import { $, dialogEl } from './dom.js';
 import { button } from './parts.js';
 import { renderDialog } from './dialog.js';
+import { render } from './page.js';
 import { thumbButton } from './photos.js';
 import { bodyMap, heatColor, heatFill } from './figure.js';
 
@@ -39,7 +41,7 @@ export const measureChoice = () =>
     ['s', 'Sätze'],
     ['v', 'Volumen'],
   ]
-    .map(([k, l]) => button('mass:' + k, l, '', `aria-pressed="${settings.bel == k}"`))
+    .map(([k, l]) => button('mass:' + k, l, '', `aria-pressed="${settings.mass == k}"`))
     .join('')}</div>`;
 export function volumeMap(o, { je, label, mitte }) {
   const R = bestVolumes(je),
@@ -119,15 +121,35 @@ export const groupBar = (o, z) =>
     .join(
       '',
     )}<span class="gb gm"><i style="visibility:hidden;height:0"></i><span style="margin:0;transform:none;display:block"><span>${setCount(WEEK_SHORT)}</span></span></span></span>`;
+/* In volume there is no guide value, so no line and nothing in bold. z = with numbers */
+const volumeBar = (o, R, z) =>
+  `<span class="gs${z ? ' gz' : ''} ov"${z ? '' : ' aria-hidden="true"'}>${groupVolumes(o, R)
+    .map(
+      x =>
+        `<span class="gb"><span>${groupName(x.g)}</span><i><b style="width:${100 * x.v}%"></b></i>${z ? `<span class="r">${Math.round(100 * x.v)} %</span>` : ''}</span>`,
+    )
+    .join('')}${z ? '' : '<span class="gm"><span>deine beste Woche</span></span>'}</span>`;
+/* Bars and colors of the last 7 days on the training page, in volume or sets as chosen */
+export function weekLoad(o) {
+  const R = byVolume() && bestVolumes('w');
+  return R
+    ? { bars: volumeBar(o, R), fill: m => (o[m] ? heatColor(volumeShare(o, R, m)) : '') }
+    : { bars: groupBar(o), fill: heatFill(o, WEEK_FULL) };
+}
 export const muscleList = L => L.map(n => `<span>${n}</span>`).join(', ');
-/* What falls short and which exercises fit. a(id) = button behind the suggestion, without a no suggestions */
-export function gapsHtml(o, except, a) {
+/* In volume the sets stay next to it, they decide what falls short */
+const shortText = (x, o) => {
+  const v = x.m.reduce((a, m) => a + (o[m]?.v || 0), 0) / x.m.length;
+  return `<span>${setCount(x.v)}</span>${v >= 0.5 ? ` · ${formatLoad(v)}` : ''}`;
+};
+/* What falls short and which exercises fit. a(id) = button behind the suggestion, without a no suggestions. R = best weeks if the load is shown in volume. What falls short always follows the sets, only they have a guide value */
+export function gapsHtml(o, except, a, R) {
   const L = shortMuscles(o),
     V = L.length && a ? suggestExercises(o, 3, except) : [];
   return (
-    `<h2>Muskelgruppen</h2><p class="sm mut" style="margin-bottom:8px">Sätze pro Woche, Durchschnitt der großen Muskeln. Der Strich ist der Richtwert.</p>${groupBar(o, 1)}` +
+    `<h2>Muskelgruppen</h2><p class="sm mut" style="margin-bottom:8px">${R ? 'Volumen pro Woche im Vergleich zu deiner besten Woche, Durchschnitt der großen Muskeln.' : 'Sätze pro Woche, Durchschnitt der großen Muskeln. Der Strich ist der Richtwert.'}</p>${R ? volumeBar(o, R, 1) : groupBar(o, 1)}` +
     (L.length
-      ? `<h2>Kommt zu kurz</h2><p class="sm mut" style="margin-bottom:8px">${`Unter ${WEEK_SHORT} umgerechneten Sätzen pro Woche. Ein Richtwert, kein Muss.`}</p><div class="mg" style="margin:0"><div>${L.map(x => `<span class="kz"><span>${x.n}</span> · ${formatNumber(x.v)}</span>`).join('')}</div></div>${V.length ? `<p class="lab" style="margin-top:16px">Dazu passt</p>${V.map(v => suggestionRow(v, a(v.e.id))).join('')}` : ''}`
+      ? `<h2>Kommt zu kurz</h2><p class="sm mut" style="margin-bottom:8px">${`Unter ${WEEK_SHORT} umgerechneten Sätzen pro Woche. Ein Richtwert, kein Muss.`}</p><div class="mg" style="margin:0"><div>${L.map(x => `<span class="kz"><span>${x.n}</span> · ${R ? shortText(x, o) : formatNumber(x.v)}</span>`).join('')}</div></div>${V.length ? `<p class="lab" style="margin-top:16px">Dazu passt</p>${V.map(v => suggestionRow(v, a(v.e.id))).join('')}` : ''}`
       : '<div class="tip" style="margin-top:16px"><b>Alle großen Muskeln sind abgedeckt.</b></div>')
   );
 }
@@ -162,8 +184,9 @@ Object.assign(ACTIONS, {
     $('#mn').scrollIntoView({ block: 'nearest' });
   },
   mass: k => {
-    settings.bel = k;
-    save();
+    settings.mass = k;
+    /* The training page behind it follows too, render saves */
+    render();
     const y = dialogEl.querySelector('.db').scrollTop;
     renderDialog();
     dialogEl.querySelector('.db').scrollTop = y;
