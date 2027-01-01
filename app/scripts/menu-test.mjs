@@ -22,7 +22,7 @@ const FULL = `s.own=[{id:'o1',n:'${LONG}',g:'Brust',k:'ma',t:'wr',uni:0,z:[8,12]
  s.hist.push({id:'wo1',d:s.hist.at(-1).d,dur:61,note:'A note\\nwith two lines',items:[{e:'o1',sets:[{k:'w',kg:20,r:10},{k:'a',kg:1234.5,r:12},{k:'d',kg:40,r:8}]},{e:'lauf',sets:[{k:'a',min:30,km:5,hm:120}]},{e:'hueft',sets:[{k:'a',kg:0,s:45,kgR:0,sR:40}]},{e:'bank~h',sets:[{k:'a',kg:60,r:5,h:3}]}]});
  s.pl=[{id:'p1',n:'${LONG}',w:3,t:[{id:'t1',n:'Day one',items:[{e:'bank',n:3},{e:'o1',n:4}]},{id:'t2',n:'Day two',items:[{e:'knie',n:3}]}]},{id:'p2',n:'Empty',w:1,t:[{id:'t3',n:'Nothing',items:[]},{id:'t4',n:'Nothing 2',items:[]}]}];s.akt='p1';
  s.vl=[{id:'v1',n:'${LONG}',items:[{e:'klimm',n:3}]}];s.gr=[{d:s.bw[0].d,cm:180}];`;
-// The own exercise with and without a hold, they link to each other
+// The own exercise with and without a hold, its page has a switch between both
 const CIRCLE = `s.hist.at(-1).items.push({e:'o1~h',sets:[{k:'a',kg:30,r:8,h:3}]});`;
 const SITUATIONS = {
   'first start': { lang: 'de', empty: true, setup: true },
@@ -50,7 +50,9 @@ const CHAINS = `async t=>{const {press,text,stack,settle,check,report,reset,view
  const expect=(what,got,want,P)=>{if(JSON.stringify(got)!=JSON.stringify(want))report(what+': expected '+JSON.stringify(want)+', got '+JSON.stringify(got),P)};
  // Back to the start: every level has to look as it did (levels = texts), or only has to work if they are not given
  const unwind=async(levels,P)=>{let n=view.stack.length;while(view.stack.length&&n>=0){if(levels)expect('level '+n+' after back',text(),levels[n-1],P);const len=view.stack.length;if(!await go('back',P))return;if(view.stack.length!=len-1){report('one back closed '+(len-view.stack.length)+' levels',P);return}n--}expect('dialog open at the end',dlg.open,false,P)};
- const circle=async(ids,rounds,P)=>{for(let i=0;i<rounds;i++)for(const id of ids){if(!links().includes('info:'+id))await go('dtab:how',P);if(!await go('info:'+id,P))return false}return true};
+ // The same exercise many times on top of each other. No page links an own exercise to itself, so the button is put there. On every level the switch for holds goes there and back without a new level
+ const circle=async(ids,rounds,P)=>{for(let i=0;i<rounds;i++)for(const id of ids){dlg.querySelector('.db').insertAdjacentHTML('beforeend','<button data-a="info:'+id+'">x</button>');if(!await go('info:'+id,P))return false;
+  const n=view.stack.length,was=text(),other=id.endsWith('~h')?id.slice(0,-2):id+'~h';if(!await go('hinfo:'+other,P))return false;expect('exercise after the switch',view.stack.at(-1).id,other,P);if(!await go('hinfo:'+id,P))return false;expect('levels after the switch',view.stack.length,n,P);expect('page after switching there and back',text(),was,P)}return true};
  // 1. Forty links deep, always another one, tabs changed on the way
  for(const id of ['liegestuetz','bank','klimm','knie','plank'].filter(id=>store.state.hist.some(h=>h.items.some(i=>i.e==id))||document)){
   await reset();chains++;const P=[],levels=[];const open=await go('tab:lib',P)&&await (async()=>{const q=document.querySelector('#main [data-a="info:'+id+'"]');return q?go('info:'+id,P):true})();if(!open||!view.stack.length)continue;
