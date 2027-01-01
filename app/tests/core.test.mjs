@@ -262,3 +262,7 @@ test('muscle groups in volume: share of the best week, untrained is 0', async ()
   assert.equal(groupVolumes(timeRange(1, 0).o, R).find(x => x.g == 'Beine').v, 0);
   store.state.hist = before; store.state.w = w;
 });
+test('times show hours from one hour on', async () => {
+  const { formatTime } = await core('format');
+  assert.deepEqual([59, 3599, 3600, 5702, 25210].map(formatTime), ['0:59', '59:59', '1:00:00', '1:35:02', '7:00:10']);
+});

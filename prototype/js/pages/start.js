@@ -30,8 +30,17 @@ const backupTip = () => {
     : '';
 };
 export const TEMPLATES_SHOWN = 4;
+/* Who trains without templates only sees one row for the ready-made ones after this many workouts */
+const TEMPLATES_SHORT = 5;
 export const templatesSection = () =>
-  `<div class="row sp" style="margin:24px 0 4px"><h2 style="margin:0">Vorlagen</h2>${button('vneu', '+ Neue', 'txt', 'aria-label="Neue Vorlage"')}</div><div class="vl">${(state.vl.length ? templateList().slice(0, TEMPLATES_SHOWN).map(templateRow) : FIRST_TEMPLATES.map(readyRow)).join('')}${listRow('vorl', state.vl.length ? 'Meine und fertige Vorlagen' : 'Alle fertigen Vorlagen')}</div><div class="vl" style="margin-top:8px">${listRow('plaene', state.pl.length ? 'Meine und fertige Pläne' : 'Plan auswählen oder anlegen')}</div>`;
+  !state.vl.length && state.hist.length >= TEMPLATES_SHORT ? templatesShort() : templatesFull();
+const templatesHead = () =>
+  `<div class="row sp" style="margin:24px 0 4px"><h2 style="margin:0">Vorlagen</h2>${button('vneu', '+ Neue', 'txt', 'aria-label="Neue Vorlage"')}</div>`;
+const planRow = () => listRow('plaene', state.pl.length ? 'Meine und fertige Pläne' : 'Plan auswählen oder anlegen');
+const templatesShort = () =>
+  `${templatesHead()}<div class="vl">${listRow('vorl', 'Fertige Vorlagen')}${planRow()}</div>`;
+const templatesFull = () =>
+  `${templatesHead()}<div class="vl">${(state.vl.length ? templateList().slice(0, TEMPLATES_SHOWN).map(templateRow) : FIRST_TEMPLATES.map(readyRow)).join('')}${listRow('vorl', state.vl.length ? 'Meine und fertige Vorlagen' : 'Alle fertigen Vorlagen')}</div><div class="vl" style="margin-top:8px">${planRow()}</div>`;
 export function planCard() {
   const p = findPlan(state.akt),
     t = p && p.t.length && nextTemplate(p);

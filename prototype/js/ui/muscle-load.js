@@ -3,7 +3,7 @@ import { groupName } from '../core/language.js';
 import { READY_PLANS } from '../data/plans.js';
 import { settings } from '../core/settings.js';
 import { escapeHtml, setCount, formatNumber } from '../core/format.js';
-import { state, save } from '../core/store.js';
+import { state } from '../core/store.js';
 import {
   FULL_SETS,
   effort,
@@ -31,6 +31,7 @@ import { view } from './view.js';
 import { $, dialogEl } from './dom.js';
 import { button } from './parts.js';
 import { renderDialog } from './dialog.js';
+import { render } from './page.js';
 import { thumbButton } from './photos.js';
 import { bodyMap, heatColor, heatFill } from './figure.js';
 
@@ -136,6 +137,11 @@ export function weekLoad(o) {
     : { bars: groupBar(o), fill: heatFill(o, WEEK_FULL) };
 }
 export const muscleList = L => L.map(n => `<span>${n}</span>`).join(', ');
+/* In volume the sets stay next to it, they decide what falls short */
+const shortText = (x, o) => {
+  const v = x.m.reduce((a, m) => a + (o[m]?.v || 0), 0) / x.m.length;
+  return `<span>${setCount(x.v)}</span>${v >= 0.5 ? ` · ${formatLoad(v)}` : ''}`;
+};
 /* What falls short and which exercises fit. a(id) = button behind the suggestion, without a no suggestions. R = best weeks if the load is shown in volume. What falls short always follows the sets, only they have a guide value */
 export function gapsHtml(o, except, a, R) {
   const L = shortMuscles(o),
@@ -143,7 +149,7 @@ export function gapsHtml(o, except, a, R) {
   return (
     `<h2>Muskelgruppen</h2><p class="sm mut" style="margin-bottom:8px">${R ? 'Volumen pro Woche im Vergleich zu deiner besten Woche, Durchschnitt der großen Muskeln.' : 'Sätze pro Woche, Durchschnitt der großen Muskeln. Der Strich ist der Richtwert.'}</p>${R ? volumeBar(o, R, 1) : groupBar(o, 1)}` +
     (L.length
-      ? `<h2>Kommt zu kurz</h2><p class="sm mut" style="margin-bottom:8px">${`Unter ${WEEK_SHORT} umgerechneten Sätzen pro Woche. Ein Richtwert, kein Muss.`}</p><div class="mg" style="margin:0"><div>${L.map(x => `<span class="kz"><span>${x.n}</span> · ${R ? formatLoad(x.m.reduce((a, m) => a + (o[m]?.v || 0), 0) / x.m.length) : formatNumber(x.v)}</span>`).join('')}</div></div>${V.length ? `<p class="lab" style="margin-top:16px">Dazu passt</p>${V.map(v => suggestionRow(v, a(v.e.id))).join('')}` : ''}`
+      ? `<h2>Kommt zu kurz</h2><p class="sm mut" style="margin-bottom:8px">${`Unter ${WEEK_SHORT} umgerechneten Sätzen pro Woche. Ein Richtwert, kein Muss.`}</p><div class="mg" style="margin:0"><div>${L.map(x => `<span class="kz"><span>${x.n}</span> · ${R ? shortText(x, o) : formatNumber(x.v)}</span>`).join('')}</div></div>${V.length ? `<p class="lab" style="margin-top:16px">Dazu passt</p>${V.map(v => suggestionRow(v, a(v.e.id))).join('')}` : ''}`
       : '<div class="tip" style="margin-top:16px"><b>Alle großen Muskeln sind abgedeckt.</b></div>')
   );
 }
@@ -179,7 +185,8 @@ Object.assign(ACTIONS, {
   },
   mass: k => {
     settings.mass = k;
-    save();
+    /* The training page behind it follows too, render saves */
+    render();
     const y = dialogEl.querySelector('.db').scrollTop;
     renderDialog();
     dialogEl.querySelector('.db').scrollTop = y;

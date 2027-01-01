@@ -4,10 +4,10 @@ Deutsche Fassung von [CHANGELOG.md](CHANGELOG.md) für die App: dieselben Versio
 
 ## 0.3.1
 
-- Sätze über den Tag verteilt: Lass ein Workout so lange offen, wie du willst. Lief es ungewöhnlich lange, kannst du beim Beenden deine durchschnittliche Dauer speichern
-- In der Übungsliste steht jede Übung nur noch einmal. Mit Halten ist kein zweiter Eintrag mehr, die Übung kommt so, wie du sie zuletzt gemacht hast. Letzte Werte und Rekorde mit und ohne Halten bleiben getrennt
+- Sätze über den Tag verteilt: Lass ein Workout so lange offen, wie du willst. Lief es ungewöhnlich lange, kannst du beim Beenden deine durchschnittliche Dauer speichern. Die Uhr im Workout zeigt jetzt Stunden an
+- In der Übungsliste steht jede Übung nur noch einmal. Mit Halten ist kein zweiter Eintrag mehr, die Übung kommt so, wie du sie zuletzt gemacht hast. Letzte Werte und Rekorde mit und ohne Halten bleiben getrennt, ein Umschalter auf der Seite der Übung zeigt beides
 - Scheibenrechner: Das Gewicht lässt sich dort jetzt mit Minus und Plus ändern. Er braucht weniger Platz auf dem Bildschirm, und deine Stangen und Scheiben bearbeitest du in den Einstellungen, einen Tipp entfernt
-- Mehr Platz: weniger erklärender Text auf der Startseite, und der Kopf im Workout ist nur noch eine Zeile
+- Mehr Platz: weniger erklärender Text auf der Startseite, die fertigen Vorlagen schrumpfen auf eine Zeile, wenn du ohne Vorlagen trainierst, und der Kopf im Workout ist nur noch eine Zeile
 - Muskeln werden standardmäßig in Sätzen gezeigt, passend zu den Empfehlungen. Ist Volumen gewählt, zeigen auch die Startseite und die Muskelgruppen unter der Figur Volumen, verglichen mit deiner besten Woche
 
 ## 0.3

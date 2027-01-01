@@ -56,7 +56,7 @@ const PICTURES = {
   ],
   progress: [async () => tap('History'), async () => { await tap('Exercises'); await tap('[data-a="info:bank"]'); await tap('History'); }, async () => { await fresh(); await tap('History'); await tap('Calendar'); }],
   exercises: [async () => tap('Exercises'), async () => { await tap('[data-a="info:bank"]'); }, async () => tap('How to')],
-  plans: [async () => tap('Choose or create a plan'), async () => tap('Full body, 3 days'), async () => { await fresh(); await scroll('Templates'); }],
+  plans: [async () => tap('Choose or create a plan'), async () => tap('Full body, 3 days'), async () => { await fresh(); await tap('[data-a="vorl"]'); }],
   import: [
     async () => { await tap('[data-a="opt"]'); await tap('Data'); },
     async () => { await js(`(() => { const d = new DataTransfer(); d.items.add(new File([${JSON.stringify(strong)}], 'strong.csv')); const i = document.querySelector('#impf'); i.files = d.files; i.dispatchEvent(new Event('change', { bubbles: true })); })()`); await wait(1000); },
@@ -78,6 +78,7 @@ try {
     const photos = [];
     for (const steps of phones) {
       await steps();
+      await js(`document.querySelectorAll('#main [data-off]').forEach(e => (e.hidden = true))`); // progress of the offline download
       await until(`[...document.images].every(i => i.complete)`, 5000); await wait(900);
       photos.push((await cdp('Page.captureScreenshot', { format: 'png' })).result.data);
     }

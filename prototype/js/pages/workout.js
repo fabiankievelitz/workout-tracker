@@ -287,7 +287,12 @@ Object.assign(ACTIONS, {
     openDialog('pick', { swap: +i });
   },
   menu: i => openDialog('menu', { i: +i }),
-  finish: () => openDialog('end'),
+  /* A message would cover the question about the duration, and its undo does nothing once the workout is saved */
+  finish: () => {
+    view.undo = null;
+    $('#toast').hidden = true;
+    openDialog('end');
+  },
   act: i => {
     state.w.act = +i;
     render();
